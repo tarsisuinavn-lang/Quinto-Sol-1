@@ -12,6 +12,23 @@ public class AccidentRoad : MonoBehaviour
     readonly List<int> lootTypes=new List<int>();
     Light flashlight;
     public void SetFlashlight(bool on){if(flashlight!=null)flashlight.enabled=on;}
+    AudioSource whisperAudio, branchAudio;
+    GameObject apparition;
+    float nextScare=12f, apparitionTime;
+    public void TickAtmosphere(float battery)
+    {
+        if(combatView||player==null)return;
+        float dt=Time.deltaTime;
+        if(flashlight!=null){flashlight.intensity=5*Mathf.Lerp(.45f,1,Mathf.Clamp01(battery/20f));if(battery<15)flashlight.intensity*=.65f+.35f*Mathf.Abs(Mathf.Sin(Time.time*31));}
+        if(!Forest)return;
+        RenderSettings.fogDensity=.065f+.018f*Mathf.Sin(Time.time*.23f);
+        if(apparitionTime>0){apparitionTime-=dt;if(apparitionTime<=0&&apparition!=null)apparition.SetActive(false);}
+        nextScare-=dt;if(nextScare>0)return;nextScare=Random.Range(18f,38f);
+        int eventId=Random.Range(0,3);
+        if(eventId==0){if(whisperAudio!=null)whisperAudio.Play();}
+        else if(eventId==1){if(branchAudio!=null)branchAudio.Play();}
+        else if(apparition!=null){var p=player.position+new Vector3(Random.value<.5f?-3:3,0,4);p.z=Mathf.Clamp(p.z,-14,14);apparition.transform.position=p;apparition.SetActive(true);apparitionTime=1.2f;}
+    }
     void SpawnLoot(int type,Vector3 p){var o=Block("Supply "+type,p,new Vector3(.42f,.22f,.42f),Make(type==0?Color.white:type==4?Color.yellow:new Color(.45f,.45f,.42f)));loot.Add(o);lootTypes.Add(type);}
     public void DropItem(int type){if(player!=null)SpawnLoot(type,player.position+player.forward*.65f+Vector3.up*.15f);}
     public int CollectItem(){if(TakeSupply())return 1;for(int i=0;i<loot.Count;i++){if(Vector3.Distance(player.position,loot[i].transform.position)<1.8f){int type=lootTypes[i];Destroy(loot[i]);loot.RemoveAt(i);lootTypes.RemoveAt(i);return type;}}return -1;}
@@ -242,10 +259,11 @@ public class AccidentRoad : MonoBehaviour
         if(forest){SpawnLoot(0,new Vector3(-4,.15f,1));SpawnLoot(0,new Vector3(4,.15f,11));}else{SpawnLoot(0,new Vector3(3,.15f,-9));SpawnLoot(2,new Vector3(-3,.15f,-2));SpawnLoot(3,new Vector3(-3,.15f,10));SpawnLoot(4,new Vector3(3,.15f,1));}
         var torch=new GameObject("Flashlight");torch.transform.SetParent(player,false);torch.transform.localPosition=new Vector3(0,1.2f,.3f);flashlight=torch.AddComponent<Light>();flashlight.type=LightType.Spot;flashlight.range=12;flashlight.spotAngle=55;flashlight.intensity=5;flashlight.enabled=false;
         SetupAudio();
+        if(forest){whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);branchAudio=Sound(gameObject,NoiseClip("Branch snap",.32f,2),.55f,false,0);apparition=new GameObject("Forest apparition");apparition.transform.SetParent(transform,false);var shadow=Make(new Color(.045f,.05f,.045f));Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);apparition.SetActive(false);}
         Follow();
     }
     void OnEnable(){if(windAudio!=null)windAudio.Play();if(breathAudio!=null&&!defeated)breathAudio.Play();oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.65f,.40f,.23f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
-    void OnDisable(){if(combatAudio!=null)combatAudio.Stop();if(hitAudio!=null)hitAudio.Stop();if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
+    void OnDisable(){if(whisperAudio!=null)whisperAudio.Stop();if(branchAudio!=null)branchAudio.Stop();if(apparition!=null)apparition.SetActive(false);apparitionTime=0;if(combatAudio!=null)combatAudio.Stop();if(hitAudio!=null)hitAudio.Stop();if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
     void OnDestroy(){foreach(var m in materials)if(m!=null)Destroy(m);foreach(var c in generatedAudio)if(c!=null)Destroy(c);}
     bool Free(Vector3 p){foreach(var b in obstacles)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z)return false;return true;}
     bool combatView;
@@ -257,7 +275,7 @@ public class AccidentRoad : MonoBehaviour
     public void SetCombatView(bool active)
     {
         if(combatView==active||creature==null||cam==null)return;
-        combatView=active;attackTime=deathTime=0;combatDying=false;
+        combatView=active;if(active&&apparition!=null)apparition.SetActive(false);attackTime=deathTime=0;combatDying=false;
         if(active){
             combatPosition=creature.transform.position;combatRotation=creature.transform.rotation;
             creature.transform.rotation=Quaternion.identity;player.gameObject.SetActive(false);
