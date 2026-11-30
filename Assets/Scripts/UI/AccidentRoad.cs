@@ -245,6 +245,7 @@ public class AccidentRoad : MonoBehaviour
             }
             Block("Exit shrine",new Vector3(0,.5f,14),new Vector3(2,1,.7f),ochre);
         }else if(village){
+            int villageStart=transform.childCount;
             Block("Village ground",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),earth);
             Block("Workbench top",new Vector3(0,.85f,-8),new Vector3(1.2f,.15f,.65f),bark);
             for(int side=-1;side<=1;side+=2)Block("Workbench leg",new Vector3(side*.45f,.4f,-8),new Vector3(.15f,.8f,.5f),bark);
@@ -276,6 +277,20 @@ public class AccidentRoad : MonoBehaviour
             Block("Ritual tablet",new Vector3(0,1.05f,14),new Vector3(.5f,.12f,.4f),ochre);
             villageKey=Block("Church key",new Vector3(-4,.2f,-5),new Vector3(.35f,.12f,.15f),yellow);
             for(int i=0;i<12;i++)Block("Street debris",new Vector3(Mathf.Sin(i*4)*2.6f,.15f,-13+i*1.8f),new Vector3(.4f,.3f,.5f),bark,true);
+            var villageVisual=Resources.Load<GameObject>("QuintoSolEnvironment/Pueblo");
+            if(villageVisual!=null){
+                for(int i=villageStart;i<transform.childCount;i++){
+                    var part=transform.GetChild(i);
+                    if(part.gameObject==villageKey||part.gameObject==churchDoor||part.name.StartsWith("Workbench")||part.name=="Ritual tablet")continue;
+                    foreach(var renderer in part.GetComponentsInChildren<Renderer>(true))renderer.enabled=false;
+                }
+                var visual=Instantiate(villageVisual,transform,false);
+                visual.transform.localPosition=Vector3.zero;
+                visual.transform.localRotation=Quaternion.Euler(0,180,0)*visual.transform.localRotation;
+                foreach(var importedLight in visual.GetComponentsInChildren<Light>(true))importedLight.enabled=false;
+                foreach(var importedCamera in visual.GetComponentsInChildren<Camera>(true))importedCamera.enabled=false;
+                foreach(var importedCollider in visual.GetComponentsInChildren<Collider>(true))importedCollider.enabled=false;
+            }
         }else if(!forest){
         var roadVisual=Resources.Load<GameObject>("QuintoSolEnvironment/Carretera");
         if(roadVisual!=null){
