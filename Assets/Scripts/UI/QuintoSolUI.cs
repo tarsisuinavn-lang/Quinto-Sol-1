@@ -519,7 +519,7 @@ public class QuintoSolUI : MonoBehaviour
         HudBox("S",.068f,.28f,.037f,.062f,"S",25);
         HudBox("D",.111f,.28f,.037f,.062f,"D",25);
         HudBox("Space",.16f,.28f,.10f,.062f,"SPACE",22);
-        HudBox("Health",.025f,.035f,.12f,.19f,T("VIDA","HEALTH")+"\\n"+hp,34);
+        HudBox("Health",.025f,.035f,.12f,.19f,T("VIDA","HEALTH")+"\n"+hp,34);
         for(int i=0;i<3;i++)
         {
             float x=.34f+i*.11f;
