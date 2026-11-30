@@ -15,6 +15,14 @@ public class AccidentRoad : MonoBehaviour
     void SpawnLoot(int type,Vector3 p){var o=Block("Supply "+type,p,new Vector3(.42f,.22f,.42f),Make(type==0?Color.white:type==4?Color.yellow:new Color(.45f,.45f,.42f)));loot.Add(o);lootTypes.Add(type);}
     public void DropItem(int type){if(player!=null)SpawnLoot(type,player.position+player.forward*.65f+Vector3.up*.15f);}
     public int CollectItem(){if(TakeSupply())return 1;for(int i=0;i<loot.Count;i++){if(Vector3.Distance(player.position,loot[i].transform.position)<1.8f){int type=lootTypes[i];Destroy(loot[i]);loot.RemoveAt(i);lootTypes.RemoveAt(i);return type;}}return -1;}
+    readonly List<int> corpseLoot=new List<int>();
+    bool searched;
+    public bool NearCorpse=>defeated&&creature!=null&&player!=null&&Vector3.Distance(player.position,creature.transform.position)<2f;
+    public bool ActiveEncounter=>engaged;
+    public int CorpseCount=>corpseLoot.Count;
+    public int CorpseItem(int index)=>index>=0&&index<corpseLoot.Count?corpseLoot[index]:-1;
+    public int TakeCorpseItem(int index){if(!NearCorpse||index<0||index>=corpseLoot.Count)return -1;int item=corpseLoot[index];corpseLoot.RemoveAt(index);return item;}
+    public void SearchCorpse(bool hard){if(!NearCorpse||searched)return;searched=true;if(Random.value<(hard?.35f:.65f))corpseLoot.Add(0);if(Random.value<(hard?.15f:.35f))corpseLoot.Add(1);if(Random.value<(hard?.05f:.15f))corpseLoot.Add(2);}
     bool lunging, defeated, engaged;
     float lungeTime, fallTime;
     Vector3 lungeStart;
