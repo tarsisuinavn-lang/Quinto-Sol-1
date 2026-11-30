@@ -153,7 +153,7 @@ public class QuintoSolUI : MonoBehaviour
                 choices[i].color=i==selected?new Color32(230,207,155,255):bone;
                 continue;
             }
-            if(screen==ScreenId.Main||screen==ScreenId.Pause)
+            if(screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party)
             {
                 choices[i].transform.parent.GetComponent<Image>().color=i==selected?new Color32(88,94,64,255):new Color32(35,42,32,255);
                 choices[i].color=i==selected?bone:new Color32(178,178,153,255);
@@ -162,6 +162,42 @@ public class QuintoSolUI : MonoBehaviour
             choices[i].transform.parent.GetComponent<Image>().color=i==selected?moss:bone;
             choices[i].color=dark;
         }
+    }
+
+    void BuildParty()
+    {
+        Color gold=new Color32(174,145,91,255),panel=new Color32(35,42,32,255);
+        Panel("Party background",Vector2.zero,Vector2.one,new Color32(22,23,21,255));
+        Label(root,T("C O M P A Ñ E R O S","C O M P A N I O N S"),new Vector2(.05f,.88f),new Vector2(.95f,.97f),46,bone).alignment=TextAnchor.MiddleLeft;
+        int living=0;for(int i=0;i<4;i++)if(AllyAlive(i))living++;
+        Label(root,T("GRUPO ACTIVO  ","ACTIVE PARTY  ")+living+"/4",new Vector2(.05f,.82f),new Vector2(.95f,.88f),24,gold).alignment=TextAnchor.MiddleLeft;
+        Panel("Party rule",new Vector2(.05f,.81f),new Vector2(.95f,.814f),gold);
+        string[] skills={T("Protege al protagonista","Protects the protagonist"),T("Cura a los heridos","Heals injured allies"),T("Ataque potente","Powerful attack"),T("Debilita el ataque enemigo","Weakens enemy attacks")};
+        Color[] accents={new Color32(89,115,76,255),new Color32(112,80,123,255),new Color32(80,85,86,255),new Color32(135,107,99,255)};
+        for(int i=0;i<4;i++)
+        {
+            int j=i;float x=.05f+i*.23f,w=.21f;bool joined=(allyMask&(1<<i))!=0,alive=AllyAlive(i);
+            Panel("Companion card",new Vector2(x,.19f),new Vector2(x+w,.78f),panel);
+            var portrait=Panel("Companion monogram",new Vector2(x+.065f,.65f),new Vector2(x+.145f,.76f),accents[i]);
+            Label(portrait,AllyName(i).Substring(0,1),Vector2.zero,Vector2.one,58,bone);
+            Label(root,AllyName(i),new Vector2(x,.59f),new Vector2(x+w,.65f),34,bone);
+            Label(root,AllyRole(i),new Vector2(x,.55f),new Vector2(x+w,.59f),23,gold);
+            string state=!joined?T("No reclutado","Not recruited"):(departedMask&(1<<i))!=0?T("Se marchó","Departed"):alive?T("Activo","Active"):T("Fallecido","Dead");
+            Label(root,state,new Vector2(x,.51f),new Vector2(x+w,.55f),23,alive?moss:gold);
+            Label(root,T("VIDA","HEALTH"),new Vector2(x,.465f),new Vector2(x+w,.505f),20,bone);
+            CombatBar(new Vector2(x+.015f,.43f),new Vector2(x+w-.015f,.465f),joined?allyHealth[i]/(float)allyMax[i]:0,new Color32(145,52,42,255),joined?allyHealth[i]+"/"+allyMax[i]:"—");
+            Label(root,T("CONFIANZA","TRUST"),new Vector2(x,.385f),new Vector2(x+w,.425f),20,bone);
+            CombatBar(new Vector2(x+.015f,.35f),new Vector2(x+w-.015f,.385f),joined?allyTrust[i]/100f:0,gold,joined?allyTrust[i]+"/100":"—");
+            Label(root,joined?AllyWeapon(i)+"  "+allyWear[i]+"/"+AllyCapacity(i):"—",new Vector2(x,.30f),new Vector2(x+w,.345f),23,bone);
+            Label(root,skills[i],new Vector2(x+.005f,.255f),new Vector2(x+w-.005f,.30f),20,gold);
+            var p=Panel("Companion action",new Vector2(x+.012f,.20f),new Vector2(x+w-.012f,.25f),panel);
+            choices.Add(Label(p,alive?T("Gestionar","Manage"):T("No disponible","Unavailable"),Vector2.zero,Vector2.one,24,bone));
+            actions.Add(()=>{if(AllyAlive(j)){talkingAlly=j;message="";Show(ScreenId.AllyDialogue);}});
+        }
+        var back=Panel("Party back",new Vector2(.38f,.105f),new Vector2(.62f,.16f),panel);
+        choices.Add(Label(back,T("Volver","Back"),Vector2.zero,Vector2.one,26,bone));actions.Add(()=>Show(ScreenId.Hud));
+        Label(root,T("W/S o flechas: seleccionar  ·  ENTER: confirmar  ·  ESC: cerrar","W/S or arrows: select  ·  ENTER: confirm  ·  ESC: close"),new Vector2(.05f,.025f),new Vector2(.95f,.085f),22,bone);
+        Highlight();
     }
 
     void BuildPauseMenu()
@@ -244,6 +280,7 @@ public class QuintoSolUI : MonoBehaviour
         if(next==ScreenId.Main){BuildMainMenu();return;}
         if(next==ScreenId.Pause){BuildPauseMenu();return;}
         if(next==ScreenId.Quests){BuildQuests();return;}
+        if(next==ScreenId.Party){BuildParty();return;}
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
         Panel("Marco",new Vector2(.12f,.06f),new Vector2(.88f,.94f),moss);
         Panel("Interior",new Vector2(.126f,.07f),new Vector2(.874f,.93f),dark);
