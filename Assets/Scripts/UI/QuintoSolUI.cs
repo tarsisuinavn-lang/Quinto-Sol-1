@@ -701,7 +701,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         personalMask|=1<<i;GainXP(60);ChangeTrust(i,20);
         message=i==0?T("Diego: Cumplimos nuestra promesa. No volveré a abandonar a nadie.","Diego: We kept our promise. I will never leave anyone behind again."):i==1?T("Valeria: Ahora puedo ayudar a más personas.","Valeria: Now I can help more people."):i==2?T("Axel: Tenía miedo, pero ya no voy a esconderme.","Axel: I was afraid, but I will not hide anymore."):T("Daniel: El símbolo es la clave. Gracias por creerme.","Daniel: The symbol is the key. Thank you for believing me.");Refresh();
     }
-    int NextDecision(){if(chapter==2)return decisions[0]==0?0:-1;if(chapter==3){if(decisions[1]==0)return 1;if(decisions[2]==0&&AllyAlive(0)&&AllyAlive(2))return 2;}if(chapter==4){if(decisions[3]==0&&tabletSolved)return 3;if(decisions[4]==0&&guardianDefeated)return 4;}return -1;}
+    int NextDecision(){if(chapter==2)return decisions[0]==0?0:-1;if(chapter==3){if(decisions[1]==0)return 1;}if(chapter==4){if(decisions[2]==0&&AllyAlive(0)&&AllyAlive(2))return 2;if(decisions[3]==0&&tabletSolved)return 3;if(decisions[4]==0&&guardianDefeated)return 4;}return -1;}
     void OpenDecision(){decisionIndex=NextDecision();if(decisionIndex<0){message=T("No hay eventos pendientes.","No pending events.");Refresh();return;}message="";Show(ScreenId.Decision);}
     string DecisionText(int i){switch(i){case 0:return T("Un pasajero herido pide ayuda cerca del refugio. Una venda podría salvarlo.","An injured passenger asks for help near the shelter. A bandage could save him.");case 1:return T("Otros supervivientes tienen hambre. Piden parte de tus provisiones.","Other survivors are hungry. They ask for some of your food.");case 2:return T("Diego y Axel discuten sobre el camino. La tensión amenaza con dividir al grupo.","Diego and Axel argue about the route. Tension threatens to divide the party.");case 3:return T("La piedra revela un sello secundario. Puedes conservar su inscripción o destruirla.","The stone reveals a secondary seal. Preserve its inscription or destroy it.");default:return T("Un superviviente está atrapado entre los escombros. Liberarlo exige esfuerzo y tiempo.","A survivor is trapped under rubble. Freeing them requires effort and time.");}}
     string DecisionChoice(int i,bool yes){switch(i){case 0:return yes?T("Ayudar (1 venda)","Help (1 bandage)"):T("Abandonarlo","Leave him");case 1:return yes?T("Compartir (1 alimento)","Share (1 food)"):T("Conservar provisiones","Keep supplies");case 2:return yes?T("Mediar en el conflicto","Mediate"):T("Ignorar la discusión","Ignore argument");case 3:return yes?T("Conservar el sello","Preserve seal"):T("Destruir el sello","Destroy seal");default:return yes?T("Rescatar (20 resistencia)","Rescue (20 stamina)"):T("Marcharse","Leave");}}
@@ -709,8 +709,36 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     int LivingParty(){int n=0;for(int i=0;i<4;i++)if(AllyAlive(i))n++;return n;}
     int PersonalCount(){int n=0;for(int i=0;i<4;i++)if(PersonalDone(i))n++;return n;}
     int HelpfulDecisions(){int n=0;foreach(int d in decisions)if(d==1)n++;return n;}
-    string EndingTitle()=>LivingParty()==0?T("EL ÚLTIMO SUPERVIVIENTE","THE LAST SURVIVOR"):(HelpfulDecisions()>=3||(HelpfulDecisions()>=2&&personalMask==15))?T("ESPERANZA ENTRE LA NIEBLA","HOPE IN THE FOG"):T("UNA FRÁGIL ALIANZA","A FRAGILE ALLIANCE");
-    string EndingText()=>T("El guardián ha caído, pero el misterio del Quinto Sol continúa.","The guardian has fallen, but the mystery of the Fifth Sun continues.")+"\n"+T("Compañeros supervivientes: ","Surviving companions: ")+LivingParty()+"/4\n"+T("Decisiones solidarias: ","Helpful decisions: ")+HelpfulDecisions()+"/5\n"+T("Misiones personales completadas: ","Personal quests completed: ")+PersonalCount()+"/4";
+    int HarmfulDecisions(){int n=0;foreach(int d in decisions)if(d==2)n++;return n;}
+    enum EndingKind { Hope, Neutral, Ruin, Alone, SixthSun }
+    EndingKind ResolveEnding(){
+        int living=LivingParty(),help=HelpfulDecisions();
+        if(living==4&&help==5&&PersonalCount()==4&&sanity>=70&&forestNote&&forestAltar&&villageDocument&&tabletSolved&&(expansionPuzzles&480)==480)return EndingKind.SixthSun;
+        if(living==0)return EndingKind.Alone;
+        if(sanity<25||HarmfulDecisions()>=3)return EndingKind.Ruin;
+        if(living>=2&&help>=3&&sanity>=50)return EndingKind.Hope;
+        return EndingKind.Neutral;
+    }
+    string EndingTitle(){
+        switch(ResolveEnding()){
+            case EndingKind.SixthSun:return T("EL NACIMIENTO DEL SEXTO SOL","BIRTH OF THE SIXTH SUN");
+            case EndingKind.Alone:return T("EL ÚLTIMO SUPERVIVIENTE","THE LAST SURVIVOR");
+            case EndingKind.Ruin:return T("EL FIN DE LA HUMANIDAD","THE END OF HUMANITY");
+            case EndingKind.Hope:return T("LA ESPERANZA DEL QUINTO SOL","HOPE OF THE FIFTH SUN");
+            default:return T("UNA SUPERVIVENCIA INCIERTA","AN UNCERTAIN SURVIVAL");
+        }
+    }
+    string EndingText(){
+        string epilogue;
+        switch(ResolveEnding()){
+            case EndingKind.SixthSun:epilogue=T("Los símbolos revelan un nuevo ciclo. Unidos, los cinco cruzan el umbral hacia un amanecer desconocido.","The symbols reveal a new cycle. Together, the five cross into an unknown dawn.");break;
+            case EndingKind.Alone:epilogue=T("La niebla se abre. Regresas sin nadie a tu lado. Solo tú recuerdas lo ocurrido.","The fog parts. You return with no one beside you. Only you remember what happened.");break;
+            case EndingKind.Ruin:epilogue=T("El último dios cae, pero el sello se desmorona. La oscuridad alcanza el horizonte.","The last god falls, but the seal crumbles. Darkness reaches the horizon.");break;
+            case EndingKind.Hope:epilogue=T("El sello resiste. Tus compañeros te acompañan fuera de la niebla. Todavía hay un mañana.","The seal holds. Your companions walk out of the fog with you. There is still a tomorrow.");break;
+            default:epilogue=T("Escapan del santuario, pero los temblores continúan. Nadie sabe cuánto durará la calma.","You escape the sanctuary, but the tremors continue. No one knows how long the calm will last.");break;
+        }
+        return epilogue+"\n\n"+T("Compañeros supervivientes: ","Surviving companions: ")+LivingParty()+"/4\n"+T("Decisiones solidarias: ","Helpful decisions: ")+HelpfulDecisions()+"/5\n"+T("Misiones personales: ","Personal quests: ")+PersonalCount()+"/4\n"+T("Cordura final: ","Final sanity: ")+Mathf.CeilToInt(sanity)+"%";
+    }
     void CampTalk(){int bit=1<<chapter;if((campTalkMask&bit)!=0){message=T("Ya conversaron aquí.","Already talked here.");Refresh();return;}string line="";for(int i=0;i<4;i++)if(AllyAlive(i)){ChangeTrust(i,5);line+=AllyName(i)+": "+AllyMood(i)+" ";}if(line.Length==0){message=T("Estás solo.","You are alone.");}else{campTalkMask|=bit;message=line;}Refresh();}
     void RepairAlly(int i){if(!AllyAlive(i)||allyWear[i]>=AllyCapacity(i))return;if(Quantity(12)<1||Quantity(14)<1){message=T("Necesitas chatarra y cinta.","Need scrap and tape.");Refresh();return;}bag.Remove(12);bag.Remove(14);allyWear[i]=Mathf.Min(AllyCapacity(i),allyWear[i]+15);message=T("Arma reparada.","Weapon repaired.");Refresh();}
     void TransferSupply(int i,int id,bool give){if(!AllyAlive(i))return;int k=i*2+id;if(give){if(Quantity(id)==0||allySupplies[i*2]+allySupplies[i*2+1]>=4)return;if(id==1)medicine--;else bag.Remove(id);allySupplies[k]++;}else{if(allySupplies[k]==0||CountItems()>=12)return;allySupplies[k]--;if(id==1)medicine++;else bag.Add(id);}Refresh();}
