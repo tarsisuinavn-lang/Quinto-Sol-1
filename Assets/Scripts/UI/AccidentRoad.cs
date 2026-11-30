@@ -220,9 +220,42 @@ public class AccidentRoad : MonoBehaviour
         Follow();
     }
     void OnEnable(){if(windAudio!=null)windAudio.Play();if(breathAudio!=null&&!defeated)breathAudio.Play();oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.65f,.40f,.23f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
-    void OnDisable(){if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
+    void OnDisable(){if(combatAudio!=null)combatAudio.Stop();if(hitAudio!=null)hitAudio.Stop();if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
     void OnDestroy(){foreach(var m in materials)if(m!=null)Destroy(m);foreach(var c in generatedAudio)if(c!=null)Destroy(c);}
     bool Free(Vector3 p){foreach(var b in obstacles)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z)return false;return true;}
+    bool combatView;
+    Vector3 combatPosition, cameraBase;
+    Quaternion combatRotation;
+    float impactTime, impactStrength;
+    AudioSource combatAudio, hitAudio;
+    public void SetCombatView(bool active)
+    {
+        if(combatView==active||creature==null||cam==null)return;
+        combatView=active;
+        if(active){
+            combatPosition=creature.transform.position;combatRotation=creature.transform.rotation;
+            creature.transform.rotation=Quaternion.identity;player.gameObject.SetActive(false);
+            cam.orthographic=false;cam.fieldOfView=38;
+            cameraBase=combatPosition+new Vector3(0,1.15f,4.8f);
+            cam.transform.position=cameraBase;cam.transform.LookAt(combatPosition+Vector3.up*.95f);
+            if(combatAudio==null){combatAudio=Sound(gameObject,NoiseClip("Combat drone",5,0),.35f,true,0);hitAudio=Sound(gameObject,NoiseClip("Impact",.24f,2),.75f,false,0);}
+            combatAudio.Play();
+        }else{
+            creature.transform.position=combatPosition;creature.transform.rotation=combatRotation;creature.transform.localScale=Vector3.one;
+            player.gameObject.SetActive(true);cam.orthographic=true;cam.orthographicSize=9;impactTime=0;
+            if(combatAudio!=null)combatAudio.Stop();Follow();
+        }
+    }
+    public void CombatImpact(bool strong){if(!combatView)return;impactTime=.32f;impactStrength=strong?.16f:.07f;if(hitAudio!=null)hitAudio.Play();}
+    void LateUpdate()
+    {
+        if(!combatView||creature==null)return;
+        AnimateCreature(false);
+        impactTime=Mathf.Max(0,impactTime-Time.unscaledDeltaTime);
+        float pulse=impactTime/.32f;
+        creature.transform.position=combatPosition+Vector3.back*Mathf.Sin(pulse*Mathf.PI)*impactStrength*2;
+        cam.transform.position=cameraBase+Vector3.right*Mathf.Sin(impactTime*95)*pulse*impactStrength;
+    }
     void Follow(){if(cam==null||player==null)return;cam.transform.position=player.position+new Vector3(9,13,-9);cam.transform.LookAt(player.position);}
     public void Move(Keyboard k)
     {
