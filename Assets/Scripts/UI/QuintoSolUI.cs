@@ -107,7 +107,60 @@ public class QuintoSolUI : MonoBehaviour
         for(int i=0;i<4;i++){Vector2 min=i==0?Vector2.zero:i==1?new Vector2(.98f,0):i==2?Vector2.zero:new Vector2(0,.98f);Vector2 max=i==0?new Vector2(.02f,1):i==1?Vector2.one:i==2?new Vector2(1,.02f):Vector2.one;var edge=Panel("Injury edge",min,max,Color.clear).GetComponent<Image>();edge.raycastTarget=false;injuryEdges.Add(edge);}
         noticeBack=Panel("Notification",new Vector2(.25f,.76f),new Vector2(.63f,.82f),Color.clear).GetComponent<Image>();noticeBack.raycastTarget=false;noticeText=Label(noticeBack.transform,"",Vector2.zero,Vector2.one,24,bone);noticeText.raycastTarget=false;
     }
+    Image cinematicFade, damageOverlay;
+    readonly List<Image> cinematicEdges=new List<Image>();
+    AudioClip victoryTone, defeatTone;
+    float cinematicStart=-100, cinematicDuration=.6f, damageUntil;
+    int fxPreviousHP=100, fxChapter=-1;
+    bool fxReady;
+    Image FXImage(Transform parent,string name,Vector2 min,Vector2 max){
+        var go=new GameObject(name,typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);
+        var rt=go.GetComponent<RectTransform>();rt.anchorMin=min;rt.anchorMax=max;rt.offsetMin=rt.offsetMax=Vector2.zero;
+        var im=go.GetComponent<Image>();im.color=Color.clear;im.raycastTarget=false;return im;
+    }
+    void SetupCinematicFX(){
+        var go=new GameObject("Cinematic overlay",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));go.transform.SetParent(transform,false);
+        var c=go.GetComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=100;
+        var sc=go.GetComponent<CanvasScaler>();sc.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;sc.referenceResolution=new Vector2(1920,1080);
+        for(int i=0;i<4;i++)for(int j=0;j<6;j++){
+            float a=j*.012f,b=(j+1)*.012f;
+            Vector2 min=i==0?new Vector2(a,0):i==1?new Vector2(1-b,0):i==2?new Vector2(0,a):new Vector2(0,1-b);
+            Vector2 max=i==0?new Vector2(b,1):i==1?new Vector2(1-a,1):i==2?new Vector2(1,b):new Vector2(1,1-a);
+            cinematicEdges.Add(FXImage(go.transform,"Vignette",min,max));
+        }
+        damageOverlay=FXImage(go.transform,"Damage flash",Vector2.zero,Vector2.one);
+        cinematicFade=FXImage(go.transform,"Cinematic fade",Vector2.zero,Vector2.one);
+        victoryTone=MakeResultTone(true);defeatTone=MakeResultTone(false);
+    }
+    AudioClip MakeResultTone(bool won){
+        const int rate=22050;int count=rate*2;var samples=new float[count];float[] notes=won?new float[]{220,293.66f,349.23f,440}:new float[]{196,164.81f,130.81f,98};
+        for(int i=0;i<count;i++){float t=(float)i/rate;int n=Mathf.Min(3,(int)(t/.4f));float local=t-n*.4f;float env=Mathf.Min(1,local*35)*Mathf.Exp(-local*4)*Mathf.Clamp01((2-t)*5);samples[i]=.25f*env*(Mathf.Sin(2*Mathf.PI*notes[n]*local)+.3f*Mathf.Sin(4*Mathf.PI*notes[n]*local));}
+        var clip=AudioClip.Create(won?"Victory motif":"Defeat motif",count,1,rate,false);clip.SetData(samples,0);return clip;
+    }
+    void CinematicScreen(ScreenId next){
+        if(cinematicFade==null)return;
+        bool changed=!fxReady||screen!=next;
+        if(next==ScreenId.Main){damageUntil=0;fxPreviousHP=hp;fxChapter=-1;}
+        if(changed&&(next==ScreenId.Combat||next==ScreenId.Death||next==ScreenId.Victory||next==ScreenId.Ending)||next==ScreenId.Hud&&fxChapter!=chapter){
+            cinematicStart=Time.unscaledTime;cinematicDuration=next==ScreenId.Death?1.5f:next==ScreenId.Combat?.65f:.9f;
+        }
+        if(changed&&uiAudio!=null){if(next==ScreenId.Victory||next==ScreenId.Ending)uiAudio.PlayOneShot(victoryTone,.7f);else if(next==ScreenId.Death)uiAudio.PlayOneShot(defeatTone,.7f);}
+        if(next==ScreenId.Hud)fxChapter=chapter;
+        fxReady=true;
+    }
+    void TickCinematicFX(){
+        if(cinematicFade==null)return;
+        float now=Time.unscaledTime;bool active=screen==ScreenId.Hud||screen==ScreenId.Combat;
+        if(active&&hp<fxPreviousHP)damageUntil=now+.32f;
+        fxPreviousHP=hp;
+        damageOverlay.color=new Color(.65f,.025f,.02f,active?.25f*Mathf.Clamp01((damageUntil-now)/.32f):0);
+        float injury=active?Mathf.Clamp01((25-hp)/25f):0;
+        float stress=active?Mathf.Clamp01((65-sanity)/65f):0;
+        for(int i=0;i<cinematicEdges.Count;i++){float weight=1-(i%6)/6f;float alpha=weight*(injury*(.38f+.07f*Mathf.Sin(now*3))+stress*(.15f+.04f*Mathf.Sin(now*2)));cinematicEdges[i].color=new Color(.09f+injury*.15f,.015f,.025f+stress*.08f,alpha);}
+        cinematicFade.color=new Color(0,0,0,1-Mathf.SmoothStep(0,1,Mathf.Clamp01((now-cinematicStart)/cinematicDuration)));
+    }
     void LateUpdate(){
+        TickCinematicFX();
         if(uiFade!=null)uiFade.alpha=Mathf.Lerp(.35f,1,Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.unscaledTime-uiFadeStart)/.18f)));
         if(screen==ScreenId.Combat){for(int i=0;i<7;i++){combatShown[i]=Mathf.MoveTowards(combatShown[i],combatGoal[i],Time.unscaledDeltaTime*1.8f);if(combatFills[i]!=null)combatFills[i].anchorMax=new Vector2(combatShown[i],1);}if(combatFlash!=null){float intro=Mathf.Clamp01((combatIntro-Time.unscaledTime)/.55f);float flash=Mathf.Clamp01((criticalUntil-Time.unscaledTime)/.18f);combatFlash.color=intro>0?new Color(0,0,0,intro):new Color(1,.75f,.35f,flash*.22f);}}
         shownHealth=Mathf.MoveTowards(shownHealth,hp/100f,Time.unscaledDeltaTime*1.8f);shownSanity=Mathf.MoveTowards(shownSanity,sanity/100f,Time.unscaledDeltaTime*1.8f);
@@ -136,6 +189,7 @@ public class QuintoSolUI : MonoBehaviour
         uiFade=go.AddComponent<CanvasGroup>();
         uiAudio=gameObject.AddComponent<AudioSource>();uiAudio.playOnAwake=false;uiAudio.spatialBlend=0;
         uiMove=MakeUITone("UI selection",220,.065f);uiConfirm=MakeUITone("UI confirm",330,.13f);
+        SetupCinematicFX();
         Show(ScreenId.Main);
     }
 
@@ -265,7 +319,7 @@ public class QuintoSolUI : MonoBehaviour
             var image=go.GetComponent<RawImage>();image.texture=texture;image.raycastTarget=false;
         }else Label(target,name.Substring(0,1),Vector2.zero,Vector2.one,size,bone);
     }
-    void OnDestroy(){if(uiMove!=null)Destroy(uiMove);if(uiConfirm!=null)Destroy(uiConfirm);foreach(var texture in portraitCache.Values)if(texture!=null)Destroy(texture);}
+    void OnDestroy(){if(victoryTone!=null)Destroy(victoryTone);if(defeatTone!=null)Destroy(defeatTone);if(uiMove!=null)Destroy(uiMove);if(uiConfirm!=null)Destroy(uiConfirm);foreach(var texture in portraitCache.Values)if(texture!=null)Destroy(texture);}
 
     void BuildDialogue(bool mateo)
     {
@@ -485,6 +539,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     Text lootPrompt;
     void Show(ScreenId next)
     {
+        CinematicScreen(next);
         if(uiFade!=null&&(!uiShown||screen!=next)){uiShown=true;uiFadeStart=Time.unscaledTime;uiFade.alpha=.35f;}
         Array.Clear(combatFills,0,combatFills.Length);combatFlash=null;healthFill=null;sanityFill=null;injuryEdges.Clear();noticeText=null;noticeBack=null;
         if(next==ScreenId.Main){notice="";noticeUntil=0;shownHealth=hp/100f;shownSanity=sanity/100f;}
