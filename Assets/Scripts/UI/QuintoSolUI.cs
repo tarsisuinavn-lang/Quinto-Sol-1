@@ -182,6 +182,7 @@ public class QuintoSolUI : MonoBehaviour
         if(!portraitCache.TryGetValue(name,out var texture))
         {
             var prefab=Resources.Load<GameObject>("QuintoSolCharacters/"+name);
+            if(prefab==null&&name=="Axel")prefab=Resources.Load<GameObject>("QuintoSolCharacters/Alex");
             if(prefab!=null)
             {
                 var stage=new GameObject("Portrait capture");
