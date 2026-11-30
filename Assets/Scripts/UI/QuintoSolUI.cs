@@ -589,10 +589,11 @@ public class QuintoSolUI : MonoBehaviour
         int ongoing=(bleeding>0?4:0)+(infection>0?3:0);
         if(bleeding>0)bleeding--;if(infection>0)infection--;
         hp=Mathf.Max(0,hp-ongoing);
-        if(hp==0){Show(ScreenId.Death);yield break;}
+        if(hp==0){if(road!=null)road.PlayerAction("Death");yield return new WaitForSecondsRealtime(1f);Show(ScreenId.Death);yield break;}
         bool guarded=stun==0&&action==1;
         if(stun>0){stun--;message=T("Estás aturdido. Pierdes el turno.","Stunned. You lose your turn.");}
         else if(action==0){
+            if(road!=null)road.PlayerAction("Attack");yield return new WaitForSecondsRealtime(.35f);
             if(UnityEngine.Random.value<HitChance){
                 int hit=(Armed?(weapon==3?35:25):15)+(Strength-10);if(guardianFight&&Armed&&weapon==3)hit=Mathf.Max(1,hit*4/5);if(guardianFight&&Armed&&weapon==2)hit+=4;
                 bool critical=UnityEngine.Random.value<CritChance;
@@ -603,9 +604,9 @@ public class QuintoSolUI : MonoBehaviour
                 if(enemy==0&&companionHP==0){if(road!=null)road.CombatDeath();yield return new WaitForSecondsRealtime(.75f);EndEncounter(true);yield break;}
             }else {message=T("Fallas el ataque.","You miss.");WearWeapon();}
         }
-        else if(action==1){damage=Mathf.Max(1,damage/3-(Skill(1)?2:0));message=T("Te cubres.","You defend.");}
-        else if(action==2){medicine--;hp=Mathf.Min(100,hp+25+(Skill(2)?5:0));infection=0;message=T("Usas botiquín. Infección eliminada.","Medkit used. Infection cleared.");}
-        else if(action==4){bag.Remove(0);hp=Mathf.Min(100,hp+15+(Skill(2)?5:0));bleeding=0;message=T("Usas venda. Sangrado detenido.","Bandage used. Bleeding stopped.");}
+        else if(action==1){if(road!=null)road.PlayerAction("Guard");damage=Mathf.Max(1,damage/3-(Skill(1)?2:0));message=T("Te cubres.","You defend.");}
+        else if(action==2){if(road!=null)road.PlayerAction("Heal");yield return new WaitForSecondsRealtime(.65f);medicine--;hp=Mathf.Min(100,hp+25+(Skill(2)?5:0));infection=0;message=T("Usas botiquín. Infección eliminada.","Medkit used. Infection cleared.");}
+        else if(action==4){if(road!=null)road.PlayerAction("Heal");yield return new WaitForSecondsRealtime(.65f);bag.Remove(0);hp=Mathf.Min(100,hp+15+(Skill(2)?5:0));bleeding=0;message=T("Usas venda. Sangrado detenido.","Bandage used. Bleeding stopped.");}
         else if(action==3){if(guardianFight||chapter==8){message=T("El guardián bloquea la salida.","The guardian blocks the exit.");Show(ScreenId.Combat);yield break;}if(UnityEngine.Random.value<Mathf.Clamp(.35f+Luck*.003f+(Agility-10)*.01f+(Skill(3)?.10f:0)+(Armor(10)?.08f:0),.25f,.80f)){EndEncounter(false);yield break;}message=T("No consigues huir.","You fail to escape.");}
         yield return StartCoroutine(AllyTurns());if(enemy==0&&companionHP==0){Show(ScreenId.Combat);if(road!=null)road.CombatDeath();yield return new WaitForSecondsRealtime(.75f);EndEncounter(true);yield break;}
         if(chapter==8){damage=Mathf.Max(1,(hard?24:16)+(FinalPhase-1)*6+(FinalHeavy?12:0)-(Resistance-5)-(Armor(8)?3:0));if(guarded)damage=Mathf.Max(1,damage/3-(Skill(1)?2:0));}
@@ -613,10 +614,10 @@ public class QuintoSolUI : MonoBehaviour
         Show(ScreenId.Combat);
         if(guarded){var shield=Panel("Guard flash",new Vector2(.38f,.36f),new Vector2(.62f,.46f),moss);Label(shield,T("DEFENSA","GUARD"),Vector2.zero,Vector2.one,30,bone);}
         yield return new WaitForSecondsRealtime(.20f);
-        if(road!=null)road.CombatAttack(guarded);
+        if(road!=null){if(guarded)road.PlayerAction("Guard");road.CombatAttack(guarded);}
         yield return new WaitForSecondsRealtime(.33f);
         if(fear>0)fear--;
-        if(allyStagger)damage=Mathf.Max(1,damage/2);int victim=-1;var living=new List<int>();for(int i=0;i<4;i++)if(AllyAlive(i))living.Add(i);bool intercept=AllyAlive(0)&&allyCooldown[0]==0&&hp<55;if(intercept||living.Count>0&&UnityEngine.Random.value<.55f){victim=intercept?0:AllyAlive(0)&&UnityEngine.Random.value<.5f?0:living[UnityEngine.Random.Range(0,living.Count)];if(intercept){allyCooldown[0]=3;damage=Mathf.Max(1,PersonalDone(0)?damage/2:damage*2/3);message+=T(" | Diego intercepta"," | Diego intercepts");}if(allyGear[victim]!=0)damage=Mathf.Max(1,damage-3);allyHealth[victim]=Mathf.Max(0,allyHealth[victim]-damage);if(road!=null)road.AllyAction(victim,allyHealth[victim]==0?4:2);if(allyHealth[victim]==0){ChangeSanity(-15);for(int j=0;j<4;j++)if(AllyAlive(j))ChangeTrust(j,-15);message+=T(" | Ha muerto "," | Fallen: ")+AllyName(victim);}message+=" | "+AllyName(victim)+" -"+damage;}else hp=Mathf.Max(0,hp-damage);if(guarded&&AllyAlive(0)&&road!=null&&victim!=0)road.AllyAction(0,3);if(guardianFight){if(GuardianHeavy&&!guarded){ChangeSanity(-8);message+=T(" | Golpe solar"," | Solar strike");}guardianTurn++;}
+        if(allyStagger)damage=Mathf.Max(1,damage/2);int victim=-1;var living=new List<int>();for(int i=0;i<4;i++)if(AllyAlive(i))living.Add(i);bool intercept=AllyAlive(0)&&allyCooldown[0]==0&&hp<55;if(intercept||living.Count>0&&UnityEngine.Random.value<.55f){victim=intercept?0:AllyAlive(0)&&UnityEngine.Random.value<.5f?0:living[UnityEngine.Random.Range(0,living.Count)];if(intercept){allyCooldown[0]=3;damage=Mathf.Max(1,PersonalDone(0)?damage/2:damage*2/3);message+=T(" | Diego intercepta"," | Diego intercepts");}if(allyGear[victim]!=0)damage=Mathf.Max(1,damage-3);allyHealth[victim]=Mathf.Max(0,allyHealth[victim]-damage);if(road!=null)road.AllyAction(victim,allyHealth[victim]==0?4:2);if(allyHealth[victim]==0){ChangeSanity(-15);for(int j=0;j<4;j++)if(AllyAlive(j))ChangeTrust(j,-15);message+=T(" | Ha muerto "," | Fallen: ")+AllyName(victim);}message+=" | "+AllyName(victim)+" -"+damage;}else {hp=Mathf.Max(0,hp-damage);if(road!=null)road.PlayerAction(hp==0?"Death":guarded?"Guard":"Hit");}if(guarded&&AllyAlive(0)&&road!=null&&victim!=0)road.AllyAction(0,3);if(guardianFight){if(GuardianHeavy&&!guarded){ChangeSanity(-8);message+=T(" | Golpe solar"," | Solar strike");}guardianTurn++;}
         if(chapter==8){if(FinalPhase>=2&&!guarded)ChangeSanity(FinalHeavy?-10:-3);if(FinalPhase==3&&FinalHeavy&&!guarded&&victim<0)fear=Mathf.Max(fear,3);finalTurn++;}
         if(victim<0&&!guarded&&hp>0){float roll=UnityEngine.Random.value;float risk=hard?1.3f:1f;
             if(roll<.16f*risk){bleeding=3;message+=T(" | Sangrado"," | Bleeding");}
@@ -626,6 +627,7 @@ public class QuintoSolUI : MonoBehaviour
         }
         if(ongoing>0)message+=" | -"+ongoing+" HP";
         Show(ScreenId.Combat);yield return StartCoroutine(FloatDamage("-"+damage,false,true));
+        if(hp==0)yield return new WaitForSecondsRealtime(1f);
         Show(hp==0?ScreenId.Death:ScreenId.Combat);
         }finally{turnBusy=false;}
     }
