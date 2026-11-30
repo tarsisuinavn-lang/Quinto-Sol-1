@@ -17,7 +17,8 @@ public class AccidentRoad : MonoBehaviour
     float nextScare=12f, apparitionTime;
     public int ScareCount {get;private set;}
     public bool NearSurvivor=>Forest&&player!=null&&Vector3.Distance(player.position,new Vector3(4,0,-4))<1.8f;
-    public bool NearShelter=>Forest&&player!=null&&Vector3.Distance(player.position,new Vector3(-4,0,2.5f))<1.3f;
+    Vector3 CampSpot=>Village?new Vector3(0,0,-13):Forest?new Vector3(-4,0,2.5f):new Vector3(0,0,-13);
+    public bool NearShelter=>player!=null&&Vector3.Distance(player.position,CampSpot)<1.6f;
     public void TickAtmosphere(float battery,float sanity)
     {
         if(combatView||player==null)return;
@@ -74,6 +75,7 @@ public class AccidentRoad : MonoBehaviour
         if(creature==null||player==null)return false;
         if(defeated){fallTime=Mathf.Min(1,fallTime+Time.deltaTime*2);creature.transform.rotation=Quaternion.Euler(0,creature.transform.eulerAngles.y,fallTime*90);return false;}
         if(engaged)return false;
+        if(NearShelter){lunging=false;enemyState=EnemyState.Patrol;escapeGrace=2;return false;}
         Vector3 p=creature.transform.position,target=player.position;
         if(!patrolReady){patrolOrigin=p;patrolReady=true;}
         float distance=Vector3.Distance(p,target);
@@ -336,6 +338,11 @@ public class AccidentRoad : MonoBehaviour
         if(forest){var npc=new GameObject("Survivor - Mateo");npc.transform.SetParent(transform,false);npc.transform.localPosition=new Vector3(4,0,-4);var mateoCoat=Make(new Color(.26f,.32f,.24f));var mateoSkin=Make(new Color(.63f,.45f,.32f));var mateoPants=Make(new Color(.19f,.20f,.23f));Part(npc.transform,"Torso",new Vector3(0,1.05f,0),new Vector3(.48f,.65f,.28f),mateoCoat);Part(npc.transform,"Head",new Vector3(0,1.57f,0),new Vector3(.28f,.34f,.28f),mateoSkin);Part(npc.transform,"Hair",new Vector3(0,1.76f,0),new Vector3(.30f,.10f,.30f),mateoPants);for(int side=-1;side<=1;side+=2){Part(npc.transform,"Arm",new Vector3(side*.32f,1.05f,0),new Vector3(.15f,.60f,.18f),mateoCoat);Part(npc.transform,"Leg",new Vector3(side*.13f,.36f,0),new Vector3(.19f,.70f,.22f),mateoPants);}}
         if(village){SpawnLoot(15,new Vector3(-2,.15f,-7));SpawnLoot(16,new Vector3(2,.15f,-1));SpawnLoot(12,new Vector3(-2,.15f,-10));SpawnLoot(12,new Vector3(2,.15f,-3));SpawnLoot(13,new Vector3(-2,.15f,-5));SpawnLoot(14,new Vector3(2,.15f,-12));SpawnLoot(14,new Vector3(-2,.15f,3));SpawnLoot(7,new Vector3(-4,.15f,-11));SpawnLoot(8,new Vector3(4,.15f,-4));SpawnLoot(9,new Vector3(-4,.15f,1));SpawnLoot(11,new Vector3(1,.15f,12));SpawnLoot(0,new Vector3(4,.15f,-10));SpawnLoot(5,new Vector3(4,.15f,1));}else if(forest){SpawnLoot(15,new Vector3(3,.15f,-7));SpawnLoot(16,new Vector3(-2,.15f,1));SpawnLoot(13,new Vector3(2,.15f,-5));SpawnLoot(10,new Vector3(4,.15f,-8));SpawnLoot(5,new Vector3(-4,.15f,1.5f));SpawnLoot(6,new Vector3(4,.15f,5));SpawnLoot(0,new Vector3(-4,.15f,1));SpawnLoot(0,new Vector3(4,.15f,11));}else{SpawnLoot(16,new Vector3(1,.15f,-9));SpawnLoot(15,new Vector3(-3,.15f,-5));SpawnLoot(0,new Vector3(3,.15f,-9));SpawnLoot(2,new Vector3(-3,.15f,-2));SpawnLoot(3,new Vector3(-3,.15f,10));SpawnLoot(4,new Vector3(3,.15f,1));}
         var torch=new GameObject("Flashlight");torch.transform.SetParent(player,false);torch.transform.localPosition=new Vector3(0,1.2f,.3f);flashlight=torch.AddComponent<Light>();flashlight.type=LightType.Spot;flashlight.range=12;flashlight.spotAngle=55;flashlight.intensity=5;flashlight.enabled=false;
+        var camp=CampSpot;var campWood=Make(new Color(.27f,.18f,.10f));var campStone=Make(new Color(.34f,.32f,.28f));var campFire=Make(new Color(1f,.35f,.06f));
+        for(int i=0;i<8;i++){float a=i*Mathf.PI/4;Block("Camp stone",camp+new Vector3(Mathf.Cos(a)*.48f,.12f,Mathf.Sin(a)*.48f),new Vector3(.26f,.24f,.26f),campStone);}
+        Block("Camp log",camp+new Vector3(0,.13f,0),new Vector3(.65f,.18f,.19f),campWood);
+        Block("Camp ember",camp+new Vector3(0,.28f,0),new Vector3(.22f,.30f,.22f),campFire);
+        var lantern=new GameObject("Camp light");lantern.transform.SetParent(transform,false);lantern.transform.position=camp+Vector3.up*.65f;var campLight=lantern.AddComponent<Light>();campLight.type=LightType.Point;campLight.color=new Color(1f,.48f,.18f);campLight.range=5;campLight.intensity=2.5f;
         SetupAudio();
         if(forest){whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);branchAudio=Sound(gameObject,NoiseClip("Branch snap",.32f,2),.55f,false,0);apparition=new GameObject("Forest apparition");apparition.transform.SetParent(transform,false);var shadow=Make(new Color(.045f,.05f,.045f));Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);apparition.SetActive(false);}
         Follow();
