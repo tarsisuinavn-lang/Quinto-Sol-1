@@ -441,20 +441,39 @@ public class QuintoSolUI : MonoBehaviour
         if(id==2||id==3){IconShape(parent,new Vector2(.5f,.60f),new Vector2(id==2?.12f:.21f,.53f),-35,new Color32(167,170,157,255));IconShape(parent,new Vector2(.32f,.39f),new Vector2(.13f,.19f),-35,brown);}
         if(id==15||id==16){IconShape(parent,new Vector2(.5f,.58f),new Vector2(.30f,.42f),0,id==15?brown:new Color32(90,145,170,255));IconShape(parent,new Vector2(.5f,.77f),new Vector2(.18f,.08f),0,bone);}
         if(id>=12&&id<=14){IconShape(parent,new Vector2(.5f,.58f),new Vector2(.48f,.32f),id==12?25:0,id==12?new Color32(150,155,148,255):id==13?bone:moss);}
+        if(id==5){IconShape(parent,new Vector2(.5f,.58f),new Vector2(.25f,.40f),0,moss);IconShape(parent,new Vector2(.5f,.80f),new Vector2(.12f,.06f),0,bone);}
+        if(id==6){IconShape(parent,new Vector2(.5f,.60f),new Vector2(.30f,.30f),45,new Color32(174,145,91,255));}
+        if(id>=7&&id<=11){IconShape(parent,new Vector2(.5f,.58f),new Vector2(.40f,.35f),0,moss);Label(parent,id==7?"H":id==8?"V":id==9?"G":id==10?"B":"T",new Vector2(.30f,.40f),new Vector2(.70f,.76f),28,bone);}
         if(id==4){IconShape(parent,new Vector2(.5f,.54f),new Vector2(.20f,.35f),0,moss);IconShape(parent,new Vector2(.5f,.73f),new Vector2(.35f,.14f),0,bone);}
     }
     void BuildInventory()
     {
-        Label(root,T("MOCHILA","BACKPACK")+"   "+CountItems()+"/12",new Vector2(.15f,.80f),new Vector2(.85f,.91f),48,bone);
-        for(int i=0;i<12;i++){float x=.16f+(i%4)*.105f,y=.62f-(i/4)*.155f;int id=InventoryItem(i);var cell=Panel("Inventory cell "+i,new Vector2(x,y),new Vector2(x+.095f,y+.14f),i==inventoryCursor?moss:new Color32(35,40,31,255));ItemIcon(cell,id);Label(cell,ItemName(id),new Vector2(0,.02f),new Vector2(1,.25f),21,bone);}
+        Color gold=new Color32(174,145,91,255), night=new Color32(19,24,20,255), tile=new Color32(35,42,32,255);
+        Panel("Inventory background",Vector2.zero,Vector2.one,night);
+        Label(root,T("M O C H I L A","B A C K P A C K"),new Vector2(.06f,.85f),new Vector2(.58f,.96f),52,bone).alignment=TextAnchor.MiddleLeft;
+        Label(root,T("CAPACIDAD","CAPACITY")+"  "+CountItems()+" / 12",new Vector2(.66f,.89f),new Vector2(.94f,.95f),26,gold);
+        Panel("Capacity track",new Vector2(.68f,.86f),new Vector2(.94f,.875f),tile);
+        Panel("Capacity fill",new Vector2(.68f,.86f),new Vector2(.68f+.26f*Mathf.Clamp01(CountItems()/12f),.875f),gold);
+        Panel("Header rule",new Vector2(.06f,.83f),new Vector2(.94f,.833f),gold);
+        for(int i=0;i<12;i++){
+            float x=.06f+(i%4)*.132f,y=.61f-(i/4)*.19f;int id=InventoryItem(i);
+            Panel("Inventory border "+i,new Vector2(x,y),new Vector2(x+.122f,y+.175f),i==inventoryCursor?gold:new Color32(65,72,55,255));
+            var cell=Panel("Inventory cell "+i,new Vector2(x+.002f,y+.003f),new Vector2(x+.120f,y+.172f),i==inventoryCursor?new Color32(77,83,58,255):tile);
+            ItemIcon(cell,id);
+            Label(cell,id<0?"—":ItemName(id),new Vector2(.02f,.02f),new Vector2(.98f,.25f),23,bone);
+        }
         int current=InventoryItem(inventoryCursor);
-        var detail=Panel("Item detail",new Vector2(.60f,.31f),new Vector2(.84f,.76f),brown);
-        Label(detail,ItemName(current),new Vector2(.04f,.77f),new Vector2(.96f,.96f),34,bone);
-        Label(detail,ItemDescription(current)+(current==2||current==3?"\n"+T("Durabilidad: ","Durability: ")+Durability(current):current>=7&&current<=11?"\n"+(Armor(current)?T("Equipado","Equipped"):T("ENTER: equipar","ENTER: equip")):""),new Vector2(.06f,.40f),new Vector2(.94f,.75f),26,bone);
-        Label(detail,"HP "+hp+" / 100",new Vector2(.05f,.06f),new Vector2(.95f,.24f),26,bone);
-        for(int i=0;i<3;i++){float x=.20f+i*.12f;var cell=Panel("Assigned slot",new Vector2(x,.15f),new Vector2(x+.11f,.28f),brown);ItemIcon(cell,Quantity(slots[i])>0?slots[i]:-1);Label(cell,(i+1)+"  "+ItemName(slots[i]),Vector2.zero,new Vector2(1,.25f),20,bone);}
-        Label(root,T("WASD / Flechas: mover   ENTER: usar   1-3: asignar   ESC/TAB: cerrar","WASD / Arrows: move   ENTER: use   1-3: assign   ESC/TAB: close"),new Vector2(.13f,.07f),new Vector2(.87f,.12f),22,bone);
-        Label(root,T("L: Libreta | P: Progreso","L: Notebook | P: Progress"),new Vector2(.60f,.15f),new Vector2(.84f,.25f),24,bone);
+        var detail=Panel("Item detail",new Vector2(.61f,.23f),new Vector2(.94f,.785f),tile);
+        Label(detail,T("OBJETO SELECCIONADO","SELECTED ITEM"),new Vector2(.04f,.88f),new Vector2(.96f,.98f),23,gold);
+        var preview=Panel("Item preview",new Vector2(.705f,.49f),new Vector2(.845f,.70f),night);
+        ItemIcon(preview,current);
+        Label(root,current<0?T("Espacio vacío","Empty slot"):ItemName(current),new Vector2(.625f,.425f),new Vector2(.925f,.49f),36,bone);
+        Label(root,ItemDescription(current)+(current==2||current==3?"\n"+T("Durabilidad: ","Durability: ")+Durability(current):current>=7&&current<=11?"\n"+(Armor(current)?T("Equipado","Equipped"):T("ENTER: equipar","ENTER: equip")):""),new Vector2(.625f,.285f),new Vector2(.925f,.425f),25,bone);
+        Label(root,"HP "+hp+" / 100",new Vector2(.625f,.235f),new Vector2(.925f,.28f),22,gold);
+        Label(root,T("ACCESO RÁPIDO","QUICK ACCESS"),new Vector2(.06f,.17f),new Vector2(.58f,.22f),23,gold).alignment=TextAnchor.MiddleLeft;
+        for(int i=0;i<3;i++){float x=.06f+i*.177f;var cell=Panel("Assigned slot",new Vector2(x,.075f),new Vector2(x+.166f,.165f),tile);Label(cell,(i+1)+"  "+(Quantity(slots[i])>0?ItemName(slots[i]):"—"),Vector2.zero,Vector2.one,24,bone);}
+        Label(root,T("L: Libreta  |  P: Progreso  |  J: Misiones","L: Notebook  |  P: Progress  |  J: Quests"),new Vector2(.61f,.13f),new Vector2(.94f,.20f),22,gold);
+        Label(root,T("WASD / Flechas: mover   ENTER: usar   1-3: asignar   ESC/TAB: cerrar","WASD / Arrows: move   ENTER: use   1-3: assign   ESC/TAB: close"),new Vector2(.06f,.015f),new Vector2(.94f,.065f),22,bone);
     }
     void InventoryInput(Keyboard k)
     {
