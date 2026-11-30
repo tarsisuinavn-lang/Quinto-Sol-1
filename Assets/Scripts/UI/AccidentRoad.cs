@@ -8,6 +8,13 @@ public class AccidentRoad : MonoBehaviour
     GameObject supply, creature;
     public bool NearSupply => supply != null && player != null && Vector3.Distance(player.position,supply.transform.position)<1.8f;
     public bool TakeSupply(){if(!NearSupply)return false;Destroy(supply);supply=null;return true;}
+    readonly List<GameObject> loot=new List<GameObject>();
+    readonly List<int> lootTypes=new List<int>();
+    Light flashlight;
+    public void SetFlashlight(bool on){if(flashlight!=null)flashlight.enabled=on;}
+    void SpawnLoot(int type,Vector3 p){var o=Block("Supply "+type,p,new Vector3(.42f,.22f,.42f),Make(type==0?Color.white:type==4?Color.yellow:new Color(.45f,.45f,.42f)));loot.Add(o);lootTypes.Add(type);}
+    public void DropItem(int type){if(player!=null)SpawnLoot(type,player.position+player.forward*.65f+Vector3.up*.15f);}
+    public int CollectItem(){if(TakeSupply())return 1;for(int i=0;i<loot.Count;i++){if(Vector3.Distance(player.position,loot[i].transform.position)<1.8f){int type=lootTypes[i];Destroy(loot[i]);loot.RemoveAt(i);lootTypes.RemoveAt(i);return type;}}return -1;}
     bool lunging, defeated, engaged;
     float lungeTime, fallTime;
     Vector3 lungeStart;
@@ -199,6 +206,8 @@ public class AccidentRoad : MonoBehaviour
         var lamp=new GameObject("Warm roadside light");lamp.transform.SetParent(transform,false);lamp.transform.position=new Vector3(-6,8,-5);var light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.68f,.35f);light.intensity=5;light.range=28;light.spotAngle=105;light.shadows=LightShadows.Soft;lamp.transform.rotation=Quaternion.LookRotation(new Vector3(5,-8,7));
         var c=new GameObject("Road camera");c.transform.SetParent(transform,false);cam=c.AddComponent<Camera>();
         cam.orthographic=true;cam.orthographicSize=9;cam.depth=10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.24f,.18f,.15f);
+        SpawnLoot(0,new Vector3(3,.15f,-9));SpawnLoot(2,new Vector3(-3,.15f,-2));SpawnLoot(3,new Vector3(-3,.15f,10));SpawnLoot(4,new Vector3(3,.15f,1));
+        var torch=new GameObject("Flashlight");torch.transform.SetParent(player,false);torch.transform.localPosition=new Vector3(0,1.2f,.3f);flashlight=torch.AddComponent<Light>();flashlight.type=LightType.Spot;flashlight.range=12;flashlight.spotAngle=55;flashlight.intensity=5;flashlight.enabled=false;
         SetupAudio();
         Follow();
     }
