@@ -243,6 +243,7 @@ public class QuintoSolUI : MonoBehaviour
         if(next==ScreenId.Combat){BuildCombatView();return;}
         if(next==ScreenId.Main){BuildMainMenu();return;}
         if(next==ScreenId.Pause){BuildPauseMenu();return;}
+        if(next==ScreenId.Quests){BuildQuests();return;}
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
         Panel("Marco",new Vector2(.12f,.06f),new Vector2(.88f,.94f),moss);
         Panel("Interior",new Vector2(.126f,.07f),new Vector2(.874f,.93f),dark);
@@ -557,17 +558,40 @@ public class QuintoSolUI : MonoBehaviour
     bool ExpansionCleared=>(expansionWins&(1<<chapter))!=0;
     string CurrentObjective(){if(chapter>=5)return ExpansionTitle()+" | "+(!ExpansionPuzzleDone?T("Resuelve el mecanismo del refugio","Solve the shelter mechanism"):ExpansionCleared?T("Alcanza la salida","Reach the exit"):T("Derrota a ","Defeat ")+ExpansionEnemy());if(chapter<2)return T("Sobrevive al accidente","Survive the crash");if(chapter==2)return T("Encuentra la salida de la carretera","Find the road exit");if(chapter==3)return forestAltar?T("Encuentra la salida del bosque","Find the forest exit"):T("Investiga el altar del bosque","Investigate the forest altar");return chapter==4?(churchOpened?(tabletSolved?(guardianDefeated?T("Alcanza la salida del pueblo","Reach the village exit"):T("Enfrenta al guardián en el altar","Face the guardian at the altar")):T("Descifra la piedra de los soles","Decipher the stone of the suns")):villageKeyFound?T("Abre la iglesia","Open the church"):T("Busca la llave de la iglesia","Find the church key")):T("Fin de la demo","End of demo");}
     void ReportAltar(){if(!forestAltar||reportReward)return;reportReward=true;GainXP(30);ChangeSanity(10);MateoReply(T("Ese símbolo... no es la primera vez que lo veo. Ten cuidado.","That symbol... I have seen it before. Be careful."));}
-    void QuestRow(string name,string detail,bool done,float y){var panel=Panel("Quest",new Vector2(.15f,y),new Vector2(.85f,y+.085f),new Color32(35,40,31,255));Label(panel,(done?"[OK] ":"[ ] ")+name,new Vector2(.02f,.47f),new Vector2(.98f,.98f),26,done?moss:bone);Label(panel,detail,new Vector2(.02f,0),new Vector2(.98f,.47f),21,bone);}
-    void BuildQuests(){
-        Label(root,T("REGISTRO DE MISIONES","QUEST JOURNAL"),new Vector2(.14f,.80f),new Vector2(.86f,.91f),44,bone);
-        Label(root,T("PRINCIPALES","MAIN QUESTS"),new Vector2(.15f,.72f),new Vector2(.85f,.78f),25,moss);
-        QuestRow(T("Escapar de la carretera","Escape the road"),T("Alcanza la salida | 20 XP","Reach the exit | 20 XP"),chapter>=3,.62f);
-        QuestRow(T("El símbolo del bosque","The forest symbol"),forestAltar?T("Altar descubierto | 40 XP","Altar discovered | 40 XP"):T("Investiga el altar | 40 XP","Investigate the altar | 40 XP"),forestAltar,.525f);
-        Label(root,T("SECUNDARIAS","SIDE QUESTS"),new Vector2(.15f,.46f),new Vector2(.85f,.52f),25,moss);
-        QuestRow(T("Una voz amiga","A friendly voice"),T("Ayuda a Mateo con una venda | 15 XP","Give Mateo a bandage | 15 XP"),helpedMateo,.36f);
-        QuestRow(T("Secretos de la cabaña","Cabin secrets"),T("Lee la nota | 20 XP","Read the note | 20 XP"),forestNote,.265f);
-        QuestRow(T("El Errante","The Wanderer"),T("Derrota a la criatura | 20 XP","Defeat the creature | 20 XP"),erranteDefeated,.17f);
-        QuestRow(T("El informe de Mateo","Mateo's report"),T("Informa sobre el altar | 30 XP","Report the altar | 30 XP"),reportReward,.075f);
+    void JournalRow(string name,string detail,bool done,float x,float y,float width,float height)
+    {
+        Color gold=new Color32(174,145,91,255);
+        var p=Panel("Journal entry",new Vector2(x,y),new Vector2(x+width,y+height),new Color32(35,42,32,255));
+        Label(p,name,new Vector2(.035f,.48f),new Vector2(.72f,.98f),23,bone).alignment=TextAnchor.MiddleLeft;
+        Label(p,done?T("HECHO","DONE"):T("PENDIENTE","PENDING"),new Vector2(.72f,.48f),new Vector2(.98f,.98f),17,done?moss:gold);
+        Label(p,detail,new Vector2(.035f,0),new Vector2(.98f,.48f),19,bone).alignment=TextAnchor.MiddleLeft;
+    }
+    void BuildQuests()
+    {
+        Color gold=new Color32(174,145,91,255);
+        Panel("Journal background",Vector2.zero,Vector2.one,new Color32(22,23,21,255));
+        Label(root,T("D I A R I O   D E   M I S I O N E S","Q U E S T   J O U R N A L"),new Vector2(.045f,.88f),new Vector2(.95f,.97f),44,bone).alignment=TextAnchor.MiddleLeft;
+        Label(root,CurrentObjective(),new Vector2(.045f,.82f),new Vector2(.95f,.88f),24,gold).alignment=TextAnchor.MiddleLeft;
+        Panel("Journal rule",new Vector2(.045f,.81f),new Vector2(.955f,.814f),gold);
+        Label(root,T("PRINCIPALES","MAIN QUESTS"),new Vector2(.045f,.75f),new Vector2(.49f,.81f),27,gold);
+        Label(root,T("SECUNDARIAS","SIDE QUESTS"),new Vector2(.51f,.75f),new Vector2(.955f,.81f),27,gold);
+        JournalRow(T("Escapar de la carretera","Escape the road"),T("Alcanza la salida | 20 XP","Reach the exit | 20 XP"),chapter>=3,.045f,.67f,.445f,.075f);
+        JournalRow(T("El símbolo del bosque","The forest symbol"),T("Investiga el altar | 40 XP","Investigate the altar | 40 XP"),forestAltar,.045f,.59f,.445f,.075f);
+        JournalRow(T("La piedra de los soles","Stone of the suns"),T("Descifra la piedra | 50 XP","Decipher the stone | 50 XP"),tabletSolved,.045f,.51f,.445f,.075f);
+        JournalRow(T("El guardián","The guardian"),T("Derrota al guardián | 150 XP","Defeat the guardian | 150 XP"),guardianDefeated,.045f,.43f,.445f,.075f);
+        string[] zones={T("Hospital","Hospital"),T("Túneles","Tunnels"),T("Templo","Temple"),T("Santuario final","Final sanctuary")};
+        for(int i=0;i<4;i++){
+            int bit=1<<(i+5);bool puzzle=(expansionPuzzles&bit)!=0,win=(expansionWins&bit)!=0;
+            JournalRow(zones[i],(puzzle?T("Mecanismo listo","Mechanism solved"):T("Mecanismo","Mechanism"))+" 40 XP | "+(win?T("Jefe vencido","Boss defeated"):T("Jefe","Boss"))+" 70 XP",puzzle&&win,.045f,.35f-i*.08f,.445f,.075f);
+        }
+        JournalRow(T("Una voz amiga","A friendly voice"),T("Ayuda a Mateo con una venda | 15 XP","Give Mateo a bandage | 15 XP"),helpedMateo,.51f,.67f,.445f,.075f);
+        JournalRow(T("Secretos de la cabaña","Cabin secrets"),T("Lee la nota | 20 XP","Read the note | 20 XP"),forestNote,.51f,.59f,.445f,.075f);
+        JournalRow(T("El Errante","The Wanderer"),T("Derrota a la criatura | 20 XP","Defeat the creature | 20 XP"),erranteDefeated,.51f,.51f,.445f,.075f);
+        JournalRow(T("El informe de Mateo","Mateo's report"),T("Informa sobre el altar | 30 XP","Report the altar | 30 XP"),reportReward,.51f,.43f,.445f,.075f);
+        Label(root,T("PERSONALES  /  65 DE CONFIANZA","PERSONAL  /  65 TRUST"),new Vector2(.51f,.375f),new Vector2(.955f,.425f),24,gold);
+        string[] requirements={T("Ayuda al pasajero herido","Help the injured passenger"),T("2 vendas y 1 botiquín","2 bandages and 1 medkit"),T("Derrota al Errante","Defeat the Wanderer"),T("Documento y piedra resuelta","Document and solved stone")};
+        for(int i=0;i<4;i++)JournalRow(AllyName(i)+" | "+PersonalTitle(i),requirements[i]+" | 60 XP",PersonalDone(i),.51f,.30f-i*.075f,.445f,.07f);
+        Label(root,T("ESC: cerrar diario","ESC: close journal"),new Vector2(.045f,.005f),new Vector2(.49f,.055f),21,gold);
     }
     bool rested,savedRested;
     bool metMateo,helpedMateo,tradedMateo,savedMetMateo,savedHelpedMateo,savedTradedMateo;
