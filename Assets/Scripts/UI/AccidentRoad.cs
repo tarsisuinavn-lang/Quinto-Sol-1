@@ -420,6 +420,7 @@ public class AccidentRoad : MonoBehaviour
         if(forest)BuildForestAtmosphere(campLight,light);
         if(village||expansion>=5)BuildZoneAtmosphere(campLight,light);
         BuildEnvironmentalDetails();
+        ApplyEnvironmentalWear();
         if(forest){whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);branchAudio=Sound(gameObject,NoiseClip("Branch snap",.32f,2),.55f,false,0);apparition=new GameObject("Forest apparition");apparition.transform.SetParent(transform,false);var shadow=Make(new Color(.045f,.05f,.045f));Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);apparition.SetActive(false);}
         Follow();
     }
@@ -547,6 +548,55 @@ public class AccidentRoad : MonoBehaviour
     void TickEnvironmentalDetails(){
         for(int i=0;i<ritualFragments.Count;i++){var f=ritualFragments[i];if(f==null)continue;var p=f.localPosition;p.y=1.72f+.22f*Mathf.Sin(Time.time*1.4f+i);f.localPosition=p;f.Rotate(12*Time.deltaTime,30*Time.deltaTime,0);}
     }
+    readonly List<Texture2D> wearTextures=new List<Texture2D>();
+    Texture2D MakeWearTexture(int kind){
+        const int n=128;var tex=new Texture2D(n,n,TextureFormat.RGBA32,true);tex.name="Procedural weathering "+kind;tex.wrapMode=TextureWrapMode.Repeat;tex.filterMode=FilterMode.Bilinear;
+        var pixels=new Color32[n*n];var rng=new System.Random(420+kind);
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+            float u=x/(float)n,v=y/(float)n;
+            float broad=Mathf.PerlinNoise(u*5+kind*13,v*5+7),fine=Mathf.PerlinNoise(u*28+3,v*28+kind);
+            float grain=(float)rng.NextDouble();
+            float value=Mathf.Clamp01(.83f+.16f*(grain-.5f)+.28f*(broad-.5f)+.14f*(fine-.5f));
+            float line=Mathf.Abs(Mathf.Sin((u+Mathf.PerlinNoise(u*5,v*8)*.08f)*35));
+            if(kind==0&&line<.045f)value*=.55f;
+            if(kind==1)value*=.82f+.18f*Mathf.Abs(Mathf.Sin(u*95+fine*3));
+            if(kind==2&&broad>.57f)value*=.65f;
+            if(kind==3&&(Mathf.Abs(Mathf.Sin(u*12.56637f))<.045f||Mathf.Abs(Mathf.Sin(v*12.56637f))<.045f))value*=.65f;
+            if(kind==4&&Mathf.Abs(Mathf.Sin((v+fine*.035f)*45))<.06f)value*=.63f;
+            float rust=kind==2?Mathf.Clamp01((broad-.47f)*3):0;
+            pixels[y*n+x]=new Color(value,value*(1-rust*.26f),value*(1-rust*.48f),1);
+        }
+        tex.SetPixels32(pixels);tex.Apply(true,true);wearTextures.Add(tex);return tex;
+    }
+    void ApplyEnvironmentalWear(){
+        var variants=new Dictionary<Material,Dictionary<int,Material>>();
+        var textures=new Texture2D[5];
+        foreach(var renderer in GetComponentsInChildren<Renderer>(true)){
+            if(!renderer.enabled)continue;
+            string name=renderer.gameObject.name.ToLowerInvariant();
+            int kind=-1;
+            if(name.Contains("trunk")||name.Contains("root")||name.Contains("plank")||name.Contains("crate")||name.Contains("barricade")||name.Contains("cabin"))kind=1;
+            else if(name.Contains("pipe")||name.Contains("trolley")||name.Contains("sign")||name.Contains("metal")||name.Contains("vehicle"))kind=2;
+            else if(name.Contains("floor")||name.Contains("wall")||name.Contains("ground")||name.Contains("road")||name.Contains("street")||name.Contains("pillar")||name.Contains("stone")||name.Contains("pedestal")||name.Contains("partition"))kind=Expansion==5?3:Expansion>=7?4:0;
+            else if(name.Contains("luggage")||name.Contains("cloth")||name.Contains("paper"))kind=1;
+            if(kind<0)continue;
+            var slots=renderer.sharedMaterials;bool changed=false;
+            for(int i=0;i<slots.Length;i++){
+                var original=slots[i];if(original==null||!materials.Contains(original))continue;
+                if(!original.HasProperty("_BaseMap")&&!original.HasProperty("_MainTex"))continue;
+                if(original.mainTexture!=null)continue;
+                if(!variants.TryGetValue(original,out var byKind)){byKind=new Dictionary<int,Material>();variants.Add(original,byKind);}
+                if(!byKind.TryGetValue(kind,out var worn)){
+                    if(textures[kind]==null)textures[kind]=MakeWearTexture(kind);
+                    worn=new Material(original);worn.name=original.name+" Weathered";worn.mainTexture=textures[kind];
+                    if(worn.HasProperty("_Smoothness"))worn.SetFloat("_Smoothness",kind==2?.28f:.12f);
+                    byKind.Add(kind,worn);materials.Add(worn);
+                }
+                slots[i]=worn;changed=true;
+            }
+            if(changed)renderer.sharedMaterials=slots;
+        }
+    }
     bool IsAccidentRoad=>!Forest&&!Village&&Expansion==0;
     readonly List<Transform> roadAsh=new List<Transform>();
     Light roadFire,roadKey,roadBeacon;
@@ -590,7 +640,7 @@ public class AccidentRoad : MonoBehaviour
     }
     void OnEnable(){if(roadRumble!=null)roadRumble.Play();if(windAudio!=null)windAudio.Play();if(breathAudio!=null&&!defeated)breathAudio.Play();oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.30f,.24f,.20f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
     void OnDisable(){if(zoneAccent!=null)zoneAccent.Stop();if(roadRumble!=null)roadRumble.Stop();if(roadMetal!=null)roadMetal.Stop();if(whisperAudio!=null)whisperAudio.Stop();if(branchAudio!=null)branchAudio.Stop();if(apparition!=null)apparition.SetActive(false);apparitionTime=0;if(combatAudio!=null)combatAudio.Stop();if(hitAudio!=null)hitAudio.Stop();if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
-    void OnDestroy(){foreach(var m in materials)if(m!=null)Destroy(m);foreach(var c in generatedAudio)if(c!=null)Destroy(c);}
+    void OnDestroy(){foreach(var tex in wearTextures)if(tex!=null)Destroy(tex);foreach(var m in materials)if(m!=null)Destroy(m);foreach(var c in generatedAudio)if(c!=null)Destroy(c);}
     bool Free(Vector3 p){foreach(var b in obstacles)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z)return false;return true;}
     bool combatView;
     Vector3 combatPosition, cameraBase, explorationPlayerPosition;
