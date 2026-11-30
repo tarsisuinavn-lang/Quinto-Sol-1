@@ -8,7 +8,7 @@ public class AccidentRoad : MonoBehaviour
     GameObject supply, creature;
     public bool NearSupply => supply != null && player != null && Vector3.Distance(player.position,supply.transform.position)<1.8f;
     public bool TakeSupply(){if(!NearSupply)return false;Destroy(supply);supply=null;return true;}
-    public bool Encounter(){if(creature==null||player==null)return false;var p=creature.transform.position;var target=player.position;if(Vector3.Distance(p,target)>7f)return false;var q=Vector3.MoveTowards(p,target,1.25f*Time.deltaTime);if(Free(q))creature.transform.position=q;if(Vector3.Distance(creature.transform.position,target)>1.2f)return false;Destroy(creature);creature=null;return true;}
+    public bool Encounter(){if(creature==null||player==null)return false;var p=creature.transform.position;var target=player.position;if(Vector3.Distance(p,target)>7f)return false;var q=Vector3.MoveTowards(p,target,1.25f*Time.deltaTime);if(Free(q))creature.transform.position=q;var facing=target-p;facing.y=0;if(facing.sqrMagnitude>.001f)creature.transform.rotation=Quaternion.LookRotation(facing);if(Vector3.Distance(creature.transform.position,target)>1.2f)return false;Destroy(creature);creature=null;return true;}
     Camera cam;
     readonly List<Material> materials = new List<Material>();
     readonly List<Bounds> obstacles = new List<Bounds>();
@@ -115,11 +115,25 @@ public class AccidentRoad : MonoBehaviour
         var red=Make(new Color(.55f,.08f,.07f));
         Part(supply.transform,"Cross",new Vector3(0,.51f,0),new Vector3(.18f,.03f,.65f),red);
         Part(supply.transform,"Cross",new Vector3(0,.52f,0),new Vector3(.65f,.03f,.18f),red);
-        creature=new GameObject("Hostile creature");creature.transform.SetParent(transform,false);creature.transform.position=new Vector3(-1,0,8);
-        Part(creature.transform,"Torso",new Vector3(0,.85f,0),new Vector3(.65f,1.1f,.42f),bark);
-        Part(creature.transform,"Head",new Vector3(0,1.55f,.15f),new Vector3(.42f,.48f,.45f),black);
-        for(int side=-1;side<=1;side+=2){Part(creature.transform,"Arm",new Vector3(side*.45f,.72f,0),new Vector3(.19f,1.2f,.2f),bark);Part(creature.transform,"Leg",new Vector3(side*.19f,.32f,0),new Vector3(.22f,.64f,.25f),black);Part(creature.transform,"Eye",new Vector3(side*.12f,1.6f,.39f),new Vector3(.07f,.07f,.03f),red);}
-
+        creature=new GameObject("El Desollado");creature.transform.SetParent(transform,false);creature.transform.position=new Vector3(-1,0,8);
+        var hide=Make(new Color(.38f,.22f,.15f));var mask=Make(new Color(.67f,.53f,.35f));var cloth=Make(new Color(.29f,.12f,.08f));
+        var torso=Part(creature.transform,"Hunched torso",new Vector3(0,1.12f,.08f),new Vector3(.62f,.85f,.40f),hide);
+        torso.transform.localRotation=Quaternion.Euler(24,0,0);
+        Part(creature.transform,"Pelvis",new Vector3(0,.65f,0),new Vector3(.46f,.35f,.32f),cloth);
+        Part(creature.transform,"Head",new Vector3(0,1.59f,.29f),new Vector3(.43f,.47f,.38f),black);
+        Part(creature.transform,"Ritual mask",new Vector3(0,1.59f,.49f),new Vector3(.40f,.44f,.12f),mask);
+        var fissure=Part(creature.transform,"Mask fissure",new Vector3(.045f,1.65f,.555f),new Vector3(.025f,.26f,.015f),black);fissure.transform.localRotation=Quaternion.Euler(0,0,24);
+        for(int side=-1;side<=1;side+=2)
+        {
+            var arm=Part(creature.transform,"Long upper arm",new Vector3(side*.39f,1.05f,.03f),new Vector3(.19f,.73f,.21f),hide);arm.transform.localRotation=Quaternion.Euler(-15,0,side*12);
+            var forearm=Part(creature.transform,"Long forearm",new Vector3(side*.49f,.49f,.20f),new Vector3(.15f,.66f,.17f),hide);forearm.transform.localRotation=Quaternion.Euler(-22,0,-side*8);
+            Part(creature.transform,"Hand",new Vector3(side*.48f,.15f,.31f),new Vector3(.19f,.23f,.19f),black);
+            Part(creature.transform,"Bent leg",new Vector3(side*.17f,.32f,-.04f),new Vector3(.19f,.64f,.23f),hide);
+            Part(creature.transform,"Foot",new Vector3(side*.17f,.08f,.10f),new Vector3(.22f,.16f,.36f),black);
+            Part(creature.transform,"Eye socket",new Vector3(side*.105f,1.65f,.557f),new Vector3(.12f,.08f,.018f),black);
+            Part(creature.transform,"Eye",new Vector3(side*.105f,1.65f,.569f),new Vector3(.035f,.035f,.015f),red);
+            for(int j=0;j<3;j++){var rag=Part(creature.transform,"Torn cloth",new Vector3(side*(.08f+j*.065f),.55f-j*.04f,.18f),new Vector3(.09f,.30f+j*.05f,.035f),cloth);rag.transform.localRotation=Quaternion.Euler(0,0,side*(j*8+5));}
+        }
         var lamp=new GameObject("Warm roadside light");lamp.transform.SetParent(transform,false);lamp.transform.position=new Vector3(-6,8,-5);var light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.68f,.35f);light.intensity=5;light.range=28;light.spotAngle=105;light.shadows=LightShadows.Soft;lamp.transform.rotation=Quaternion.LookRotation(new Vector3(5,-8,7));
         var c=new GameObject("Road camera");c.transform.SetParent(transform,false);cam=c.AddComponent<Camera>();
         cam.orthographic=true;cam.orthographicSize=9;cam.depth=10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.24f,.18f,.15f);
