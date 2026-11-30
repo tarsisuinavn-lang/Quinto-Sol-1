@@ -26,13 +26,13 @@ public class AccidentRoad : MonoBehaviour
             if(lungeTime>=.35f){lunging=false;engaged=true;return true;}
             return false;
         }
-        AnimateCreature(distance<=7f);
+        AnimateCreature(distance<=7f);if(breathAudio!=null)breathAudio.pitch=distance<=7f?1.2f:.85f;
         if(distance>7f)return false;
         var q=Vector3.MoveTowards(p,target,1.25f*Time.deltaTime);
         if(Free(q))creature.transform.position=q;
         var facing=target-p;facing.y=0;
         if(facing.sqrMagnitude>.001f)creature.transform.rotation=Quaternion.LookRotation(facing);
-        if(distance<=1.2f){lunging=true;lungeTime=0;lungeStart=p;}
+        if(distance<=1.2f){if(breathAudio!=null)breathAudio.pitch=1.5f;lunging=true;lungeTime=0;lungeStart=p;}
         return false;
     }
     void AnimateCreature(bool walking)
@@ -49,8 +49,27 @@ public class AccidentRoad : MonoBehaviour
     public void ResolveEncounter(bool victory)
     {
         if(!engaged||creature==null)return;
-        engaged=false;defeated=victory;fallTime=0;
+        engaged=false;defeated=victory;fallTime=0;if(victory&&breathAudio!=null)breathAudio.Stop();
         if(!victory&&player!=null){var p=player.position;p.z=Mathf.Clamp(p.z-4,-15,15);p.x=0;if(Free(p))player.position=p;}
+    }
+    AudioSource windAudio, breathAudio, stepAudio;
+    readonly List<AudioClip> generatedAudio=new List<AudioClip>();
+    float nextStep;
+    AudioClip NoiseClip(string label,float duration,int kind)
+    {
+        const int rate=22050;int count=Mathf.RoundToInt(rate*duration);var samples=new float[count];var rng=new System.Random(41+kind);float smooth=0;
+        for(int i=0;i<count;i++){float t=(float)i/rate;float n=(float)(rng.NextDouble()*2-1);smooth=Mathf.Lerp(smooth,n,kind==0?.018f:.12f);float env=kind==0?.55f+.35f*Mathf.Sin(t*2*Mathf.PI/duration):kind==1?Mathf.Pow(Mathf.Sin(Mathf.PI*t/duration),2):Mathf.Exp(-t*22)*Mathf.Min(1,t*180);samples[i]=smooth*env*.65f;}
+        var clip=AudioClip.Create(label,count,1,rate,false);clip.SetData(samples,0);generatedAudio.Add(clip);return clip;
+    }
+    AudioSource Sound(GameObject host,AudioClip clip,float volume,bool loop,float spatial)
+    {
+        var a=host.AddComponent<AudioSource>();a.clip=clip;a.volume=volume;a.loop=loop;a.spatialBlend=spatial;a.minDistance=1;a.maxDistance=12;a.rolloffMode=AudioRolloffMode.Linear;a.playOnAwake=false;return a;
+    }
+    void SetupAudio()
+    {
+        windAudio=Sound(gameObject,NoiseClip("Road wind",8,0),.24f,true,0);windAudio.Play();
+        breathAudio=Sound(creature,NoiseClip("Creature breath",2.4f,1),.65f,true,1);breathAudio.Play();
+        stepAudio=Sound(player.gameObject,NoiseClip("Asphalt step",.22f,2),.45f,false,0);
     }
     Camera cam;
     readonly List<Material> materials = new List<Material>();
@@ -180,11 +199,12 @@ public class AccidentRoad : MonoBehaviour
         var lamp=new GameObject("Warm roadside light");lamp.transform.SetParent(transform,false);lamp.transform.position=new Vector3(-6,8,-5);var light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.68f,.35f);light.intensity=5;light.range=28;light.spotAngle=105;light.shadows=LightShadows.Soft;lamp.transform.rotation=Quaternion.LookRotation(new Vector3(5,-8,7));
         var c=new GameObject("Road camera");c.transform.SetParent(transform,false);cam=c.AddComponent<Camera>();
         cam.orthographic=true;cam.orthographicSize=9;cam.depth=10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.24f,.18f,.15f);
+        SetupAudio();
         Follow();
     }
-    void OnEnable(){oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.65f,.40f,.23f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
-    void OnDisable(){if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
-    void OnDestroy(){foreach(var m in materials)if(m!=null)Destroy(m);}
+    void OnEnable(){if(windAudio!=null)windAudio.Play();if(breathAudio!=null&&!defeated)breathAudio.Play();oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.65f,.40f,.23f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
+    void OnDisable(){if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
+    void OnDestroy(){foreach(var m in materials)if(m!=null)Destroy(m);foreach(var c in generatedAudio)if(c!=null)Destroy(c);}
     bool Free(Vector3 p){foreach(var b in obstacles)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z)return false;return true;}
     void Follow(){if(cam==null||player==null)return;cam.transform.position=player.position+new Vector3(9,13,-9);cam.transform.LookAt(player.position);}
     public void Move(Keyboard k)
@@ -193,6 +213,6 @@ public class AccidentRoad : MonoBehaviour
         var input=new Vector2((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
         var delta=(new Vector3(1,0,1)*input.x+new Vector3(-1,0,1)*input.y).normalized*Mathf.Min(1,input.magnitude)*3.5f*Time.deltaTime;
         var p=player.position;var q=p+new Vector3(delta.x,0,0);q.x=Mathf.Clamp(q.x,-5.5f,5.5f);if(Free(q))p=q;
-        q=p+new Vector3(0,0,delta.z);q.z=Mathf.Clamp(q.z,-15,15);if(Free(q))p=q;player.position=p;if(delta.sqrMagnitude>.00001f){player.rotation=Quaternion.LookRotation(delta);float swing=Mathf.Sin(Time.time*12)*22;leftLeg.localRotation=Quaternion.Euler(swing,0,0);rightLeg.localRotation=Quaternion.Euler(-swing,0,0);}else{leftLeg.localRotation=Quaternion.identity;rightLeg.localRotation=Quaternion.identity;}Follow();
+        q=p+new Vector3(0,0,delta.z);q.z=Mathf.Clamp(q.z,-15,15);if(Free(q))p=q;if((p-player.position).sqrMagnitude>.000001f&&stepAudio!=null&&Time.time>=nextStep){stepAudio.Play();nextStep=Time.time+.38f;}player.position=p;if(delta.sqrMagnitude>.00001f){player.rotation=Quaternion.LookRotation(delta);float swing=Mathf.Sin(Time.time*12)*22;leftLeg.localRotation=Quaternion.Euler(swing,0,0);rightLeg.localRotation=Quaternion.Euler(-swing,0,0);}else{leftLeg.localRotation=Quaternion.identity;rightLeg.localRotation=Quaternion.identity;}Follow();
     }
 }
