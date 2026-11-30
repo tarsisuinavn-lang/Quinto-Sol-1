@@ -426,7 +426,28 @@ public class AccidentRoad : MonoBehaviour
     bool combatView;
     Vector3 combatPosition, cameraBase, explorationPlayerPosition;
     Quaternion explorationPlayerRotation;
-    public void PlayerAction(string state){if(combatView)PlayModel(playerAnimator,state,true);}
+    public void PlayerAction(string state){if(!combatView)return;PlayModel(playerAnimator,state,true);if(state=="Heal"){FXSound(2);Burst(player.position+Vector3.up,2);}else if(state=="Attack")FXSound(0);else if(state=="Hit"||state=="Death"){FXSound(3);Burst(player.position+Vector3.up,0);} }
+    AudioSource fxSource;
+    readonly AudioClip[] fxClips=new AudioClip[4];
+    readonly Material[] fxMaterials=new Material[3];
+    void FXSound(int kind){
+        if(fxSource==null){fxSource=gameObject.AddComponent<AudioSource>();fxSource.playOnAwake=false;fxSource.spatialBlend=0;}
+        if(fxClips[kind]==null){
+            const int rate=22050;float duration=kind==2?.55f:.28f;int count=Mathf.RoundToInt(rate*duration);var data=new float[count];var rng=new System.Random(900+kind);
+            for(int i=0;i<count;i++){float t=(float)i/rate;float env=Mathf.Sin(Mathf.PI*i/count)*Mathf.Exp(-t*5);float n=(float)(rng.NextDouble()*2-1);float f=kind==2?440+500*t:kind==1?720-900*t:kind==3?90:180-300*t;data[i]=env*(Mathf.Sin(2*Mathf.PI*f*t)*.55f+n*(kind==2?.04f:.35f));}
+            var c=AudioClip.Create("Combat FX "+kind,count,1,rate,false);c.SetData(data,0);generatedAudio.Add(c);fxClips[kind]=c;
+        }
+        fxSource.PlayOneShot(fxClips[kind],.65f);
+    }
+    void Burst(Vector3 center,int kind){
+        if(fxMaterials[kind]==null)fxMaterials[kind]=Make(kind==0?new Color(.65f,.12f,.08f):kind==1?new Color(1f,.7f,.22f):new Color(.45f,.85f,.4f));
+        StartCoroutine(BurstRoutine(center,kind));
+    }
+    System.Collections.IEnumerator BurstRoutine(Vector3 center,int kind){
+        int count=kind==1?18:9;var holder=new GameObject("Combat particles");holder.transform.SetParent(transform,false);var pieces=new GameObject[count];var velocities=new Vector3[count];
+        for(int i=0;i<count;i++){pieces[i]=GameObject.CreatePrimitive(PrimitiveType.Cube);pieces[i].transform.SetParent(holder.transform,false);pieces[i].transform.position=center;pieces[i].transform.localScale=Vector3.one*(kind==1?.09f:.06f);pieces[i].GetComponent<Renderer>().sharedMaterial=fxMaterials[kind];var collider=pieces[i].GetComponent<Collider>();if(collider!=null)collider.enabled=false;float angle=i*2.399963f;velocities[i]=new Vector3(Mathf.Cos(angle),.7f+(i%3)*.35f,Mathf.Sin(angle))*(kind==1?2.4f:1.5f);}
+        float elapsed=0;while(combatView&&elapsed<.45f){float dt=Time.unscaledDeltaTime;elapsed+=dt;for(int i=0;i<count;i++){pieces[i].transform.position+=velocities[i]*dt;velocities[i]+=Vector3.down*dt*3;pieces[i].transform.localScale=Vector3.one*(kind==1?.09f:.06f)*Mathf.Clamp01(1-elapsed/.45f);}yield return null;}Destroy(holder);
+    }
     Quaternion combatRotation;
     float impactTime, impactStrength, attackTime, deathTime;
     bool combatDying, combatGuard;
@@ -468,8 +489,8 @@ public class AccidentRoad : MonoBehaviour
             if(combatAudio!=null)combatAudio.Stop();Follow();
         }
     }
-    public void CombatImpact(bool strong){if(!combatView)return;impactTime=.32f;impactStrength=strong?.16f:.07f;if(hitAudio!=null)hitAudio.Play();}
-    public void CombatAttack(bool guard){if(!combatView)return;attackTime=.65f;combatGuard=guard;}
+    public void CombatImpact(bool strong){if(!combatView)return;impactTime=.32f;impactStrength=strong?.16f:.07f;if(hitAudio!=null)hitAudio.Play();if(creature!=null)Burst(creature.transform.position+Vector3.up*1.1f,strong?1:0);if(strong)FXSound(1);}
+    public void CombatAttack(bool guard){if(!combatView)return;attackTime=.65f;combatGuard=guard;FXSound(guard?1:0);}
     public void CombatDeath(){if(!combatView)return;combatDying=true;deathTime=0;}
     void LateUpdate()
     {
