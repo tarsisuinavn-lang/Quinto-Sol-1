@@ -20,7 +20,7 @@ public class QuintoSolUI : MonoBehaviour
     float previousTimeScale = 1f;
     bool pausedByUI;
     const string SaveKey = "QuintoSol.Checkpoint.v1";
-    [Serializable] class Checkpoint { public int hp, medicine, chapter, xp; public bool equipped, hard; public int[] bag, slots; public int weapon, skills; public bool forestNote,forestAltar; public int batteryVersion; public float battery; public int sanityVersion; public float sanity; public bool rested; public bool metMateo,helpedMateo,tradedMateo; public bool erranteDefeated,reportReward; public bool villageKeyFound,churchOpened; public bool drawerSearched,villageDocument,tabletSolved,guardianDefeated; }
+    [Serializable] class Checkpoint { public int hp, medicine, chapter, xp; public bool equipped, hard; public int[] bag, slots; public int weapon, skills; public bool forestNote,forestAltar; public int batteryVersion; public float battery; public int sanityVersion; public float sanity; public bool rested; public bool metMateo,helpedMateo,tradedMateo; public bool erranteDefeated,reportReward; public bool villageKeyFound,churchOpened; public bool drawerSearched,villageDocument,tabletSolved,guardianDefeated; public int gearVersion,armorMask,pipeWear,macheteWear; }
     string T(string es, string en) => english ? en : es;
     void Refresh(){int index=selected;Show(screen);selected=Mathf.Clamp(index,0,Mathf.Max(0,choices.Count-1));Highlight();}
     void ToggleLanguage(){english=!english;PlayerPrefs.SetInt("QS.Language",english?1:0);PlayerPrefs.Save();Refresh();}
@@ -36,7 +36,12 @@ public class QuintoSolUI : MonoBehaviour
         if(visible&&road==null){road=new GameObject(chapter==3?"Aire Libre Forest":"Accident Road Prototype").AddComponent<AccidentRoad>();road.Build(chapter==3,chapter==4);if(chapter==4){if(villageKeyFound)road.TakeVillageKey();if(churchOpened)road.OpenChurch();}road.SetFlashlight(torchOn);}
         if(road!=null){road.gameObject.SetActive(visible);if(next==ScreenId.Combat)road.SetCombatView(true);}
     }
-    void ReadCheckpoint(){if(!PlayerPrefs.HasKey(SaveKey))return;try{var c=JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(SaveKey));if(c==null||c.hp<=0||c.hp>100||c.medicine<0||c.hard)return;savedBag=c.bag??new int[0];savedSlots=c.slots??new[]{1,-1,-1};savedWeapon=c.weapon;savedSkills=c.skills&31;savedSanity=c.sanityVersion==1?Mathf.Clamp(c.sanity,0,100):100;savedRested=c.rested;savedDrawer=c.drawerSearched;savedDocument=c.villageDocument;savedTablet=c.tabletSolved;savedGuardian=c.guardianDefeated;savedVillageKey=c.villageKeyFound;savedChurchOpened=c.churchOpened;savedErranteDefeated=c.erranteDefeated;savedReportReward=c.reportReward;savedMetMateo=c.metMateo;savedHelpedMateo=c.helpedMateo;savedTradedMateo=c.tradedMateo;savedBattery=c.batteryVersion==1?Mathf.Clamp(c.battery,0,100):100;savedForestNote=c.forestNote;savedForestAltar=c.forestAltar;savedHp=c.hp;savedMedicine=c.medicine;savedEquipped=c.equipped;savedHard=c.hard;savedChapter=Mathf.Clamp(c.chapter,0,5);savedXp=Mathf.Max(0,c.xp);hasCheckpoint=true;}catch(Exception){hasCheckpoint=false;}}
+    void ReadCheckpoint(){if(!PlayerPrefs.HasKey(SaveKey))return;try{var c=JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(SaveKey));if(c==null||c.hp<=0||c.hp>100||c.medicine<0||c.hard)return;savedBag=c.bag??new int[0];savedSlots=c.slots??new[]{1,-1,-1};savedWeapon=c.weapon;savedArmor=c.armorMask&31;savedPipe=c.gearVersion==1?Mathf.Clamp(c.pipeWear,0,30):30;savedMachete=c.gearVersion==1?Mathf.Clamp(c.macheteWear,0,45):45;savedSkills=c.skills&31;savedSanity=c.sanityVersion==1?Mathf.Clamp(c.sanity,0,100):100;savedRested=c.rested;savedDrawer=c.drawerSearched;savedDocument=c.villageDocument;savedTablet=c.tabletSolved;savedGuardian=c.guardianDefeated;savedVillageKey=c.villageKeyFound;savedChurchOpened=c.churchOpened;savedErranteDefeated=c.erranteDefeated;savedReportReward=c.reportReward;savedMetMateo=c.metMateo;savedHelpedMateo=c.helpedMateo;savedTradedMateo=c.tradedMateo;savedBattery=c.batteryVersion==1?Mathf.Clamp(c.battery,0,100):100;savedForestNote=c.forestNote;savedForestAltar=c.forestAltar;savedHp=c.hp;savedMedicine=c.medicine;savedEquipped=c.equipped;savedHard=c.hard;savedChapter=Mathf.Clamp(c.chapter,0,5);savedXp=Mathf.Max(0,c.xp);hasCheckpoint=true;}catch(Exception){hasCheckpoint=false;}}
+    int armorMask,savedArmor,pipeWear=30,macheteWear=45,savedPipe=30,savedMachete=45;
+    bool Armor(int id)=>Quantity(id)>0&&(armorMask&(1<<(id-7)))!=0;
+    int Durability(int id)=>id==2?pipeWear:macheteWear;
+    bool Armed=>equipped&&(weapon==2||weapon==3)&&Quantity(weapon)>0&&Durability(weapon)>0;
+    void WearWeapon(){if(!Armed)return;int id=weapon;if(id==2)pipeWear--;else macheteWear--;if(Durability(id)<=0){bag.Remove(id);weapon=-1;equipped=false;message+=T(" | Arma rota"," | Weapon broken");if(Quantity(id)>0){if(id==2)pipeWear=30;else macheteWear=45;}}}
     int[] savedBag=new int[0],savedSlots={1,-1,-1};int savedWeapon=-1;
     int savedHp, savedMedicine, chapter, savedChapter, xp, savedXp;
     bool storyEncounter;
@@ -170,12 +175,13 @@ public class QuintoSolUI : MonoBehaviour
                 Option(hard?T("Guardar (no disponible)","Save (unavailable)"):T("Guardar partida","Save game"),()=>{if(!hard){Save();message=T("Partida guardada.","Game saved.");Refresh();}});
                 Option(T("Idioma: Español","Language: English"),ToggleLanguage);
                 Option(T("Volumen: ","Volume: ")+Mathf.RoundToInt(AudioListener.volume*100)+"%",ChangeVolume);
-                Option(T("Ajustes","Settings"),()=>OpenSettings(ScreenId.Pause));
+                Option(T("Equipo","Equipment"),()=>Show(ScreenId.Equipment));Option(T("Ajustes","Settings"),()=>OpenSettings(ScreenId.Pause));
                 Option(T("Menú principal","Main menu"),()=>Show(ScreenId.Main));
                 Label(root,message,new Vector2(.15f,.15f),new Vector2(.85f,.24f),24,bone);break;
             case ScreenId.Equipment:
                 title=T("EQUIPO","EQUIPMENT")+" | XP "+xp;
-                Option(equipped?T("Desequipar arma","Unequip weapon"):T("Equipar arma de prueba","Equip test weapon"),()=>{equipped=!equipped;Show(ScreenId.Equipment);});
+                Option(Armed?ItemName(weapon)+" "+Durability(weapon)+T(" usos | Desequipar"," uses | Unequip"):T("Puños | Equipa armas en mochila","Fists | Equip weapons in backpack"),()=>{weapon=-1;equipped=false;Show(ScreenId.Equipment);});
+                Label(root,T("Protección: ","Protection: ")+(Armor(7)?ItemName(7)+" ":"")+(Armor(8)?ItemName(8)+" ":"")+(Armor(9)?ItemName(9)+" ":"")+(Armor(10)?ItemName(10)+" ":"")+(Armor(11)?ItemName(11):""),new Vector2(.15f,.17f),new Vector2(.85f,.24f),24,bone);
                 Option(T("Inventario","Inventory"),()=>Show(ScreenId.Inventory));
                 Option(T("Libreta","Notebook"),()=>Show(ScreenId.Notebook));
                 Option(T("Volver","Back"),()=>Show(ScreenId.Hud)); break;
@@ -240,7 +246,7 @@ public class QuintoSolUI : MonoBehaviour
     int Strength=>10+Level-1;
     int Resistance=>5+Level-1;
     int Agility=>10+Level-1;
-    int BaseLuck=>50+(Level-1)*2;
+    int BaseLuck=>50+(Level-1)*2+(Armor(11)?5:0);
     bool Skill(int id)=>(skills&(1<<id))!=0;
     int SkillPoints{get{int spent=0;for(int i=0;i<5;i++)if(Skill(i))spent++;return Mathf.Max(0,Level-1-spent);}}
     void GainXP(int amount){xp+=amount;}
@@ -256,8 +262,8 @@ public class QuintoSolUI : MonoBehaviour
         Label(root,message,new Vector2(.15f,.17f),new Vector2(.85f,.24f),24,bone);Highlight();
     }
     int inventoryCursor;
-    int InventoryItem(int index){for(int id=0;id<5;id++){int n=Quantity(id);if(index<n)return id;index-=n;}return -1;}
-    string ItemDescription(int id)=>id==0?T("Venda limpia. Recupera 15 HP.","Clean bandage. Restores 15 HP."):id==1?T("Material médico. Recupera 25 HP.","Medical supplies. Restores 25 HP."):id==2?T("Arma improvisada. Daño: 25.","Improvised weapon. Damage: 25."):id==3?T("Arma de filo. Daño: 35.","Bladed weapon. Damage: 35."):id==4?T("Ilumina el camino. ENTER para alternar.","Lights the road. ENTER to toggle."):T("Espacio disponible.","Empty space.");
+    int InventoryItem(int index){for(int id=0;id<12;id++){int n=Quantity(id);if(index<n)return id;index-=n;}return -1;}
+    string ItemDescription(int id)=>id==0?T("Venda limpia. Recupera 15 HP.","Clean bandage. Restores 15 HP."):id==1?T("Material médico. Recupera 25 HP.","Medical supplies. Restores 25 HP."):id==2?T("Arma improvisada. Daño: 25.","Improvised weapon. Damage: 25."):id==3?T("Arma de filo. Daño: 35.","Bladed weapon. Damage: 35."):id==4?T("Ilumina el camino. ENTER para alternar.","Lights the road. ENTER to toggle."):id==5?T("Recarga 50% de batería.","Restores 50% battery."):id==6?T("Recupera 25 de cordura.","Restores 25 sanity."):id==7?T("Reduce riesgo de aturdimiento.","Reduces stun risk."):id==8?T("Reduce daño físico en 3.","Reduces physical damage by 3."):id==9?T("Precisión +5 puntos.","Accuracy +5 points."):id==10?T("Huida +8 puntos.","Escape +8 points."):id==11?T("Suerte +5.","Luck +5."):T("Espacio disponible.","Empty space.");
     void IconShape(Transform parent,Vector2 center,Vector2 size,float angle,Color color)
     {
         var g=new GameObject("Icon shape",typeof(RectTransform),typeof(Image));g.transform.SetParent(parent,false);var rt=g.GetComponent<RectTransform>();rt.anchorMin=center-size*.5f;rt.anchorMax=center+size*.5f;rt.offsetMin=rt.offsetMax=Vector2.zero;rt.localRotation=Quaternion.Euler(0,0,angle);g.GetComponent<Image>().color=color;
@@ -277,7 +283,7 @@ public class QuintoSolUI : MonoBehaviour
         int current=InventoryItem(inventoryCursor);
         var detail=Panel("Item detail",new Vector2(.60f,.31f),new Vector2(.84f,.76f),brown);
         Label(detail,ItemName(current),new Vector2(.04f,.77f),new Vector2(.96f,.96f),34,bone);
-        Label(detail,ItemDescription(current),new Vector2(.06f,.40f),new Vector2(.94f,.75f),26,bone);
+        Label(detail,ItemDescription(current)+(current==2||current==3?"\n"+T("Durabilidad: ","Durability: ")+Durability(current):current>=7&&current<=11?"\n"+(Armor(current)?T("Equipado","Equipped"):T("ENTER: equipar","ENTER: equip")):""),new Vector2(.06f,.40f),new Vector2(.94f,.75f),26,bone);
         Label(detail,"HP "+hp+" / 100",new Vector2(.05f,.06f),new Vector2(.95f,.24f),26,bone);
         for(int i=0;i<3;i++){float x=.20f+i*.12f;var cell=Panel("Assigned slot",new Vector2(x,.15f),new Vector2(x+.11f,.28f),brown);ItemIcon(cell,Quantity(slots[i])>0?slots[i]:-1);Label(cell,(i+1)+"  "+ItemName(slots[i]),Vector2.zero,new Vector2(1,.25f),20,bone);}
         Label(root,T("WASD / Flechas: mover   ENTER: usar   1-3: asignar   ESC/TAB: cerrar","WASD / Arrows: move   ENTER: use   1-3: assign   ESC/TAB: close"),new Vector2(.13f,.07f),new Vector2(.87f,.12f),22,bone);
@@ -335,10 +341,10 @@ public class QuintoSolUI : MonoBehaviour
     List<int> bag=new List<int>();
     int[] slots={1,-1,-1};
     int CountItems()=>bag.Count+medicine;
-    string ItemName(int id)=>id==0?T("Venda","Bandage"):id==1?T("Botiquín","Medkit"):id==2?T("Tubo","Pipe"):id==3?T("Machete","Machete"):id==4?T("Linterna","Flashlight"):id==5?T("Pilas","Batteries"):id==6?T("Amuleto","Charm"):"—";
+    string ItemName(int id)=>id==0?T("Venda","Bandage"):id==1?T("Botiquín","Medkit"):id==2?T("Tubo","Pipe"):id==3?T("Machete","Machete"):id==4?T("Linterna","Flashlight"):id==5?T("Pilas","Batteries"):id==6?T("Amuleto","Charm"):id==7?T("Casco","Helmet"):id==8?T("Chaleco","Vest"):id==9?T("Guantes","Gloves"):id==10?T("Botas","Boots"):id==11?T("Talismán","Talisman"):"—";
     int Quantity(int id)=>id==1?medicine:bag.FindAll(x=>x==id).Count;
-    void UseItem(int id){if(Quantity(id)==0)return;if(id==0||id==1){if(hp==100)return;hp=Mathf.Min(100,hp+(id==0?15:25)+(Skill(2)?5:0));if(id==1)medicine--;else bag.Remove(id);}else if(id==5){if(battery>=100||Quantity(4)==0)return;battery=Mathf.Min(100,battery+50);bag.Remove(id);}else if(id==6){if(sanity>=100)return;ChangeSanity(25);bag.Remove(id);}else if(id==4){if(battery<=0)return;torchOn=!torchOn;if(road!=null)road.SetFlashlight(torchOn);}else{weapon=id;equipped=true;}}
-    void DropSelected(){int id=slots[quickSlot];if(road==null||Quantity(id)==0)return;road.DropItem(id);if(id==1)medicine--;else bag.Remove(id);if(Quantity(id)==0){if(weapon==id){weapon=-1;equipped=false;}if(id==4){torchOn=false;road.SetFlashlight(false);}}}
+    void UseItem(int id){if(Quantity(id)==0)return;if(id==0||id==1){if(hp==100)return;hp=Mathf.Min(100,hp+(id==0?15:25)+(Skill(2)?5:0));if(id==1)medicine--;else bag.Remove(id);}else if(id==5){if(battery>=100||Quantity(4)==0)return;battery=Mathf.Min(100,battery+50);bag.Remove(id);}else if(id==6){if(sanity>=100)return;ChangeSanity(25);bag.Remove(id);}else if(id==4){if(battery<=0)return;torchOn=!torchOn;if(road!=null)road.SetFlashlight(torchOn);}else if(id>=7&&id<=11){armorMask^=1<<(id-7);}else if(id==2||id==3){if(Durability(id)<=0){if(id==2)pipeWear=30;else macheteWear=45;}weapon=id;equipped=true;}}
+    void DropSelected(){int id=slots[quickSlot];if(road==null||Quantity(id)==0)return;road.DropItem(id);if(id==1)medicine--;else bag.Remove(id);if(Quantity(id)==0){if(id>=7&&id<=11)armorMask&=~(1<<(id-7));if(weapon==id){weapon=-1;equipped=false;}if(id==4){torchOn=false;road.SetFlashlight(false);}}}
 
     RectTransform HudBox(string name, float x, float y, float w, float h, string value, int size, bool active=false)
     {
@@ -380,9 +386,9 @@ public class QuintoSolUI : MonoBehaviour
     string NotebookText(){string notes=T("No recuerdo mi nombre.","I cannot remember my name.");if(chapter>=2)notes+="\n"+T("El temblor no fue natural.","The quake was not natural.");if(chapter>=4)notes+="\n"+T("Un símbolo antiguo está relacionado con el desastre.","An ancient symbol is linked to the disaster.");if(forestNote)notes+="\n"+T("Nota de la cabaña: No sigas las voces entre los árboles.","Cabin note: Do not follow the voices among the trees.");if(forestAltar)notes+="\n"+T("El altar tiene una marca semejante a un sol quebrado.","The altar bears a mark resembling a broken sun.");if(metMateo)notes+="\n"+T("Mateo vio figuras cerca del altar.","Mateo saw figures near the altar.");if(helpedMateo)notes+="\n"+T("Mateo advierte: no respondas a las voces.","Mateo warns: do not answer the voices.");if(churchOpened)notes+="\n"+T("En la iglesia hay señales del mismo símbolo del bosque.","The church bears signs of the same forest symbol.");if(villageDocument)notes+="\n"+T("Documento: cuatro soles desaparecieron; vivimos bajo el quinto.","Document: four suns vanished; we live under the fifth.");if(tabletSolved)notes+="\n"+T("La piedra confirma el vínculo con el Quinto Sol.","The stone confirms the link to the Fifth Sun.");return notes;}
     void AdvanceStory(){if(chapter==5){Show(ScreenId.Main);return;}if((chapter==3&&!forestAltar)||(chapter==4&&(!churchOpened||!tabletSolved||!guardianDefeated))){Show(ScreenId.Hud);return;}chapter++;GainXP(chapter==2?40:20);if(chapter==2&&CountItems()<12){medicine++;}Show(ScreenId.Hud);}
     void EndEncounter(bool victory){ClearStatus();if(guardianFight){road.FinishGuardian();guardianFight=false;if(victory&&!guardianDefeated){guardianDefeated=true;GainXP(150);ChangeSanity(20);}Show(ScreenId.Hud);return;}bool roadFight=road!=null&&road.ActiveEncounter;if(road!=null){road.SetCombatView(false);road.ResolveEncounter(victory);}if(victory){if(roadFight&&chapter==3)erranteDefeated=true;GainXP(20);if(!roadFight&&CountItems()<12)medicine++;}if(storyEncounter){chapter=4;GainXP(40);storyEncounter=false;}Show(ScreenId.Hud);}
-    void NewGame(){inventoryCursor=0;bag.Clear();slots=new[]{1,-1,-1};weapon=-1;torchOn=false;quickSlot=0;prologueStep=0;chapter=0;xp=0;skills=0;battery=100;sanity=100;rested=false;guardianFight=guardianDefeated=false;drawerSearched=villageDocument=tabletSolved=false;villageKeyFound=churchOpened=false;erranteDefeated=reportReward=false;metMateo=helpedMateo=tradedMateo=false;forestNote=forestAltar=false;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
-    void Save(){if(hard||hp<=0)return;savedBag=bag.ToArray();savedSlots=(int[])slots.Clone();savedWeapon=weapon;savedSkills=skills;savedBattery=battery;savedSanity=sanity;savedRested=rested;savedDrawer=drawerSearched;savedDocument=villageDocument;savedTablet=tabletSolved;savedGuardian=guardianDefeated;savedVillageKey=villageKeyFound;savedChurchOpened=churchOpened;savedErranteDefeated=erranteDefeated;savedReportReward=reportReward;savedMetMateo=metMateo;savedHelpedMateo=helpedMateo;savedTradedMateo=tradedMateo;savedForestNote=forestNote;savedForestAltar=forestAltar;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;savedChapter=chapter;savedXp=xp;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{bag=savedBag,slots=savedSlots,weapon=weapon,skills=skills,batteryVersion=1,battery=battery,sanityVersion=1,sanity=sanity,rested=rested,drawerSearched=drawerSearched,villageDocument=villageDocument,tabletSolved=tabletSolved,guardianDefeated=guardianDefeated,villageKeyFound=villageKeyFound,churchOpened=churchOpened,erranteDefeated=erranteDefeated,reportReward=reportReward,metMateo=metMateo,helpedMateo=helpedMateo,tradedMateo=tradedMateo,forestNote=forestNote,forestAltar=forestAltar,hp=hp,medicine=medicine,equipped=equipped,hard=hard,chapter=chapter,xp=xp}));PlayerPrefs.Save();}
-    void Restore(){if(road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}bag=new List<int>(savedBag);slots=(int[])savedSlots.Clone();weapon=savedWeapon;torchOn=false;chapter=savedChapter;xp=savedXp;skills=savedSkills;battery=savedBattery;sanity=savedSanity;rested=savedRested;drawerSearched=savedDrawer;villageDocument=savedDocument;tabletSolved=savedTablet;guardianDefeated=savedGuardian;guardianFight=false;villageKeyFound=savedVillageKey;churchOpened=savedChurchOpened;erranteDefeated=savedErranteDefeated;reportReward=savedReportReward;metMateo=savedMetMateo;helpedMateo=savedHelpedMateo;tradedMateo=savedTradedMateo;forestNote=savedForestNote;forestAltar=savedForestAltar;storyEncounter=false;hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
+    void NewGame(){armorMask=0;pipeWear=30;macheteWear=45;inventoryCursor=0;bag.Clear();slots=new[]{1,-1,-1};weapon=-1;torchOn=false;quickSlot=0;prologueStep=0;chapter=0;xp=0;skills=0;battery=100;sanity=100;rested=false;guardianFight=guardianDefeated=false;drawerSearched=villageDocument=tabletSolved=false;villageKeyFound=churchOpened=false;erranteDefeated=reportReward=false;metMateo=helpedMateo=tradedMateo=false;forestNote=forestAltar=false;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
+    void Save(){if(hard||hp<=0)return;savedBag=bag.ToArray();savedSlots=(int[])slots.Clone();savedWeapon=weapon;savedArmor=armorMask;savedPipe=pipeWear;savedMachete=macheteWear;savedSkills=skills;savedBattery=battery;savedSanity=sanity;savedRested=rested;savedDrawer=drawerSearched;savedDocument=villageDocument;savedTablet=tabletSolved;savedGuardian=guardianDefeated;savedVillageKey=villageKeyFound;savedChurchOpened=churchOpened;savedErranteDefeated=erranteDefeated;savedReportReward=reportReward;savedMetMateo=metMateo;savedHelpedMateo=helpedMateo;savedTradedMateo=tradedMateo;savedForestNote=forestNote;savedForestAltar=forestAltar;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;savedChapter=chapter;savedXp=xp;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{bag=savedBag,slots=savedSlots,weapon=weapon,gearVersion=1,armorMask=armorMask,pipeWear=pipeWear,macheteWear=macheteWear,skills=skills,batteryVersion=1,battery=battery,sanityVersion=1,sanity=sanity,rested=rested,drawerSearched=drawerSearched,villageDocument=villageDocument,tabletSolved=tabletSolved,guardianDefeated=guardianDefeated,villageKeyFound=villageKeyFound,churchOpened=churchOpened,erranteDefeated=erranteDefeated,reportReward=reportReward,metMateo=metMateo,helpedMateo=helpedMateo,tradedMateo=tradedMateo,forestNote=forestNote,forestAltar=forestAltar,hp=hp,medicine=medicine,equipped=equipped,hard=hard,chapter=chapter,xp=xp}));PlayerPrefs.Save();}
+    void Restore(){if(road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}bag=new List<int>(savedBag);slots=(int[])savedSlots.Clone();weapon=savedWeapon;armorMask=savedArmor;pipeWear=savedPipe;macheteWear=savedMachete;torchOn=false;chapter=savedChapter;xp=savedXp;skills=savedSkills;battery=savedBattery;sanity=savedSanity;rested=savedRested;drawerSearched=savedDrawer;villageDocument=savedDocument;tabletSolved=savedTablet;guardianDefeated=savedGuardian;guardianFight=false;villageKeyFound=savedVillageKey;churchOpened=savedChurchOpened;erranteDefeated=savedErranteDefeated;reportReward=savedReportReward;metMateo=savedMetMateo;helpedMateo=savedHelpedMateo;tradedMateo=savedTradedMateo;forestNote=savedForestNote;forestAltar=savedForestAltar;storyEncounter=false;hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
     void CombatBar(Vector2 min,Vector2 max,float fraction,Color fill,string label)
     {
         var bar=Panel("Health bar",min,max,brown);
@@ -409,7 +415,7 @@ public class QuintoSolUI : MonoBehaviour
     }
     int bleeding, infection, stun, fear;
     int Luck=>Mathf.Clamp(BaseLuck+(hp-50)/2-(fear>0?15:0),10,80);
-    float HitChance=>Mathf.Clamp(.75f+Luck*.002f+(Skill(0)?.08f:0)-(fear>0?.20f:0)-(sanity<=25?.20f:sanity<=50?.10f:0),.25f,.95f);
+    float HitChance=>Mathf.Clamp( .75f+Luck*.002f+(Armor(9)?.05f:0)+(Skill(0)?.08f:0)-(fear>0?.20f:0)-(sanity<=25?.20f:sanity<=50?.10f:0),.25f,.95f);
     float CritChance=>.05f+Luck*.002f+(Skill(4)?.05f:0);
     string StatusText()=>T("Suerte: ","Luck: ")+Luck+" | "+(bleeding>0?T("Sangrado ","Bleeding ")+bleeding+"  ":"")+(infection>0?T("Infección ","Infection ")+infection+"  ":"")+(stun>0?T("Aturdido  ","Stunned  "):"")+(fear>0?T("Miedo ","Fear ")+fear:"");
     void ClearStatus(){bleeding=infection=stun=fear=0;}
@@ -430,7 +436,7 @@ public class QuintoSolUI : MonoBehaviour
         try{
         if(stun==0&&action==2&&medicine==0){message=T("No quedan medicamentos.","No medicine left.");Show(ScreenId.Combat);yield break;}
         if(stun==0&&action==4&&Quantity(0)==0){message=T("No quedan vendas.","No bandages left.");Show(ScreenId.Combat);yield break;}
-        int damage=Mathf.Max(1,(guardianFight?(enemy<=60? (hard?30:22):(hard?23:17))+(GuardianHeavy?10:0):(hard?24:16))-(Resistance-5));
+        int damage=Mathf.Max(1,(guardianFight?(enemy<=60? (hard?30:22):(hard?23:17))+(GuardianHeavy?10:0):(hard?24:16))-(Resistance-5)-(Armor(8)?3:0));
         int ongoing=(bleeding>0?4:0)+(infection>0?3:0);
         if(bleeding>0)bleeding--;if(infection>0)infection--;
         hp=Mathf.Max(0,hp-ongoing);
@@ -439,19 +445,19 @@ public class QuintoSolUI : MonoBehaviour
         if(stun>0){stun--;message=T("Estás aturdido. Pierdes el turno.","Stunned. You lose your turn.");}
         else if(action==0){
             if(UnityEngine.Random.value<HitChance){
-                int hit=(equipped?(weapon==3?35:25):15)+(Strength-10);
+                int hit=(Armed?(weapon==3?35:25):15)+(Strength-10);if(guardianFight&&Armed&&weapon==3)hit=Mathf.Max(1,hit*4/5);if(guardianFight&&Armed&&weapon==2)hit+=4;
                 bool critical=UnityEngine.Random.value<CritChance;
                 if(critical)hit=Mathf.RoundToInt(hit*1.5f);if(guardianFight&&guardianTurn%3==0)hit=Mathf.Max(1,hit*2/3);
                 enemy=Mathf.Max(0,enemy-hit);if(road!=null)road.CombatImpact(critical);
                 message=(critical?T("¡Crítico! ","Critical! "):T("Impacto: ","Hit: "))+hit;
-                Show(ScreenId.Combat);yield return StartCoroutine(FloatDamage((critical?T("CRÍTICO ","CRITICAL "):"")+"-"+hit,critical,false));
+                WearWeapon();Show(ScreenId.Combat);yield return StartCoroutine(FloatDamage((critical?T("CRÍTICO ","CRITICAL "):"")+"-"+hit,critical,false));
                 if(enemy==0){if(road!=null)road.CombatDeath();yield return new WaitForSecondsRealtime(.75f);EndEncounter(true);yield break;}
-            }else message=T("Fallas el ataque.","You miss.");
+            }else {message=T("Fallas el ataque.","You miss.");WearWeapon();}
         }
         else if(action==1){damage=Mathf.Max(1,damage/3-(Skill(1)?2:0));message=T("Te cubres.","You defend.");}
         else if(action==2){medicine--;hp=Mathf.Min(100,hp+25+(Skill(2)?5:0));infection=0;message=T("Usas botiquín. Infección eliminada.","Medkit used. Infection cleared.");}
         else if(action==4){bag.Remove(0);hp=Mathf.Min(100,hp+15+(Skill(2)?5:0));bleeding=0;message=T("Usas venda. Sangrado detenido.","Bandage used. Bleeding stopped.");}
-        else if(action==3){if(guardianFight){message=T("El guardián bloquea la salida.","The guardian blocks the exit.");Show(ScreenId.Combat);yield break;}if(UnityEngine.Random.value<Mathf.Clamp(.35f+Luck*.003f+(Agility-10)*.01f+(Skill(3)?.10f:0),.25f,.80f)){EndEncounter(false);yield break;}message=T("No consigues huir.","You fail to escape.");}
+        else if(action==3){if(guardianFight){message=T("El guardián bloquea la salida.","The guardian blocks the exit.");Show(ScreenId.Combat);yield break;}if(UnityEngine.Random.value<Mathf.Clamp(.35f+Luck*.003f+(Agility-10)*.01f+(Skill(3)?.10f:0)+(Armor(10)?.08f:0),.25f,.80f)){EndEncounter(false);yield break;}message=T("No consigues huir.","You fail to escape.");}
         Show(ScreenId.Combat);
         if(guarded){var shield=Panel("Guard flash",new Vector2(.38f,.36f),new Vector2(.62f,.46f),moss);Label(shield,T("DEFENSA","GUARD"),Vector2.zero,Vector2.one,30,bone);}
         yield return new WaitForSecondsRealtime(.20f);
@@ -462,7 +468,7 @@ public class QuintoSolUI : MonoBehaviour
         if(!guarded&&hp>0){float roll=UnityEngine.Random.value;float risk=hard?1.3f:1f;
             if(roll<.16f*risk){bleeding=3;message+=T(" | Sangrado"," | Bleeding");}
             else if(roll<.24f*risk){infection=4;message+=T(" | Infección"," | Infection");}
-            else if(roll<.32f*risk){stun=1;message+=T(" | Aturdimiento"," | Stunned");}
+            else if(roll<.32f*risk&&(!Armor(7)||UnityEngine.Random.value<.5f)){stun=1;message+=T(" | Aturdimiento"," | Stunned");}
             else if(roll<.45f*risk){fear=3;message+=T(" | Miedo"," | Fear");}
         }
         if(ongoing>0)message+=" | -"+ongoing+" HP";
