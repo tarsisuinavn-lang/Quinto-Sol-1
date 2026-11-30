@@ -177,6 +177,9 @@ public class AccidentRoad : MonoBehaviour
     public bool Village {get;private set;}
     GameObject villageKey,churchDoor;
     public bool NearVillageKey=>Village&&villageKey!=null&&player!=null&&Vector3.Distance(player.position,villageKey.transform.position)<1.6f;
+    public bool NearDrawer=>Village&&player!=null&&Vector3.Distance(player.position,new Vector3(4,0,-6))<1.6f;
+    public bool NearDocument=>Village&&player!=null&&Vector3.Distance(player.position,new Vector3(-4,0,0))<1.6f;
+    public bool NearTablet=>Village&&player!=null&&Vector3.Distance(player.position,new Vector3(0,0,13))<1.6f;
     public bool NearChurch=>Village&&player!=null&&Vector3.Distance(player.position,new Vector3(0,0,10))<2f;
     public void TakeVillageKey(){if(villageKey!=null){Destroy(villageKey);villageKey=null;}}
     public void OpenChurch(){if(churchDoor!=null)churchDoor.SetActive(false);}
@@ -207,6 +210,17 @@ public class AccidentRoad : MonoBehaviour
             Block("Cross vertical",new Vector3(0,5,10),new Vector3(.18f,1.5f,.18f),bark);
             Block("Cross horizontal",new Vector3(0,5.2f,10),new Vector3(.9f,.18f,.18f),bark);
             churchDoor=Block("Locked church door",new Vector3(0,1.2f,10),new Vector3(1.4f,2.4f,.25f),bark);
+            for(int side=-1;side<=1;side+=2)for(int z=-12;z<=6;z+=6){
+                Block("Abandoned table",new Vector3(side*4.8f,.65f,z+.8f),new Vector3(.8f,.16f,.65f),bark);
+                Block("Table support",new Vector3(side*4.8f,.32f,z+.8f),new Vector3(.18f,.64f,.18f),bark);
+                Block("Cabinet",new Vector3(side*5.3f,.65f,z+1.3f),new Vector3(.65f,1.3f,.45f),ochre);
+            }
+            for(int z=11;z<=13;z++)for(int side=-1;side<=1;side+=2){
+                Block("Church pew",new Vector3(side*2,.45f,z),new Vector3(1.6f,.18f,.5f),bark,true);
+                Block("Pew back",new Vector3(side*2,.75f,z+.22f),new Vector3(1.6f,.5f,.12f),bark);
+            }
+            Block("Church altar",new Vector3(0,.5f,14),new Vector3(1.5f,1,.6f),cream,true);
+            Block("Ritual tablet",new Vector3(0,1.05f,14),new Vector3(.5f,.12f,.4f),ochre);
             villageKey=Block("Church key",new Vector3(-4,.2f,-5),new Vector3(.35f,.12f,.15f),yellow);
             for(int i=0;i<12;i++)Block("Street debris",new Vector3(Mathf.Sin(i*4)*2.6f,.15f,-13+i*1.8f),new Vector3(.4f,.3f,.5f),bark,true);
         }else if(!forest){
