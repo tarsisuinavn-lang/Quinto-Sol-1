@@ -27,34 +27,89 @@ public class AccidentRoad : MonoBehaviour
         if(solid)obstacles.Add(new Bounds(p,size+new Vector3(.65f,0,.65f)));
         return o;
     }
+    GameObject Part(Transform parent,string name,Vector3 p,Vector3 size,Material m,PrimitiveType type=PrimitiveType.Cube)
+    {
+        var o=Block(name,Vector3.zero,size,m,false,type);o.transform.SetParent(parent,false);o.transform.localPosition=p;return o;
+    }
+    void Branch(Vector3 a,Vector3 b,float width,Material m)
+    {
+        var o=Block("Dry branch",(a+b)*.5f,new Vector3(width,Vector3.Distance(a,b),width),m);
+        o.transform.rotation=Quaternion.FromToRotation(Vector3.up,b-a);
+    }
+    void Vehicle(Vector3 p,bool overturned,Material body,Material glass,Material tire,Material trim)
+    {
+        var pivot=new GameObject(overturned?"Overturned combi":"Abandoned car").transform;
+        pivot.SetParent(transform,false);pivot.localPosition=p;
+        float length=overturned?4.6f:3.4f;
+        Part(pivot,"Body",new Vector3(0,.65f,0),new Vector3(1.9f,.85f,length),body);
+        Part(pivot,"Cabin",new Vector3(0,1.3f,-.25f),new Vector3(1.7f,.65f,length-.8f),body);
+        Part(pivot,"Windshield",new Vector3(0,1.32f,-length*.5f+.37f),new Vector3(1.45f,.48f,.06f),glass);
+        for(int side=-1;side<=1;side+=2)
+        {
+            for(int j=0;j<3;j++)Part(pivot,"Side window",new Vector3(side*.86f,1.32f,-1.05f+j*.85f),new Vector3(.035f,.45f,.68f),glass);
+            for(int j=-1;j<=1;j+=2){var wheel=Part(pivot,"Wheel",new Vector3(side*.94f,.38f,j*(length*.32f)),new Vector3(.66f,.18f,.66f),tire,PrimitiveType.Cylinder);wheel.transform.localRotation=Quaternion.Euler(0,0,90);}
+        }
+        for(int j=-1;j<=1;j+=2)Part(pivot,"Bumper",new Vector3(0,.42f,j*length*.5f),new Vector3(1.95f,.2f,.16f),trim);
+        if(overturned)pivot.localRotation=Quaternion.Euler(0,0,90);
+        obstacles.Add(new Bounds(p,new Vector3(2.8f,3,length+.65f)));
+    }
+    Transform leftLeg,rightLeg;
+    void BuildPlayer(Vector3 p,Material blue,Material green,Material denim,Material skin,Material black)
+    {
+        player=new GameObject("Low poly protagonist").transform;player.SetParent(transform,false);player.localPosition=p;
+        Part(player,"Jacket",new Vector3(0,.94f,0),new Vector3(.48f,.58f,.29f),blue);
+        Part(player,"Green shirt",new Vector3(0,.94f,.155f),new Vector3(.22f,.43f,.035f),green);
+        Part(player,"Head",new Vector3(0,1.42f,0),new Vector3(.34f,.37f,.32f),skin);
+        Part(player,"Hair",new Vector3(0,1.62f,-.035f),new Vector3(.38f,.16f,.36f),black);
+        Part(player,"Shoulder bag",new Vector3(.29f,.77f,-.10f),new Vector3(.25f,.30f,.20f),green);
+        for(int i=-1;i<=1;i+=2)
+        {
+            Part(player,"Sleeve",new Vector3(i*.31f,.94f,0),new Vector3(.15f,.49f,.17f),blue);
+            var leg=Part(player,"Jeans",new Vector3(i*.13f,.35f,0),new Vector3(.20f,.62f,.22f),denim).transform;
+            Part(leg,"Shoe",new Vector3(0,-.46f,.23f),new Vector3(1.1f,.19f,1.5f),black);
+            if(i<0)leftLeg=leg;else rightLeg=leg;
+        }
+    }
     public void Build()
     {
-        var earth=Make(new Color(.35f,.24f,.16f));var asphalt=Make(new Color(.19f,.18f,.17f));
-        var cream=Make(new Color(.65f,.55f,.39f));var bark=Make(new Color(.23f,.15f,.10f));
-        var leaves=Make(new Color(.23f,.29f,.19f));var white=Make(new Color(.72f,.70f,.61f));
-        var blue=Make(new Color(.12f,.22f,.39f));var black=Make(new Color(.09f,.08f,.07f));
+        var earth=Make(new Color(.48f,.32f,.17f));var asphalt=Make(new Color(.25f,.23f,.20f));
+        var cream=Make(new Color(.60f,.49f,.32f));var bark=Make(new Color(.13f,.105f,.08f));
+        var ochre=Make(new Color(.65f,.40f,.12f));var white=Make(new Color(.76f,.73f,.63f));
+        var blue=Make(new Color(.12f,.22f,.39f));var black=Make(new Color(.07f,.08f,.08f));
+        var glass=Make(new Color(.10f,.17f,.17f));var green=Make(new Color(.30f,.36f,.17f));
+        var skin=Make(new Color(.70f,.45f,.28f));var denim=Make(new Color(.18f,.24f,.30f));
+        var yellow=Make(new Color(.94f,.65f,.19f));
         Block("Ground",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),earth);
         Block("Road",new Vector3(0,-.04f,0),new Vector3(8,.12f,36),asphalt);
-        for(int i=-16;i<=16;i+=4)Block("Road marking",new Vector3(0,.035f,i),new Vector3(.12f,.025f,1.6f),cream);
+        for(int i=-16;i<=16;i+=4)Block("Road marking",new Vector3(0,.035f,i),new Vector3(.12f,.025f,2.5f),yellow);
         for(int side=-1;side<=1;side+=2)
         {
             Block("Sidewalk",new Vector3(side*4.6f,.05f,0),new Vector3(1.2f,.2f,36),cream);
             for(int i=-16;i<=16;i+=4)
             {
-                float x=side*(7+Mathf.Abs(Mathf.Sin(i*1.7f))*3);
-                Block("Tree trunk",new Vector3(x,1.5f,i),new Vector3(.6f,3,.6f),bark,true);
-                Block("Tree crown",new Vector3(x,3.6f,i),new Vector3(3,3.5f,3),leaves,false,PrimitiveType.Sphere);
+                float x=side*(6.5f+Mathf.Abs(Mathf.Sin(i*1.7f))*3);
+                var baseP=new Vector3(x,0,i);var top=baseP+new Vector3(side*.25f,4.4f,0);
+                Branch(baseP,top,.23f,bark);
+                Branch(baseP+Vector3.up*2.1f,top+new Vector3(side*1.1f,-.8f,.4f),.12f,bark);
+                Branch(baseP+Vector3.up*2.8f,top+new Vector3(-side*.9f,.15f,-.6f),.09f,bark);
+                for(int j=0;j<3;j++){var bush=Block("Dry scrub",baseP+new Vector3(j*.45f,.24f,.7f),new Vector3(.65f,.48f,.7f),ochre);bush.transform.rotation=Quaternion.Euler(15,j*43,20);}
             }
         }
-        var van=Block("Overturned van",new Vector3(-2,.95f,-8),new Vector3(2.5f,1.8f,4.5f),white,true);
-        van.transform.localRotation=Quaternion.Euler(0,0,90);
-        for(int i=0;i<4;i++)Block("Wheel",new Vector3(-.95f,1.25f,-9.5f+i),new Vector3(.55f,.55f,.55f),black,false,PrimitiveType.Sphere);
-        for(int i=0;i<7;i++)Block("Debris",new Vector3(Mathf.Sin(i*3.7f)*3,.2f,-5+i*2),new Vector3(.5f,.4f,.65f),bark,true);
+        Vehicle(new Vector3(-2,1.05f,-8),true,white,glass,black,bark);
+        Vehicle(new Vector3(3,0,5),false,ochre,glass,black,bark);
+        Vehicle(new Vector3(-6.7f,0,10),false,cream,glass,black,bark);
+        for(int i=0;i<22;i++)
+        {
+            float z=-15+i*1.35f;float x=Mathf.Sin(i*3.7f)*3.5f;
+            var crack=Block("Asphalt crack",new Vector3(x,.028f,z),new Vector3(.045f,.012f,.8f),black);crack.transform.rotation=Quaternion.Euler(0,i*47,0);
+            var rock=Block("Roadside rubble",new Vector3((i%2==0?1:-1)*(5.7f+Mathf.Abs(Mathf.Sin(i))*2),.2f,z),new Vector3(.5f,.4f,.65f),bark,true);rock.transform.rotation=Quaternion.Euler(12,i*29,19);
+        }
         Block("Exit marker",new Vector3(3,.9f,13),new Vector3(.3f,1.8f,.3f),bark);
         Block("Aire Libre sign",new Vector3(3,1.9f,13),new Vector3(1.6f,.55f,.15f),cream);
-        player=Block("Player prototype",new Vector3(2,.75f,-11),new Vector3(.65f,1.4f,.65f),blue,false,PrimitiveType.Capsule).transform;
+        BuildPlayer(new Vector3(2,0,-11),blue,green,denim,skin,black);
+        var lamp=new GameObject("Warm roadside light");lamp.transform.SetParent(transform,false);lamp.transform.position=new Vector3(-6,8,-5);var light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.68f,.35f);light.intensity=5;light.range=28;light.spotAngle=105;light.shadows=LightShadows.Soft;lamp.transform.rotation=Quaternion.LookRotation(new Vector3(5,-8,7));
         var c=new GameObject("Road camera");c.transform.SetParent(transform,false);cam=c.AddComponent<Camera>();
-        cam.orthographic=true;cam.orthographicSize=8;cam.depth=10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.65f,.40f,.23f);
+        cam.orthographic=true;cam.orthographicSize=9;cam.depth=10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.24f,.18f,.15f);
         Follow();
     }
     void OnEnable(){oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.65f,.40f,.23f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
@@ -68,6 +123,6 @@ public class AccidentRoad : MonoBehaviour
         var input=new Vector2((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
         var delta=(new Vector3(1,0,1)*input.x+new Vector3(-1,0,1)*input.y).normalized*Mathf.Min(1,input.magnitude)*3.5f*Time.deltaTime;
         var p=player.position;var q=p+new Vector3(delta.x,0,0);q.x=Mathf.Clamp(q.x,-5.5f,5.5f);if(Free(q))p=q;
-        q=p+new Vector3(0,0,delta.z);q.z=Mathf.Clamp(q.z,-15,15);if(Free(q))p=q;player.position=p;Follow();
+        q=p+new Vector3(0,0,delta.z);q.z=Mathf.Clamp(q.z,-15,15);if(Free(q))p=q;player.position=p;if(delta.sqrMagnitude>.00001f){player.rotation=Quaternion.LookRotation(delta);float swing=Mathf.Sin(Time.time*12)*22;leftLeg.localRotation=Quaternion.Euler(swing,0,0);rightLeg.localRotation=Quaternion.Euler(-swing,0,0);}else{leftLeg.localRotation=Quaternion.identity;rightLeg.localRotation=Quaternion.identity;}Follow();
     }
 }
