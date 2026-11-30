@@ -315,6 +315,18 @@ public class AccidentRoad : MonoBehaviour
         Block("Exit marker",new Vector3(3,.9f,13),new Vector3(.3f,1.8f,.3f),bark);
         Block("Aire Libre sign",new Vector3(3,1.9f,13),new Vector3(1.6f,.55f,.15f),cream);
         }else{
+            var forestVisual=Resources.Load<GameObject>("QuintoSolEnvironment/Bosque");
+            if(forestVisual!=null){
+                var visual=Instantiate(forestVisual,transform,false);
+                visual.transform.localPosition=Vector3.zero;
+                visual.transform.localRotation=Quaternion.Euler(0,180,0)*visual.transform.localRotation;
+                foreach(var importedLight in visual.GetComponentsInChildren<Light>(true))importedLight.enabled=false;
+                foreach(var importedCamera in visual.GetComponentsInChildren<Camera>(true))importedCamera.enabled=false;
+                foreach(var importedCollider in visual.GetComponentsInChildren<Collider>(true))importedCollider.enabled=false;
+                Block("Cabin wall collision",new Vector3(-5,1.35f,2),new Vector3(.18f,2.5f,4),bark,true).GetComponent<Renderer>().enabled=false;
+                Block("Altar collision",new Vector3(3,.18f,9),new Vector3(1.7f,.36f,1.4f),cream,true).GetComponent<Renderer>().enabled=false;
+            Block("Note",new Vector3(-3,.15f,2),new Vector3(.35f,.03f,.25f),cream);
+            }else{
             var soil=Make(new Color(.22f,.20f,.12f));var path=Make(new Color(.39f,.29f,.17f));var leaves=Make(new Color(.16f,.22f,.12f));
             Block("Forest ground",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),soil);
             for(int i=-15;i<=15;i+=2){float x=Mathf.Sin(i*.3f)*2;Block("Winding trail",new Vector3(x,.01f,i),new Vector3(2.5f,.03f,2.2f),path);}
@@ -332,6 +344,7 @@ public class AccidentRoad : MonoBehaviour
             Block("Altar stone",new Vector3(3,.75f,9),new Vector3(.85f,.5f,.85f),ochre);
             Block("Altar symbol",new Vector3(3,1.05f,9),new Vector3(.35f,.15f,.35f),yellow);
             for(int i=0;i<5;i++)Block("Trail rubble",new Vector3(Mathf.Sin(i*2)*1.4f,.25f,-7+i*3),new Vector3(.7f,.5f,.7f),bark,true);
+            }
         }
         BuildPlayer(new Vector3(2,0,-11),blue,green,denim,skin,black);
         supply=Block("Medicine kit",new Vector3(2,.25f,-5),new Vector3(.65f,.45f,.55f),white);
