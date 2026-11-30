@@ -153,7 +153,7 @@ public class QuintoSolUI : MonoBehaviour
                 choices[i].color=i==selected?new Color32(230,207,155,255):bone;
                 continue;
             }
-            if(screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party)
+            if(screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party||screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)
             {
                 choices[i].transform.parent.GetComponent<Image>().color=i==selected?new Color32(88,94,64,255):new Color32(35,42,32,255);
                 choices[i].color=i==selected?bone:new Color32(178,178,153,255);
@@ -162,6 +162,57 @@ public class QuintoSolUI : MonoBehaviour
             choices[i].transform.parent.GetComponent<Image>().color=i==selected?moss:bone;
             choices[i].color=dark;
         }
+    }
+
+    Text dialogueText;
+    string dialogueFull="";
+    float dialogueStart;
+    void DialogueOption(string name,Action action)
+    {
+        float y=.64f-choices.Count*.095f;
+        var p=Panel(name,new Vector2(.49f,y),new Vector2(.94f,y+.078f),new Color32(35,42,32,255));
+        var t=Label(p,name,new Vector2(.04f,0),new Vector2(.97f,1),26,bone);
+        t.alignment=TextAnchor.MiddleLeft;choices.Add(t);actions.Add(action);
+    }
+    void BuildDialogue(bool mateo)
+    {
+        int i=talkingAlly;
+        if(!mateo&&(i<0||i>=4)){Show(ScreenId.Hud);return;}
+        bool joined=!mateo&&AllyAlive(i);
+        string name=mateo?"Mateo":AllyName(i);
+        Color gold=new Color32(174,145,91,255),panel=new Color32(22,23,21,235);
+        Panel("Dialogue shade",Vector2.zero,Vector2.one,new Color32(12,14,12,155));
+        Panel("Dialogue card",new Vector2(.05f,.08f),new Vector2(.46f,.92f),panel);
+        Panel("Dialogue responses",new Vector2(.48f,.08f),new Vector2(.95f,.92f),panel);
+        Label(root,name.ToUpperInvariant(),new Vector2(.07f,.80f),new Vector2(.44f,.90f),44,bone);
+        Label(root,mateo?T("Superviviente","Survivor"):AllyRole(i),new Vector2(.07f,.74f),new Vector2(.44f,.80f),26,gold);
+        var portrait=Panel("Portrait",new Vector2(.19f,.52f),new Vector2(.32f,.73f),new Color32(65,77,57,255));
+        var sprite=Resources.Load<Sprite>("QuintoSolPortraits/"+name);
+        if(sprite!=null){var img=portrait.GetComponent<Image>();img.sprite=sprite;img.color=Color.white;img.preserveAspect=true;}
+        else Label(portrait,name.Substring(0,1),Vector2.zero,Vector2.one,76,bone);
+        dialogueFull=mateo?dialogueLine:joined?AllyMood(i):AllyStory(i);
+        dialogueText=Label(root,"",new Vector2(.075f,.28f),new Vector2(.435f,.51f),29,bone);
+        dialogueText.alignment=TextAnchor.MiddleLeft;dialogueStart=Time.unscaledTime;
+        if(joined){
+            CombatBar(new Vector2(.09f,.23f),new Vector2(.42f,.26f),allyTrust[i]/100f,gold,T("Confianza ","Trust ")+allyTrust[i]+"/100");
+            Label(root,AllyWeapon(i)+" "+allyWear[i]+"/"+AllyCapacity(i)+"\n"+message,new Vector2(.075f,.10f),new Vector2(.435f,.22f),24,bone);
+        }
+        Label(root,T("R E S P U E S T A S","R E S P O N S E S"),new Vector2(.49f,.78f),new Vector2(.94f,.89f),32,gold);
+        Panel("Dialogue rule",new Vector2(.49f,.755f),new Vector2(.94f,.759f),gold);
+        if(mateo){DialogueOption(T("¿Qué pasó aquí?","What happened here?"),()=>MateoReply(T("Después del temblor aparecieron figuras entre la niebla. Busca el altar.","After the quake figures appeared in the fog. Find the altar.")));
+DialogueOption(T("Entregar una venda","Give a bandage")+(helpedMateo?T(" (hecho)"," (done)"):Quantity(0)==0?T(" (sin vendas)"," (no bandages)"):""),HelpMateo);
+DialogueOption(T("Cambiar botiquín por pilas","Trade medkit for batteries")+(!helpedMateo||tradedMateo||Quantity(1)==0?T(" (no disponible)"," (unavailable)"):""),TradeMateo);
+DialogueOption(T("Informar sobre el altar","Report altar discovery")+(reportReward?T(" (hecho)"," (done)"):!forestAltar?T(" (pendiente)"," (pending)"):""),ReportAltar);
+DialogueOption(T("Despedirse","Leave"),()=>Show(ScreenId.Hud));}
+        else if(joined){DialogueOption(T("Compartir una venda (+10 confianza)","Share a bandage (+10 trust)"),()=>CareAlly(talkingAlly));
+DialogueOption(T("Reparar arma (chatarra + cinta)","Repair weapon (scrap + tape)"),()=>RepairAlly(talkingAlly));
+DialogueOption(T("Inventario individual","Individual inventory"),()=>Show(ScreenId.AllyInventory));
+DialogueOption(PersonalTitle(talkingAlly),()=>PersonalQuest(talkingAlly));
+DialogueOption(T("Volver","Back"),()=>Show(ScreenId.Party));}
+        else{DialogueOption(T("Ven conmigo. Sobreviviremos juntos.","Come with me. We will survive together."),()=>Recruit(talkingAlly));
+DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId.Hud));}
+        Label(root,T("W/S o flechas · ENTER confirmar · ESC volver","W/S or arrows · ENTER confirm · ESC back"),new Vector2(.49f,.10f),new Vector2(.94f,.18f),22,bone);
+        Highlight();
     }
 
     void BuildParty()
@@ -281,6 +332,8 @@ public class QuintoSolUI : MonoBehaviour
         if(next==ScreenId.Pause){BuildPauseMenu();return;}
         if(next==ScreenId.Quests){BuildQuests();return;}
         if(next==ScreenId.Party){BuildParty();return;}
+        dialogueText=null;
+        if(next==ScreenId.Dialogue||next==ScreenId.AllyDialogue){BuildDialogue(next==ScreenId.Dialogue);return;}
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
         Panel("Marco",new Vector2(.12f,.06f),new Vector2(.88f,.94f),moss);
         Panel("Interior",new Vector2(.126f,.07f),new Vector2(.874f,.93f),dark);
@@ -376,30 +429,6 @@ public class QuintoSolUI : MonoBehaviour
                 title=T("COMPAÑEROS","COMPANIONS");
                 for(int i=0;i<4;i++){int j=i;string state=(allyMask&(1<<i))==0?T("No reclutado","Not recruited"):(departedMask&(1<<i))!=0?T("Se marchó","Departed"):allyHealth[i]==0?T("Fallecido","Dead"):T("Confianza ","Trust ")+allyTrust[i]+"/100 | HP "+allyHealth[i]+"/"+allyMax[i];Option(AllyName(i)+" — "+state,()=>{if(AllyAlive(j)){talkingAlly=j;message="";Show(ScreenId.AllyDialogue);}});}
                 Option(T("Volver","Back"),()=>Show(ScreenId.Hud));break;
-            case ScreenId.AllyDialogue:
-                if(talkingAlly>=0&&talkingAlly<4&&AllyAlive(talkingAlly)){
-                    title=AllyName(talkingAlly)+" | "+AllyRole(talkingAlly);
-                    Label(root,AllyMood(talkingAlly)+"\n"+AllyWeapon(talkingAlly)+" "+allyWear[talkingAlly]+"/"+AllyCapacity(talkingAlly)+"\n"+message,new Vector2(.18f,.27f),new Vector2(.82f,.54f),28,bone);
-                    Option(T("Compartir una venda (+10 confianza)","Share a bandage (+10 trust)"),()=>CareAlly(talkingAlly));
-                    Option(T("Reparar arma (chatarra + cinta)","Repair weapon (scrap + tape)"),()=>RepairAlly(talkingAlly));
-                    Option(T("Inventario individual","Individual inventory"),()=>Show(ScreenId.AllyInventory));
-                    Option(PersonalTitle(talkingAlly),()=>PersonalQuest(talkingAlly));
-                    Option(T("Volver","Back"),()=>Show(ScreenId.Party));break;
-                }
-                title=AllyName(talkingAlly)+" | "+AllyRole(talkingAlly);
-                Label(root,AllyStory(talkingAlly),new Vector2(.18f,.27f),new Vector2(.82f,.54f),30,bone);
-                Option(T("Ven conmigo. Sobreviviremos juntos.","Come with me. We will survive together."),()=>Recruit(talkingAlly));
-                Option(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId.Hud));
-                break;
-            case ScreenId.Dialogue:
-                title="MATEO";
-                Label(root,dialogueLine,new Vector2(.17f,.68f),new Vector2(.83f,.79f),28,bone);
-                Option(T("¿Qué pasó aquí?","What happened here?"),()=>MateoReply(T("Después del temblor aparecieron figuras entre la niebla. Busca el altar.","After the quake figures appeared in the fog. Find the altar.")));
-                Option(T("Entregar una venda","Give a bandage")+(helpedMateo?T(" (hecho)"," (done)"):Quantity(0)==0?T(" (sin vendas)"," (no bandages)"):""),HelpMateo);
-                Option(T("Cambiar botiquín por pilas","Trade medkit for batteries")+(!helpedMateo||tradedMateo||Quantity(1)==0?T(" (no disponible)"," (unavailable)"):""),TradeMateo);
-                Option(T("Informar sobre el altar","Report altar discovery")+(reportReward?T(" (hecho)"," (done)"):!forestAltar?T(" (pendiente)"," (pending)"):""),ReportAltar);
-                Option(T("Despedirse","Leave"),()=>Show(ScreenId.Hud));
-                break;
             case ScreenId.Notebook:
                 title=T("LIBRETA","NOTEBOOK");
                 Label(root,NotebookText(),new Vector2(.18f,.36f),new Vector2(.82f,.60f),30,bone);
@@ -821,6 +850,7 @@ public class QuintoSolUI : MonoBehaviour
     void Update()
     {
         var k=Keyboard.current;if(k==null||root==null||turnBusy)return;
+        if((screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)&&dialogueText!=null){int n=Mathf.Min(dialogueFull.Length,Mathf.FloorToInt((Time.unscaledTime-dialogueStart)*45));if(dialogueText.text.Length<dialogueFull.Length){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){dialogueText.text=dialogueFull;return;}dialogueText.text=dialogueFull.Substring(0,n);}}
         if(screen==ScreenId.Story&&chapter==0){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)NextPrologue();return;}
         if(screen==ScreenId.Combat&&groupFight&&k.tabKey.wasPressedThisFrame){if(enemy>0&&companionHP>0)targetIndex=1-targetIndex;Show(ScreenId.Combat);return;}
         if(screen==ScreenId.Hud&&k.gKey.wasPressedThisFrame){Show(ScreenId.Party);return;}
