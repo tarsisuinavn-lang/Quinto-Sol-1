@@ -8,7 +8,7 @@ using System.Collections;
 // Standalone UI preview. Attach to an empty GameObject in a dedicated scene.
 public class QuintoSolUI : MonoBehaviour
 {
-    enum ScreenId { Main, Hud, Pause, Equipment, Inventory, Notebook, Combat, Settings, Death, Story, Loot, Progress, Dialogue, Quests, Puzzle, Crafting, AllyDialogue, Party, AllyInventory, Camp, Decision, Ending }
+    enum ScreenId { Main, Hud, Pause, Equipment, Inventory, Notebook, Combat, Settings, Death, Story, Loot, Progress, Dialogue, Quests, Puzzle, Crafting, AllyDialogue, Party, AllyInventory, Camp, Decision, Ending, Victory }
     ScreenId screen, settingsReturn;
     Canvas canvas;
     RectTransform root;
@@ -31,7 +31,7 @@ public class QuintoSolUI : MonoBehaviour
     void SyncRoad(ScreenId next){
         if(road!=null&&next!=ScreenId.Combat)road.SetCombatView(false);
         if(next==ScreenId.Main&&road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}
-        bool visible=next==ScreenId.Combat||(Exploring&&(next==ScreenId.Hud||next==ScreenId.Pause||next==ScreenId.Inventory||next==ScreenId.Equipment||next==ScreenId.Notebook||next==ScreenId.Loot||next==ScreenId.Progress||next==ScreenId.Crafting||next==ScreenId.Puzzle||next==ScreenId.Quests||next==ScreenId.Decision||next==ScreenId.Camp||next==ScreenId.AllyInventory||next==ScreenId.Party||next==ScreenId.AllyDialogue||next==ScreenId.Dialogue||next==ScreenId.Settings));
+        bool visible=next==ScreenId.Combat||next==ScreenId.Victory||(Exploring&&(next==ScreenId.Hud||next==ScreenId.Pause||next==ScreenId.Inventory||next==ScreenId.Equipment||next==ScreenId.Notebook||next==ScreenId.Loot||next==ScreenId.Progress||next==ScreenId.Crafting||next==ScreenId.Puzzle||next==ScreenId.Quests||next==ScreenId.Decision||next==ScreenId.Camp||next==ScreenId.AllyInventory||next==ScreenId.Party||next==ScreenId.AllyDialogue||next==ScreenId.Dialogue||next==ScreenId.Settings));
         if(visible&&road!=null&&(road.Forest!=(chapter==3)||road.Village!=(chapter==4)||road.Expansion!=(chapter>=5?chapter:0))){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}
         if(visible&&road==null){road=new GameObject(chapter==3?"Aire Libre Forest":"Accident Road Prototype").AddComponent<AccidentRoad>();road.Build(chapter==3,chapter==4,chapter>=5?chapter:0);if(chapter==4){if(villageKeyFound)road.TakeVillageKey();if(churchOpened)road.OpenChurch();}road.SetFlashlight(torchOn);}
         if(road!=null){road.gameObject.SetActive(visible);if(next==ScreenId.Combat)road.SetCombatView(true);if(visible)road.SyncAllies(allyMask,VisibleAllyHealth(),next==ScreenId.Combat);}
@@ -109,6 +109,7 @@ public class QuintoSolUI : MonoBehaviour
     }
     void LateUpdate(){
         if(uiFade!=null)uiFade.alpha=Mathf.Lerp(.35f,1,Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.unscaledTime-uiFadeStart)/.18f)));
+        if(screen==ScreenId.Combat){for(int i=0;i<7;i++){combatShown[i]=Mathf.MoveTowards(combatShown[i],combatGoal[i],Time.unscaledDeltaTime*1.8f);if(combatFills[i]!=null)combatFills[i].anchorMax=new Vector2(combatShown[i],1);}if(combatFlash!=null){float intro=Mathf.Clamp01((combatIntro-Time.unscaledTime)/.55f);float flash=Mathf.Clamp01((criticalUntil-Time.unscaledTime)/.18f);combatFlash.color=intro>0?new Color(0,0,0,intro):new Color(1,.75f,.35f,flash*.22f);}}
         shownHealth=Mathf.MoveTowards(shownHealth,hp/100f,Time.unscaledDeltaTime*1.8f);shownSanity=Mathf.MoveTowards(shownSanity,sanity/100f,Time.unscaledDeltaTime*1.8f);
         if(healthFill!=null)healthFill.anchorMax=new Vector2(.04f+.215f*shownHealth,.108f);
         if(sanityFill!=null)sanityFill.anchorMax=new Vector2(.66f+.29f*shownSanity,.758f);
@@ -485,7 +486,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     void Show(ScreenId next)
     {
         if(uiFade!=null&&(!uiShown||screen!=next)){uiShown=true;uiFadeStart=Time.unscaledTime;uiFade.alpha=.35f;}
-        healthFill=null;sanityFill=null;injuryEdges.Clear();noticeText=null;noticeBack=null;
+        Array.Clear(combatFills,0,combatFills.Length);combatFlash=null;healthFill=null;sanityFill=null;injuryEdges.Clear();noticeText=null;noticeBack=null;
         if(next==ScreenId.Main){notice="";noticeUntil=0;shownHealth=hp/100f;shownSanity=sanity/100f;}
         survivalLabel=null;lootPrompt=null;batteryLabel=null;sanityLabel=null;sanityShade=null;
         StopPrologue();
@@ -505,7 +506,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             if(Exploring)Label(root,CurrentObjective()+" | J",new Vector2(.21f,.915f),new Vector2(.79f,.975f),25,bone);
             BuildFeedback();return;
         }
-        if(next==ScreenId.Combat){BuildCombatView();BuildFeedback();return;}
+        if(next==ScreenId.Combat){BuildCombatView();BuildFeedback();combatFlash=Panel("Combat transition",Vector2.zero,Vector2.one,Color.clear).GetComponent<Image>();combatFlash.raycastTarget=false;return;}
+        if(next==ScreenId.Victory){BuildVictory();return;}
         if(next==ScreenId.Main){BuildMainMenu();return;}
         if(next==ScreenId.Pause){BuildPauseMenu();return;}
         if(next==ScreenId.Equipment){BuildEquipment();return;}
@@ -1026,14 +1028,21 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     }
     string NotebookText(){string notes=T("No recuerdo mi nombre.","I cannot remember my name.");if(chapter>=2)notes+="\n"+T("El temblor no fue natural.","The quake was not natural.");if(chapter>=4)notes+="\n"+T("Un símbolo antiguo está relacionado con el desastre.","An ancient symbol is linked to the disaster.");if(forestNote)notes+="\n"+T("Nota de la cabaña: No sigas las voces entre los árboles.","Cabin note: Do not follow the voices among the trees.");if(forestAltar)notes+="\n"+T("El altar tiene una marca semejante a un sol quebrado.","The altar bears a mark resembling a broken sun.");if(metMateo)notes+="\n"+T("Mateo vio figuras cerca del altar.","Mateo saw figures near the altar.");if(helpedMateo)notes+="\n"+T("Mateo advierte: no respondas a las voces.","Mateo warns: do not answer the voices.");if(churchOpened)notes+="\n"+T("En la iglesia hay señales del mismo símbolo del bosque.","The church bears signs of the same forest symbol.");if(villageDocument)notes+="\n"+T("Documento: cuatro soles desaparecieron; vivimos bajo el quinto.","Document: four suns vanished; we live under the fifth.");if(tabletSolved)notes+="\n"+T("La piedra confirma el vínculo con el Quinto Sol.","The stone confirms the link to the Fifth Sun.");return notes;}
     void AdvanceStory(){if(chapter>=5&&(!ExpansionCleared||!ExpansionPuzzleDone)){Show(ScreenId.Hud);return;}if(chapter==8){Show(ScreenId.Ending);return;}if((chapter==3&&!forestAltar)||(chapter==4&&(!churchOpened||!tabletSolved||!guardianDefeated))){Show(ScreenId.Hud);return;}chapter++;GainXP(chapter==2?40:20);if(chapter==2&&CountItems()<12){medicine++;}Show(ScreenId.Hud);}
-    void EndEncounter(bool victory){for(int i=0;i<4;i++)if(AllyAlive(i))ChangeTrust(i,victory?5:-10);bool groupVictory=groupFight&&victory;groupFight=false;companionHP=0;targetIndex=0;if(groupVictory)GainXP(25);ClearStatus();if(guardianFight){road.FinishGuardian();guardianFight=false;if(victory&&!guardianDefeated){guardianDefeated=true;GainXP(150);ChangeSanity(20);}Show(ScreenId.Hud);return;}bool roadFight=road!=null&&road.ActiveEncounter;if(road!=null){road.SetCombatView(false);road.ResolveEncounter(victory);}if(victory){if(roadFight&&chapter>=5&&!ExpansionCleared){expansionWins|=1<<chapter;GainXP(50);}if(roadFight&&chapter==3)erranteDefeated=true;GainXP(20);if(!roadFight&&CountItems()<12)medicine++;}if(storyEncounter){chapter=4;GainXP(40);storyEncounter=false;}Show(ScreenId.Hud);}
+    void BuildVictory(){Panel("Victory background",Vector2.zero,Vector2.one,new Color32(22,23,21,255));Label(root,T("V I C T O R I A","V I C T O R Y"),new Vector2(.15f,.75f),new Vector2(.85f,.9f),56,bone);Label(root,victoryEnemy,new Vector2(.15f,.63f),new Vector2(.85f,.74f),32,bone);Label(root,"+"+victoryXP+" XP",new Vector2(.2f,.46f),new Vector2(.8f,.62f),48,moss);Label(root,victoryMedicine>0?T("Botiquín +","Medkit +")+victoryMedicine:T("Explora y revisa el cadáver si está disponible.","Explore and search the corpse if available."),new Vector2(.15f,.34f),new Vector2(.85f,.45f),26,bone);var p=Panel("Continue",new Vector2(.32f,.18f),new Vector2(.68f,.28f),dark);choices.Add(Label(p,T("Continuar · ENTER","Continue · ENTER"),Vector2.zero,Vector2.one,28,bone));actions.Add(()=>Show(ScreenId.Hud));Highlight();}
+    void FinishBattleUI(bool victory,int oldXP,int oldMedicine){victoryXP=xp-oldXP;victoryMedicine=medicine-oldMedicine;Show(victory?ScreenId.Victory:ScreenId.Hud);}
+    void EndEncounter(bool victory){int oldXP=xp,oldMedicine=medicine;victoryEnemy=EnemyName;for(int i=0;i<4;i++)if(AllyAlive(i))ChangeTrust(i,victory?5:-10);bool groupVictory=groupFight&&victory;groupFight=false;companionHP=0;targetIndex=0;if(groupVictory)GainXP(25);ClearStatus();if(guardianFight){road.FinishGuardian();guardianFight=false;if(victory&&!guardianDefeated){guardianDefeated=true;GainXP(150);ChangeSanity(20);}FinishBattleUI(victory,oldXP,oldMedicine);return;}bool roadFight=road!=null&&road.ActiveEncounter;if(road!=null){road.SetCombatView(false);road.ResolveEncounter(victory);}if(victory){if(roadFight&&chapter>=5&&!ExpansionCleared){expansionWins|=1<<chapter;GainXP(50);}if(roadFight&&chapter==3)erranteDefeated=true;GainXP(20);if(!roadFight&&CountItems()<12)medicine++;}if(storyEncounter){chapter=4;GainXP(40);storyEncounter=false;}FinishBattleUI(victory,oldXP,oldMedicine);}
     void NewGame(){expansionWins=expansionPuzzles=0;personalMask=0;decisions=new int[5];campRestMask=campTalkMask=0;allyGear=new int[4];allySupplies=new int[8];allyWeaponType=new[]{0,1,2,3};allyWear=(int[])allyWearMax.Clone();departedMask=0;allyTrust=new[]{60,60,60,60};allyMask=0;allyHealth=new int[4];hunger=thirst=stamina=100;exhausted=false;deprivationTimer=0;armorMask=0;pipeWear=30;macheteWear=45;inventoryCursor=0;bag.Clear();slots=new[]{1,-1,-1};weapon=-1;torchOn=false;quickSlot=0;prologueStep=0;chapter=0;xp=0;skills=0;battery=100;sanity=100;rested=false;guardianFight=guardianDefeated=false;drawerSearched=villageDocument=tabletSolved=false;villageKeyFound=churchOpened=false;erranteDefeated=reportReward=false;metMateo=helpedMateo=tradedMateo=false;forestNote=forestAltar=false;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
     void Save(){if(hard||hp<=0)return;savedBag=bag.ToArray();savedSlots=(int[])slots.Clone();savedHunger=hunger;savedThirst=thirst;savedStamina=stamina;savedAllyGear=(int[])allyGear.Clone();savedAllySupplies=(int[])allySupplies.Clone();savedAllyWeaponType=(int[])allyWeaponType.Clone();savedAllyWear=(int[])allyWear.Clone();savedExpansionWins=expansionWins;savedExpansionPuzzles=expansionPuzzles;savedPersonalMask=personalMask;savedDecisions=(int[])decisions.Clone();savedCampRestMask=campRestMask;savedCampTalkMask=campTalkMask;savedDepartedMask=departedMask;savedAllyTrust=(int[])allyTrust.Clone();savedAllyMask=allyMask;savedAllyHealth=(int[])allyHealth.Clone();savedWeapon=weapon;savedArmor=armorMask;savedPipe=pipeWear;savedMachete=macheteWear;savedSkills=skills;savedBattery=battery;savedSanity=sanity;savedRested=rested;savedDrawer=drawerSearched;savedDocument=villageDocument;savedTablet=tabletSolved;savedGuardian=guardianDefeated;savedVillageKey=villageKeyFound;savedChurchOpened=churchOpened;savedErranteDefeated=erranteDefeated;savedReportReward=reportReward;savedMetMateo=metMateo;savedHelpedMateo=helpedMateo;savedTradedMateo=tradedMateo;savedForestNote=forestNote;savedForestAltar=forestAltar;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;savedChapter=chapter;savedXp=xp;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{bag=savedBag,slots=savedSlots,weapon=weapon,allyMask=allyMask,allyHealth=allyHealth,allyTrust=allyTrust,allyWear=allyWear,allyGear=allyGear,allySupplies=allySupplies,allyWeaponType=allyWeaponType,departedMask=departedMask,expansionWins=expansionWins,expansionPuzzles=expansionPuzzles,personalMask=personalMask,decisions=decisions,campRestMask=campRestMask,campTalkMask=campTalkMask,survivalVersion=1,hunger=hunger,thirst=thirst,stamina=stamina,gearVersion=1,armorMask=armorMask,pipeWear=pipeWear,macheteWear=macheteWear,skills=skills,batteryVersion=1,battery=battery,sanityVersion=1,sanity=sanity,rested=rested,drawerSearched=drawerSearched,villageDocument=villageDocument,tabletSolved=tabletSolved,guardianDefeated=guardianDefeated,villageKeyFound=villageKeyFound,churchOpened=churchOpened,erranteDefeated=erranteDefeated,reportReward=reportReward,metMateo=metMateo,helpedMateo=helpedMateo,tradedMateo=tradedMateo,forestNote=forestNote,forestAltar=forestAltar,hp=hp,medicine=medicine,equipped=equipped,hard=hard,chapter=chapter,xp=xp}));PlayerPrefs.Save();}
     void Restore(){if(road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}bag=new List<int>(savedBag);slots=(int[])savedSlots.Clone();hunger=savedHunger;thirst=savedThirst;stamina=savedStamina;exhausted=false;deprivationTimer=0;allyGear=(int[])savedAllyGear.Clone();allySupplies=(int[])savedAllySupplies.Clone();allyWeaponType=(int[])savedAllyWeaponType.Clone();allyWear=(int[])savedAllyWear.Clone();expansionWins=savedExpansionWins;expansionPuzzles=savedExpansionPuzzles;personalMask=savedPersonalMask;decisions=(int[])savedDecisions.Clone();campRestMask=savedCampRestMask;campTalkMask=savedCampTalkMask;departedMask=savedDepartedMask;allyTrust=(int[])savedAllyTrust.Clone();allyMask=savedAllyMask;allyHealth=(int[])savedAllyHealth.Clone();weapon=savedWeapon;armorMask=savedArmor;pipeWear=savedPipe;macheteWear=savedMachete;torchOn=false;chapter=savedChapter;xp=savedXp;skills=savedSkills;battery=savedBattery;sanity=savedSanity;rested=savedRested;drawerSearched=savedDrawer;villageDocument=savedDocument;tabletSolved=savedTablet;guardianDefeated=savedGuardian;guardianFight=false;villageKeyFound=savedVillageKey;churchOpened=savedChurchOpened;erranteDefeated=savedErranteDefeated;reportReward=savedReportReward;metMateo=savedMetMateo;helpedMateo=savedHelpedMateo;tradedMateo=savedTradedMateo;forestNote=savedForestNote;forestAltar=savedForestAltar;storyEncounter=false;hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
-    void CombatBar(Vector2 min,Vector2 max,float fraction,Color fill,string label)
+    readonly RectTransform[] combatFills=new RectTransform[7];
+    readonly float[] combatShown=new float[7],combatGoal=new float[7];
+    float combatIntro,criticalUntil; Image combatFlash;
+    int victoryXP,victoryMedicine;string victoryEnemy;
+    void CombatBar(Vector2 min,Vector2 max,float fraction,Color fill,string label,int id)
     {
         var bar=Panel("Health bar",min,max,brown);
-        IconShape(bar,new Vector2(fraction*.5f,.5f),new Vector2(fraction,1),0,fill);
+        combatGoal[id]=Mathf.Clamp01(fraction);
+        combatFills[id]=Panel("Animated fill",Vector2.zero,new Vector2(combatShown[id],1),fill);combatFills[id].SetParent(bar,false);combatFills[id].offsetMin=Vector2.zero;combatFills[id].offsetMax=Vector2.zero;
         Label(bar,label,Vector2.zero,Vector2.one,23,bone);
     }
     void BuildCombatView()
@@ -1043,12 +1052,12 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         Panel("Enemy header",new Vector2(left,.865f),new Vector2(right,.99f),night);
         Panel("Enemy target rule",new Vector2(left,.865f),new Vector2(right,.869f),!groupFight||targetIndex==0?gold:moss);
         Label(root,(groupFight&&targetIndex==0?"> ":"")+EnemyName,new Vector2(left,.93f),new Vector2(right,.99f),34,bone);
-        CombatBar(new Vector2(left+.025f,.88f),new Vector2(right-.025f,.92f),enemy/(float)EnemyMax,red,enemy+" / "+EnemyMax+" HP");
+        CombatBar(new Vector2(left+.025f,.88f),new Vector2(right-.025f,.92f),enemy/(float)EnemyMax,red,enemy+" / "+EnemyMax+" HP",0);
         if(groupFight){
             Panel("Secondary enemy",new Vector2(.52f,.865f),new Vector2(.92f,.99f),night);
             Panel("Secondary target rule",new Vector2(.52f,.865f),new Vector2(.92f,.869f),targetIndex==1?gold:moss);
             Label(root,(targetIndex==1?"> ":"")+T("EL ACECHADOR","THE STALKER"),new Vector2(.52f,.93f),new Vector2(.92f,.99f),34,bone);
-            CombatBar(new Vector2(.545f,.88f),new Vector2(.895f,.92f),companionHP/35f,red,companionHP+" / 35 HP");
+            CombatBar(new Vector2(.545f,.88f),new Vector2(.895f,.92f),companionHP/35f,red,companionHP+" / 35 HP",1);
             Label(root,T("TAB: cambiar objetivo","TAB: switch target"),new Vector2(.25f,.81f),new Vector2(.75f,.86f),24,gold);
         }
         if(chapter==8||guardianFight){
@@ -1060,8 +1069,9 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             if((allyMask&(1<<i))==0)continue;
             float x=.04f+i*.23f;bool alive=AllyAlive(i);
             Panel("Companion status",new Vector2(x,.355f),new Vector2(x+.22f,.445f),night);
-            Label(root,AllyName(i)+(!alive?((departedMask&(1<<i))!=0?T(" | AUSENTE"," | LEFT"):T(" | CAÍDO"," | DOWN")):""),new Vector2(x,.402f),new Vector2(x+.22f,.445f),23,alive?bone:gold);
-            CombatBar(new Vector2(x+.012f,.365f),new Vector2(x+.208f,.398f),alive?allyHealth[i]/(float)allyMax[i]:0,moss,alive?allyHealth[i]+" / "+allyMax[i]:"—");
+            Label(root,AllyName(i)+(!alive?((departedMask&(1<<i))!=0?T(" | AUSENTE"," | LEFT"):T(" | CAÍDO"," | DOWN")):""),new Vector2(x+.06f,.402f),new Vector2(x+.22f,.445f),23,alive?bone:gold);
+            CombatBar(new Vector2(x+.065f,.365f),new Vector2(x+.208f,.398f),alive?allyHealth[i]/(float)allyMax[i]:0,moss,alive?allyHealth[i]+" / "+allyMax[i]:"—",i+2);
+            var portrait=Panel("Combat portrait",new Vector2(x+.005f,.36f),new Vector2(x+.06f,.44f),night);CharacterPortrait(portrait,AllyName(i),32);
         }
         Panel("Combat command panel",new Vector2(.035f,.025f),new Vector2(.965f,.34f),night);
         Panel("Command rule",new Vector2(.035f,.337f),new Vector2(.965f,.34f),gold);
@@ -1071,9 +1081,9 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         int[] ids={0,1,2,4,3};
         for(int i=0;i<5;i++){int action=ids[i];float x=.055f+i*.18f;var panel=Panel("Combat action",new Vector2(x,.195f),new Vector2(x+.17f,.28f),night);choices.Add(Label(panel,symbols[i]+"  "+names[i],Vector2.zero,Vector2.one,25,bone));actions.Add(()=>Turn(action));}
         Label(root,T("VIDA","HEALTH"),new Vector2(.055f,.155f),new Vector2(.39f,.19f),22,gold).alignment=TextAnchor.MiddleLeft;
-        CombatBar(new Vector2(.055f,.115f),new Vector2(.39f,.155f),hp/100f,red,hp+" / 100 HP");
+        CombatBar(new Vector2(.055f,.115f),new Vector2(.39f,.155f),hp/100f,red,hp+" / 100 HP",6);
         Label(root,T("Cordura: ","Sanity: ")+Mathf.CeilToInt(sanity)+"% | "+SanityState(),new Vector2(.41f,.15f),new Vector2(.945f,.19f),23,gold);
-        Label(root,StatusText(),new Vector2(.41f,.105f),new Vector2(.945f,.15f),23,bone);
+        Label(root,StatusText(),new Vector2(.41f,.105f),new Vector2(.945f,.15f),23,bleeding>0||infection>0||stun>0||fear>0?new Color32(240,155,100,255):bone);
         Panel("Log rule",new Vector2(.055f,.10f),new Vector2(.945f,.102f),moss);
         Label(root,message,new Vector2(.06f,.035f),new Vector2(.94f,.098f),24,bone);
         Highlight();
@@ -1084,13 +1094,14 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     float CritChance=>.05f+Luck*.002f+(Skill(4)?.05f:0);
     string StatusText()=>T("Suerte: ","Luck: ")+Luck+" | "+(bleeding>0?T("Sangrado ","Bleeding ")+bleeding+"  ":"")+(infection>0?T("Infección ","Infection ")+infection+"  ":"")+(stun>0?T("Aturdido  ","Stunned  "):"")+(fear>0?T("Miedo ","Fear ")+fear:"");
     void ClearStatus(){bleeding=infection=stun=fear=0;}
-    public void BeginCombat(){finalTurn=0;allyCooldown=new int[4];allyStagger=false;groupFight=!guardianFight&&chapter==4&&road!=null&&road.ActiveEncounter;companionHP=groupFight?35:0;targetIndex=0;ChangeSanity(hard?-12:-8);enemy=EnemyMax;ClearStatus();message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
+    public void BeginCombat(){finalTurn=0;allyCooldown=new int[4];allyStagger=false;groupFight=!guardianFight&&chapter==4&&road!=null&&road.ActiveEncounter;companionHP=groupFight?35:0;targetIndex=0;ChangeSanity(hard?-12:-8);enemy=EnemyMax;combatShown[0]=combatShown[1]=1;for(int i=0;i<4;i++)combatShown[i+2]=AllyAlive(i)?allyHealth[i]/(float)allyMax[i]:0;combatShown[6]=hp/100f;combatIntro=Time.unscaledTime+.55f;criticalUntil=0;ClearStatus();message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
     public void SetHealth(int value){hp=Mathf.Clamp(value,0,100);Show(hp==0?ScreenId.Death:screen);}
     bool turnBusy;
-    void Turn(int action){if(!turnBusy)StartCoroutine(AnimateTurn(action));}
+    void Turn(int action){if(!turnBusy&&Time.unscaledTime>=combatIntro)StartCoroutine(AnimateTurn(action));}
     IEnumerator FloatDamage(string value,bool critical,bool playerHit)
     {
-        var t=Label(root,value,new Vector2(.40f,.52f),new Vector2(.60f,.64f),critical?58:42,playerHit?new Color32(220,80,65,255):bone);
+        var t=Label(root,value,new Vector2(.40f,.52f),new Vector2(.60f,.64f),critical?58:42,playerHit?new Color32(220,80,65,255):critical?new Color32(255,193,83,255):new Color32(235,225,200,255));
+        if(critical)criticalUntil=Time.unscaledTime+.18f;
         t.raycastTarget=false;var rt=t.rectTransform;float elapsed=0;
         while(elapsed<.55f&&t!=null){elapsed+=Time.unscaledDeltaTime;rt.anchoredPosition=Vector2.up*elapsed*90;var color=t.color;color.a=1-Mathf.Clamp01(elapsed/.55f);t.color=color;yield return null;}
         if(t!=null)Destroy(t.gameObject);
@@ -1178,7 +1189,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         if(k.escapeKey.wasPressedThisFrame)
         {
             switch(screen){
-                case ScreenId.Decision:case ScreenId.Camp:case ScreenId.AllyInventory:case ScreenId.Party:case ScreenId.AllyDialogue:case ScreenId.Crafting:case ScreenId.Puzzle:case ScreenId.Quests:case ScreenId.Dialogue:case ScreenId.Progress:case ScreenId.Loot:case ScreenId.Pause:case ScreenId.Inventory:case ScreenId.Equipment:case ScreenId.Notebook:Show(ScreenId.Hud);break;
+                case ScreenId.Victory:case ScreenId.Decision:case ScreenId.Camp:case ScreenId.AllyInventory:case ScreenId.Party:case ScreenId.AllyDialogue:case ScreenId.Crafting:case ScreenId.Puzzle:case ScreenId.Quests:case ScreenId.Dialogue:case ScreenId.Progress:case ScreenId.Loot:case ScreenId.Pause:case ScreenId.Inventory:case ScreenId.Equipment:case ScreenId.Notebook:Show(ScreenId.Hud);break;
                 case ScreenId.Settings:Show(settingsReturn);break;
             }return;
         }
