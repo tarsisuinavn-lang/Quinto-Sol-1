@@ -277,6 +277,15 @@ public class AccidentRoad : MonoBehaviour
             villageKey=Block("Church key",new Vector3(-4,.2f,-5),new Vector3(.35f,.12f,.15f),yellow);
             for(int i=0;i<12;i++)Block("Street debris",new Vector3(Mathf.Sin(i*4)*2.6f,.15f,-13+i*1.8f),new Vector3(.4f,.3f,.5f),bark,true);
         }else if(!forest){
+        var roadVisual=Resources.Load<GameObject>("QuintoSolEnvironment/Carretera");
+        if(roadVisual!=null){
+            var visual=Instantiate(roadVisual,transform,false);visual.transform.localPosition=Vector3.zero;
+            foreach(var l in visual.GetComponentsInChildren<Light>(true))l.enabled=false;
+            foreach(var c in visual.GetComponentsInChildren<Camera>(true))c.enabled=false;
+            foreach(var col in visual.GetComponentsInChildren<Collider>(true))col.enabled=false;
+            Block("Van collision",new Vector3(-2,.8f,-8),new Vector3(2.6f,1.6f,4.8f),white,true).GetComponent<Renderer>().enabled=false;
+            Block("Car collision",new Vector3(2.7f,.6f,6),new Vector3(2.5f,1.2f,4f),white,true).GetComponent<Renderer>().enabled=false;
+        }else{
         Block("Ground",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),earth);
         Block("Road",new Vector3(0,-.04f,0),new Vector3(8,.12f,36),asphalt);
         for(int i=-16;i<=16;i+=4)Block("Road marking",new Vector3(0,.035f,i),new Vector3(.12f,.025f,2.5f),yellow);
@@ -301,6 +310,7 @@ public class AccidentRoad : MonoBehaviour
             float z=-15+i*1.35f;float x=Mathf.Sin(i*3.7f)*3.5f;
             var crack=Block("Asphalt crack",new Vector3(x,.028f,z),new Vector3(.045f,.012f,.8f),black);crack.transform.rotation=Quaternion.Euler(0,i*47,0);
             var rock=Block("Roadside rubble",new Vector3((i%2==0?1:-1)*(5.7f+Mathf.Abs(Mathf.Sin(i))*2),.2f,z),new Vector3(.5f,.4f,.65f),bark,true);rock.transform.rotation=Quaternion.Euler(12,i*29,19);
+        }
         }
         Block("Exit marker",new Vector3(3,.9f,13),new Vector3(.3f,1.8f,.3f),bark);
         Block("Aire Libre sign",new Vector3(3,1.9f,13),new Vector3(1.6f,.55f,.15f),cream);
@@ -357,9 +367,11 @@ public class AccidentRoad : MonoBehaviour
         if(village){SpawnLoot(15,new Vector3(-2,.15f,-7));SpawnLoot(16,new Vector3(2,.15f,-1));SpawnLoot(12,new Vector3(-2,.15f,-10));SpawnLoot(12,new Vector3(2,.15f,-3));SpawnLoot(13,new Vector3(-2,.15f,-5));SpawnLoot(14,new Vector3(2,.15f,-12));SpawnLoot(14,new Vector3(-2,.15f,3));SpawnLoot(7,new Vector3(-4,.15f,-11));SpawnLoot(8,new Vector3(4,.15f,-4));SpawnLoot(9,new Vector3(-4,.15f,1));SpawnLoot(11,new Vector3(1,.15f,12));SpawnLoot(0,new Vector3(4,.15f,-10));SpawnLoot(5,new Vector3(4,.15f,1));}else if(forest){SpawnLoot(15,new Vector3(3,.15f,-7));SpawnLoot(16,new Vector3(-2,.15f,1));SpawnLoot(13,new Vector3(2,.15f,-5));SpawnLoot(10,new Vector3(4,.15f,-8));SpawnLoot(5,new Vector3(-4,.15f,1.5f));SpawnLoot(6,new Vector3(4,.15f,5));SpawnLoot(0,new Vector3(-4,.15f,1));SpawnLoot(0,new Vector3(4,.15f,11));}else{SpawnLoot(16,new Vector3(1,.15f,-9));SpawnLoot(15,new Vector3(-3,.15f,-5));SpawnLoot(0,new Vector3(3,.15f,-9));SpawnLoot(2,new Vector3(-3,.15f,-2));SpawnLoot(3,new Vector3(-3,.15f,10));SpawnLoot(4,new Vector3(3,.15f,1));}
         var torch=new GameObject("Flashlight");torch.transform.SetParent(player,false);torch.transform.localPosition=new Vector3(0,1.2f,.3f);flashlight=torch.AddComponent<Light>();flashlight.type=LightType.Spot;flashlight.range=12;flashlight.spotAngle=55;flashlight.intensity=.35f;flashlight.enabled=false;
         var camp=CampSpot;var campWood=Make(new Color(.27f,.18f,.10f));var campStone=Make(new Color(.34f,.32f,.28f));var campFire=Make(new Color(1f,.35f,.06f));
+        if(forest||village||expansion!=0||Resources.Load<GameObject>("QuintoSolEnvironment/Carretera")==null){
         for(int i=0;i<8;i++){float a=i*Mathf.PI/4;Block("Camp stone",camp+new Vector3(Mathf.Cos(a)*.48f,.12f,Mathf.Sin(a)*.48f),new Vector3(.26f,.24f,.26f),campStone);}
         Block("Camp log",camp+new Vector3(0,.13f,0),new Vector3(.65f,.18f,.19f),campWood);
         Block("Camp ember",camp+new Vector3(0,.28f,0),new Vector3(.22f,.30f,.22f),campFire);
+        }
         var lantern=new GameObject("Camp light");lantern.transform.SetParent(transform,false);lantern.transform.position=camp+Vector3.up*.65f;var campLight=lantern.AddComponent<Light>();campLight.type=LightType.Point;campLight.color=new Color(1f,.48f,.18f);campLight.range=5;campLight.intensity=.035f;campLight.shadows=LightShadows.None;
         SetupAudio();
         if(forest){whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);branchAudio=Sound(gameObject,NoiseClip("Branch snap",.32f,2),.55f,false,0);apparition=new GameObject("Forest apparition");apparition.transform.SetParent(transform,false);var shadow=Make(new Color(.045f,.05f,.045f));Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);apparition.SetActive(false);}
