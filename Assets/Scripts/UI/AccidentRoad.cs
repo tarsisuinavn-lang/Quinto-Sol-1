@@ -279,7 +279,7 @@ public class AccidentRoad : MonoBehaviour
         }else if(!forest){
         var roadVisual=Resources.Load<GameObject>("QuintoSolEnvironment/Carretera");
         if(roadVisual!=null){
-            var visual=Instantiate(roadVisual,transform,false);visual.transform.localPosition=Vector3.zero;
+            var visual=Instantiate(roadVisual,transform,false);visual.transform.localPosition=Vector3.zero;visual.transform.localRotation=Quaternion.Euler(0,180,0)*visual.transform.localRotation;
             foreach(var l in visual.GetComponentsInChildren<Light>(true))l.enabled=false;
             foreach(var importedCamera in visual.GetComponentsInChildren<Camera>(true))importedCamera.enabled=false;
             foreach(var col in visual.GetComponentsInChildren<Collider>(true))col.enabled=false;
