@@ -371,14 +371,16 @@ public class AccidentRoad : MonoBehaviour
         if(combatView==active||creature==null||cam==null)return;
         combatView=active;if(active&&apparition!=null)apparition.SetActive(false);attackTime=deathTime=0;combatDying=false;
         if(active){
+            for(int i=0;i<4;i++){allyFallen[i]=false;allyMotion[i]=0;allyPose[i]=0;}
             combatPosition=creature.transform.position;combatRotation=creature.transform.rotation;
             creature.transform.rotation=Quaternion.identity;player.gameObject.SetActive(false);
-            cam.orthographic=false;cam.fieldOfView=38;
+            cam.orthographic=false;cam.fieldOfView=50;
             cameraBase=combatPosition+new Vector3(0,regularCreature!=null?1.55f:1.15f,regularCreature!=null?6.5f:4.8f);
             cam.transform.position=cameraBase;cam.transform.LookAt(combatPosition+Vector3.up*.95f);
             if(combatAudio==null){combatAudio=Sound(gameObject,NoiseClip("Combat drone",5,0),.35f,true,0);hitAudio=Sound(gameObject,NoiseClip("Impact",.24f,2),.75f,false,0);}
             combatAudio.Play();
         }else{
+            for(int i=0;i<4;i++)if(allies[i]!=null){allies[i].transform.position=player.position;allies[i].transform.rotation=Quaternion.identity;foreach(Transform part in allies[i].transform)if(part.name=="Arm")part.localRotation=Quaternion.identity;}
             creature.transform.position=combatPosition;creature.transform.rotation=combatRotation;creature.transform.localScale=Vector3.one;
             player.gameObject.SetActive(true);cam.orthographic=true;cam.orthographicSize=9;impactTime=0;
             if(combatAudio!=null)combatAudio.Stop();Follow();
@@ -391,6 +393,7 @@ public class AccidentRoad : MonoBehaviour
     {
         if(!combatView||creature==null)return;
         AnimateCreature(false);
+        AnimateAllies();
         impactTime=Mathf.Max(0,impactTime-Time.unscaledDeltaTime);
         float pulse=impactTime/.32f;
         creature.transform.position=combatPosition+Vector3.back*Mathf.Sin(pulse*Mathf.PI)*impactStrength*2;
@@ -399,6 +402,26 @@ public class AccidentRoad : MonoBehaviour
         if(combatDying){deathTime=Mathf.Min(1,deathTime+Time.unscaledDeltaTime*1.6f);creature.transform.rotation=Quaternion.Euler(0,0,Mathf.SmoothStep(0,90,deathTime));}
     }
     readonly GameObject[] allies=new GameObject[4];
+    readonly float[] allyMotion=new float[4];
+    readonly int[] allyPose=new int[4];
+    readonly bool[] allyFallen=new bool[4];
+    Vector3 CombatAllySpot(int i)=>combatPosition+new Vector3(i%2==0?-1.25f:1.25f,0,i<2?.85f:2.05f);
+    public void AllyAction(int i,int pose){if(!combatView||i<0||i>=4||allies[i]==null)return;allyPose[i]=pose;allyMotion[i]=.55f;if(pose==4)allyFallen[i]=true;}
+    void AnimateAllies(){
+        for(int i=0;i<4;i++){
+            if(allies[i]==null||!allies[i].activeSelf)continue;
+            var g=allies[i].transform;
+            allyMotion[i]=Mathf.Max(0,allyMotion[i]-Time.unscaledDeltaTime);
+            float wave=Mathf.Sin(allyMotion[i]/.55f*Mathf.PI);
+            int pose=allyPose[i];var pos=CombatAllySpot(i);
+            if(pose==0)pos=Vector3.Lerp(pos,combatPosition,.45f*wave);
+            if(pose==2)pos+=Vector3.forward*.22f*wave;
+            g.position=pos;
+            var face=Quaternion.LookRotation(combatPosition-pos);
+            g.rotation=face*Quaternion.Euler(pose==2?-20*wave:pose==3?20*wave:0,0,allyFallen[i]?Mathf.Lerp(90,0,allyMotion[i]/.55f):0);
+            foreach(Transform part in g)if(part.name=="Arm")part.localRotation=Quaternion.Euler((pose==0?-95:pose==1?-65:pose==3?-50:0)*wave,0,0);
+        }
+    }
     Vector3 AllySpot(int i)=>i==0?new Vector3(2,0,-6):i==1?new Vector3(-2,0,-7):i==2?new Vector3(2,0,-10):new Vector3(-2,0,-2);
     bool AllyLocal(int i)=>i==0?!Forest&&!Village:i==1?Forest:Village;
     public int NearbyAlly(int mask){
@@ -409,7 +432,7 @@ public class AccidentRoad : MonoBehaviour
     public void SyncAllies(int mask,int[] health,bool combat){
         if(player==null)return;
         for(int i=0;i<4;i++){
-            bool joined=(mask&(1<<i))!=0, visible=joined?health[i]>0&&!combat:AllyLocal(i)&&!combat;
+            bool joined=(mask&(1<<i))!=0, visible=joined?(health[i]>0||(combat&&allyFallen[i])):AllyLocal(i)&&!combat;
             if(!visible){if(allies[i]!=null)allies[i].SetActive(false);continue;}
             if(allies[i]==null){
                 var g=new GameObject("Survivor "+i);g.transform.SetParent(transform,false);allies[i]=g;
@@ -422,6 +445,8 @@ public class AccidentRoad : MonoBehaviour
                 g.transform.position=joined?player.position:AllySpot(i);
             }
             allies[i].SetActive(true);
+            if(combat){allies[i].transform.position=CombatAllySpot(i);continue;}
+            allyMotion[i]=0;allyPose[i]=0;allyFallen[i]=false;allies[i].transform.rotation=Quaternion.identity;
             if(!joined)allies[i].transform.position=AllySpot(i);
             else{
                 var g=allies[i].transform;var goal=player.position+new Vector3(i%2==0?-.7f:.7f,0,-.8f-(i/2)*.8f);
