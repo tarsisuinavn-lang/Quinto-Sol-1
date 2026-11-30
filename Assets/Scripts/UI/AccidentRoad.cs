@@ -177,6 +177,7 @@ public class AccidentRoad : MonoBehaviour
     public bool Village {get;private set;}
     GameObject villageKey,churchDoor;
     public bool NearVillageKey=>Village&&villageKey!=null&&player!=null&&Vector3.Distance(player.position,villageKey.transform.position)<1.6f;
+    public bool NearWorkbench=>Village&&player!=null&&Vector3.Distance(player.position,new Vector3(0,0,-8))<1.7f;
     public bool NearDrawer=>Village&&player!=null&&Vector3.Distance(player.position,new Vector3(4,0,-6))<1.6f;
     public bool NearDocument=>Village&&player!=null&&Vector3.Distance(player.position,new Vector3(-4,0,0))<1.6f;
     public bool NearTablet=>Village&&player!=null&&Vector3.Distance(player.position,new Vector3(0,0,13))<1.6f;
@@ -195,6 +196,8 @@ public class AccidentRoad : MonoBehaviour
         var yellow=Make(new Color(.94f,.65f,.19f));
         if(village){
             Block("Village ground",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),earth);
+            Block("Workbench top",new Vector3(0,.85f,-8),new Vector3(1.2f,.15f,.65f),bark);
+            for(int side=-1;side<=1;side+=2)Block("Workbench leg",new Vector3(side*.45f,.4f,-8),new Vector3(.15f,.8f,.5f),bark);
             Block("Village street",new Vector3(0,-.04f,0),new Vector3(6,.12f,36),asphalt);
             for(int side=-1;side<=1;side+=2)for(int z=-12;z<=6;z+=6){
                 float x=side*5;
@@ -300,7 +303,7 @@ public class AccidentRoad : MonoBehaviour
         var c=new GameObject("Road camera");c.transform.SetParent(transform,false);cam=c.AddComponent<Camera>();
         cam.orthographic=true;cam.orthographicSize=9;cam.depth=10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.24f,.18f,.15f);
         if(forest){var npc=new GameObject("Survivor - Mateo");npc.transform.SetParent(transform,false);npc.transform.localPosition=new Vector3(4,0,-4);var mateoCoat=Make(new Color(.26f,.32f,.24f));var mateoSkin=Make(new Color(.63f,.45f,.32f));var mateoPants=Make(new Color(.19f,.20f,.23f));Part(npc.transform,"Torso",new Vector3(0,1.05f,0),new Vector3(.48f,.65f,.28f),mateoCoat);Part(npc.transform,"Head",new Vector3(0,1.57f,0),new Vector3(.28f,.34f,.28f),mateoSkin);Part(npc.transform,"Hair",new Vector3(0,1.76f,0),new Vector3(.30f,.10f,.30f),mateoPants);for(int side=-1;side<=1;side+=2){Part(npc.transform,"Arm",new Vector3(side*.32f,1.05f,0),new Vector3(.15f,.60f,.18f),mateoCoat);Part(npc.transform,"Leg",new Vector3(side*.13f,.36f,0),new Vector3(.19f,.70f,.22f),mateoPants);}}
-        if(village){SpawnLoot(7,new Vector3(-4,.15f,-11));SpawnLoot(8,new Vector3(4,.15f,-4));SpawnLoot(9,new Vector3(-4,.15f,1));SpawnLoot(11,new Vector3(1,.15f,12));SpawnLoot(0,new Vector3(4,.15f,-10));SpawnLoot(5,new Vector3(4,.15f,1));}else if(forest){SpawnLoot(10,new Vector3(4,.15f,-8));SpawnLoot(5,new Vector3(-4,.15f,1.5f));SpawnLoot(6,new Vector3(4,.15f,5));SpawnLoot(0,new Vector3(-4,.15f,1));SpawnLoot(0,new Vector3(4,.15f,11));}else{SpawnLoot(0,new Vector3(3,.15f,-9));SpawnLoot(2,new Vector3(-3,.15f,-2));SpawnLoot(3,new Vector3(-3,.15f,10));SpawnLoot(4,new Vector3(3,.15f,1));}
+        if(village){SpawnLoot(12,new Vector3(-2,.15f,-10));SpawnLoot(12,new Vector3(2,.15f,-3));SpawnLoot(13,new Vector3(-2,.15f,-5));SpawnLoot(14,new Vector3(2,.15f,-12));SpawnLoot(14,new Vector3(-2,.15f,3));SpawnLoot(7,new Vector3(-4,.15f,-11));SpawnLoot(8,new Vector3(4,.15f,-4));SpawnLoot(9,new Vector3(-4,.15f,1));SpawnLoot(11,new Vector3(1,.15f,12));SpawnLoot(0,new Vector3(4,.15f,-10));SpawnLoot(5,new Vector3(4,.15f,1));}else if(forest){SpawnLoot(13,new Vector3(2,.15f,-5));SpawnLoot(10,new Vector3(4,.15f,-8));SpawnLoot(5,new Vector3(-4,.15f,1.5f));SpawnLoot(6,new Vector3(4,.15f,5));SpawnLoot(0,new Vector3(-4,.15f,1));SpawnLoot(0,new Vector3(4,.15f,11));}else{SpawnLoot(0,new Vector3(3,.15f,-9));SpawnLoot(2,new Vector3(-3,.15f,-2));SpawnLoot(3,new Vector3(-3,.15f,10));SpawnLoot(4,new Vector3(3,.15f,1));}
         var torch=new GameObject("Flashlight");torch.transform.SetParent(player,false);torch.transform.localPosition=new Vector3(0,1.2f,.3f);flashlight=torch.AddComponent<Light>();flashlight.type=LightType.Spot;flashlight.range=12;flashlight.spotAngle=55;flashlight.intensity=5;flashlight.enabled=false;
         SetupAudio();
         if(forest){whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);branchAudio=Sound(gameObject,NoiseClip("Branch snap",.32f,2),.55f,false,0);apparition=new GameObject("Forest apparition");apparition.transform.SetParent(transform,false);var shadow=Make(new Color(.045f,.05f,.045f));Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);apparition.SetActive(false);}
