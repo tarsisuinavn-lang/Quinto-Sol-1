@@ -23,9 +23,9 @@ public class AccidentRoad : MonoBehaviour
     {
         if(combatView||player==null)return;
         float dt=Time.deltaTime;
-        if(flashlight!=null){flashlight.intensity=.35f*Mathf.Lerp(.45f,1,Mathf.Clamp01(battery/20f));if(battery<15)flashlight.intensity*=.65f+.35f*Mathf.Abs(Mathf.Sin(Time.time*31));}
+        if(flashlight!=null){flashlight.intensity=(Forest?.85f:.35f)*Mathf.Lerp(.45f,1,Mathf.Clamp01(battery/20f));if(battery<15)flashlight.intensity*=.65f+.35f*Mathf.Abs(Mathf.Sin(Time.time*31));}
         if(!Forest)return;
-        RenderSettings.fogDensity=.065f+.018f*Mathf.Sin(Time.time*.23f);
+        // Forest fog is updated in LateUpdate, including during combat.
         if(apparitionTime>0){apparitionTime-=dt;if(apparitionTime<=0&&apparition!=null)apparition.SetActive(false);}
         nextScare-=dt;if(nextScare>0)return;nextScare=Random.Range(18f,38f)*Mathf.Lerp(.4f,1,Mathf.Clamp01(sanity/75f));ScareCount++;
         int eventId=sanity<25&&Random.value<.5f?2:Random.Range(0,3);
@@ -417,8 +417,37 @@ public class AccidentRoad : MonoBehaviour
         var lantern=new GameObject("Camp light");lantern.transform.SetParent(transform,false);lantern.transform.position=camp+Vector3.up*.65f;var campLight=lantern.AddComponent<Light>();campLight.type=LightType.Point;campLight.color=new Color(1f,.48f,.18f);campLight.range=5;campLight.intensity=.035f;campLight.shadows=LightShadows.None;
         SetupAudio();
         if(IsAccidentRoad)BuildRoadAtmosphere(campLight,light);
+        if(forest)BuildForestAtmosphere(campLight,light);
         if(forest){whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);branchAudio=Sound(gameObject,NoiseClip("Branch snap",.32f,2),.55f,false,0);apparition=new GameObject("Forest apparition");apparition.transform.SetParent(transform,false);var shadow=Make(new Color(.045f,.05f,.045f));Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);apparition.SetActive(false);}
         Follow();
+    }
+    readonly List<Transform> forestLeaves=new List<Transform>();
+    readonly List<Transform> forestCanopies=new List<Transform>();
+    Light forestFire;
+    void BuildForestAtmosphere(Light fire,Light key){
+        forestFire=fire;key.color=new Color(.48f,.65f,.78f);key.intensity=.32f;
+        fire.intensity=.24f;
+        foreach(Transform child in transform)if(child.name=="Pine canopy"&&child.gameObject.activeInHierarchy)forestCanopies.Add(child);
+        var leaf=Make(new Color(.42f,.45f,.28f));var rng=new System.Random(831);
+        for(int i=0;i<40;i++){
+            var p=new Vector3((float)rng.NextDouble()*22-11,.5f+(float)rng.NextDouble()*4,(float)rng.NextDouble()*30-15);
+            var o=Block("Drifting forest leaf",p,new Vector3(.075f,.018f,.045f),leaf);
+            var c=o.GetComponent<Collider>();if(c!=null)Destroy(c);
+            forestLeaves.Add(o.transform);
+        }
+        if(windAudio!=null){windAudio.pitch=.72f;windAudio.volume=.28f;}
+        if(flashlight!=null){flashlight.color=new Color(1,.94f,.79f);flashlight.range=13;}
+    }
+    void TickForestAtmosphere(){
+        if(forestFire==null)return;
+        float t=Time.time,dt=Time.deltaTime;
+        RenderSettings.fogColor=new Color(.20f,.25f,.23f);
+        RenderSettings.fogDensity=combatView?.032f:.044f+.006f*Mathf.Sin(t*.23f);
+        if(cam!=null)cam.backgroundColor=RenderSettings.fogColor;
+        forestFire.intensity=.23f+.06f*Mathf.Sin(t*8)+.03f*Mathf.Sin(t*19);
+        for(int i=0;i<forestCanopies.Count;i++){var c=forestCanopies[i];if(c!=null)c.localRotation=Quaternion.Euler(Mathf.Sin(t*.8f+i*.3f)*2,0,Mathf.Sin(t*.65f+i*.3f)*3);}
+        for(int i=0;i<forestLeaves.Count;i++){var a=forestLeaves[i];if(a==null)continue;var p=a.localPosition;p.x+=dt*(.3f+.18f*Mathf.Sin(t+i));p.z+=dt*.18f;p.y-=dt*.16f;if(p.x>11)p.x=-11;if(p.z>15)p.z=-15;if(p.y<.2f)p.y=4.5f;a.localPosition=p;a.Rotate(35*dt,55*dt,20*dt);}
+        if(windAudio!=null)windAudio.volume=.26f+.06f*Mathf.Sin(t*.37f);
     }
     bool IsAccidentRoad=>!Forest&&!Village&&Expansion==0;
     readonly List<Transform> roadAsh=new List<Transform>();
@@ -537,6 +566,7 @@ public class AccidentRoad : MonoBehaviour
     void LateUpdate()
     {
         TickRoadAtmosphere();
+        TickForestAtmosphere();
         if(!combatView||creature==null)return;
         AnimateCreature(false);
         AnimateAllies();
