@@ -532,6 +532,9 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         Option(T("Continuar","Continue")+(hasCheckpoint?"":T(" (sin partida)"," (no save)")),()=>{if(hasCheckpoint)Restore();});
         Option(T("Ajustes","Settings"),()=>OpenSettings(ScreenId.Main));
         Option(T("Salir","Quit"),Quit);
+#if UNITY_EDITOR
+        Option(T("Modo desarrollador","Developer tools"),()=>{developerPanel=true;});
+#endif
         Label(root,T("W/S o flechas  ·  ENTER confirmar","W/S or arrows  ·  ENTER confirm"),new Vector2(.06f,.07f),new Vector2(.50f,.13f),22,bone);
         Label(root,"QUINTO SOL  /  1.1",new Vector2(.60f,.07f),new Vector2(.92f,.13f),22,gold);
         Highlight();
@@ -1343,7 +1346,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         if(!developerPanel)return;
         GUILayout.BeginArea(new Rect(12,12,Mathf.Min(420,Screen.width-24),Mathf.Min(590,Screen.height-24)),GUI.skin.box);
         GUILayout.Label("QUINTO SOL | DEV TOOLS — TEST ONLY");
-        GUILayout.Label("F10: close | Test sessions cannot save");
+        GUILayout.Label("F9 / F10: close | Test sessions cannot save");
+        if(GUILayout.Button("Cerrar panel / Close"))developerPanel=false;
         string[] zones={"Carretera","Bosque","Pueblo","Hospital","Tuneles","Templo","Santuario"};
         developerZone=2+GUILayout.SelectionGrid(developerZone-2,zones,2);
         if(GUILayout.Button("Ir al escenario / Jump"))DeveloperJump(developerZone);
@@ -1365,7 +1369,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     {
         var k=Keyboard.current;if(k==null||root==null||turnBusy)return;
 #if UNITY_EDITOR
-        if(k.f10Key.wasPressedThisFrame&&(screen==ScreenId.Hud||screen==ScreenId.Main||developerPanel)){developerPanel=!developerPanel;return;}
+        if((k.f10Key.wasPressedThisFrame||k.f9Key.wasPressedThisFrame)&&(screen==ScreenId.Hud||screen==ScreenId.Main||developerPanel)){developerPanel=!developerPanel;return;}
         if(developerPanel)return;
 #endif
         if(screen==ScreenId.Ending){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){if(endingStep<2){endingStep++;Show(ScreenId.Ending);uiFadeStart=Time.unscaledTime;cinematicStart=Time.unscaledTime;}else Show(ScreenId.Main);}return;}
