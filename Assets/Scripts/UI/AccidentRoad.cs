@@ -234,6 +234,7 @@ public class AccidentRoad : MonoBehaviour
         var skin=Make(new Color(.70f,.45f,.28f));var denim=Make(new Color(.18f,.24f,.30f));
         var yellow=Make(new Color(.94f,.65f,.19f));
         if(expansion>=5){
+            int expansionStart=transform.childCount;
             var wall=Make(expansion==5?new Color(.48f,.53f,.49f):expansion==6?new Color(.19f,.22f,.24f):new Color(.38f,.29f,.18f));
             Block("Expansion floor",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),wall);
             for(int side=-1;side<=1;side+=2){
@@ -244,6 +245,19 @@ public class AccidentRoad : MonoBehaviour
                 }
             }
             Block("Exit shrine",new Vector3(0,.5f,14),new Vector3(2,1,.7f),ochre);
+            string environmentName=expansion==5?"Hospital":expansion==6?"Tuneles":expansion==7?"Templo":"Santuario";
+            var expansionVisual=Resources.Load<GameObject>("QuintoSolEnvironment/"+environmentName);
+            if(expansionVisual!=null){
+                for(int i=expansionStart;i<transform.childCount;i++){
+                    foreach(var renderer in transform.GetChild(i).GetComponentsInChildren<Renderer>(true))renderer.enabled=false;
+                }
+                var visual=Instantiate(expansionVisual,transform,false);
+                visual.transform.localPosition=Vector3.zero;
+                visual.transform.localRotation=Quaternion.Euler(0,180,0)*visual.transform.localRotation;
+                foreach(var importedLight in visual.GetComponentsInChildren<Light>(true))importedLight.enabled=false;
+                foreach(var importedCamera in visual.GetComponentsInChildren<Camera>(true))importedCamera.enabled=false;
+                foreach(var importedCollider in visual.GetComponentsInChildren<Collider>(true))importedCollider.enabled=false;
+            }
         }else if(village){
             int villageStart=transform.childCount;
             Block("Village ground",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),earth);
