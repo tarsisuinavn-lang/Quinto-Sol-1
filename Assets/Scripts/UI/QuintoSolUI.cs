@@ -128,6 +128,15 @@ public class QuintoSolUI : MonoBehaviour
     void Option(string name, Action action)
     {
         int i=choices.Count;
+        if(screen==ScreenId.Main)
+        {
+            float my=.56f-i*.095f;
+            var button=Panel(name,new Vector2(.10f,my),new Vector2(.46f,my+.073f),dark);
+            choices.Add(Label(button,name,new Vector2(.07f,0),new Vector2(.95f,1),32,bone));
+            choices[i].alignment=TextAnchor.MiddleLeft;
+            actions.Add(action);
+            return;
+        }
         float y=(screen==ScreenId.Story?.12f:.70f)-i*.085f;
         var p=Panel(name,new Vector2(.31f,y),new Vector2(.69f,y+.065f),bone);
         choices.Add(Label(p,name,Vector2.zero,Vector2.one,32,dark));
@@ -138,11 +147,46 @@ public class QuintoSolUI : MonoBehaviour
     {
         for(int i=0;i<choices.Count;i++)
         {
+            if(screen==ScreenId.Main)
+            {
+                choices[i].transform.parent.GetComponent<Image>().color=i==selected?new Color32(88,94,64,255):new Color32(35,42,32,255);
+                choices[i].color=i==selected?bone:new Color32(178,178,153,255);
+                continue;
+            }
             choices[i].transform.parent.GetComponent<Image>().color=i==selected?moss:bone;
             choices[i].color=dark;
         }
     }
 
+    void BuildMainMenu()
+    {
+        Color gold=new Color32(174,145,91,255);
+        Panel("Night",Vector2.zero,Vector2.one,new Color32(19,24,20,255));
+        for(int i=0;i<18;i++)
+        {
+            float y=i/18f;
+            Panel("Mist",new Vector2(0,y),new Vector2(1,y+1f/18f),new Color(.32f,.35f,.26f,.035f+.11f*(1-y)));
+        }
+        Panel("Divider",new Vector2(.52f,.16f),new Vector2(.521f,.84f),new Color32(105,99,69,255));
+        for(int i=0;i<32;i++)
+        {
+            float a=i*Mathf.PI*2/32;
+            float x=.76f+Mathf.Cos(a)*.145f,y=.54f+Mathf.Sin(a)*.258f;
+            var ray=Panel("Solar motif",new Vector2(x-.006f,y-.014f),new Vector2(x+.006f,y+.014f),new Color32(115,96,57,180));
+            ray.localEulerAngles=new Vector3(0,0,a*Mathf.Rad2Deg-90);
+        }
+        Label(root,"V",new Vector2(.60f,.34f),new Vector2(.92f,.74f),220,new Color32(136,112,65,170));
+        Label(root,"Q U I N T O   S O L",new Vector2(.065f,.76f),new Vector2(.49f,.89f),65,bone);
+        Label(root,T("EL FIN DE UNA ERA","THE END OF AN ERA"),new Vector2(.07f,.70f),new Vector2(.49f,.76f),25,gold);
+        Panel("Title rule",new Vector2(.10f,.685f),new Vector2(.46f,.688f),gold);
+        Option(T("Nueva partida","New game"),NewGame);
+        Option(T("Continuar","Continue")+(hasCheckpoint?"":T(" (sin partida)"," (no save)")),()=>{if(hasCheckpoint)Restore();});
+        Option(T("Ajustes","Settings"),()=>OpenSettings(ScreenId.Main));
+        Option(T("Salir","Quit"),Quit);
+        Label(root,T("W/S o flechas  ·  ENTER confirmar","W/S or arrows  ·  ENTER confirm"),new Vector2(.06f,.07f),new Vector2(.50f,.13f),22,bone);
+        Label(root,"QUINTO SOL  /  1.1",new Vector2(.60f,.07f),new Vector2(.92f,.13f),22,gold);
+        Highlight();
+    }
     Text lootPrompt;
     void Show(ScreenId next)
     {
@@ -165,6 +209,7 @@ public class QuintoSolUI : MonoBehaviour
             return;
         }
         if(next==ScreenId.Combat){BuildCombatView();return;}
+        if(next==ScreenId.Main){BuildMainMenu();return;}
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
         Panel("Marco",new Vector2(.12f,.06f),new Vector2(.88f,.94f),moss);
         Panel("Interior",new Vector2(.126f,.07f),new Vector2(.874f,.93f),dark);
