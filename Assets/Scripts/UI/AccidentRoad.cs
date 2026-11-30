@@ -177,6 +177,7 @@ public class AccidentRoad : MonoBehaviour
             if(part.name=="Bent leg"){int side=leg++==0?-1:1;part.localRotation=Quaternion.Euler(walking?Mathf.Sin(t*8)*22*side:0,0,0);}
         }
     }
+    public void RestoreDefeatedEncounter(){if(creature==null)return;engaged=false;defeated=true;searched=true;corpseLoot.Clear();fallTime=1;creature.transform.rotation=Quaternion.Euler(0,creature.transform.eulerAngles.y,90);if(breathAudio!=null)breathAudio.Stop();}
     public void ResolveEncounter(bool victory)
     {
         if(!engaged||creature==null)return;
