@@ -103,10 +103,26 @@ public class AccidentRoad : MonoBehaviour
         if(escapeGrace<=0&&distance<=1.2f&&ClearSight(p,target)){lunging=true;lungeTime=0;lungeStart=p;}
         return false;
     }
+    Vector3 creatureShape=Vector3.one;
+    bool specialMotion;
+    void CustomizeCreature(){
+        int style=Expansion>=5?Expansion:Village?4:Forest?3:2;
+        creatureShape=style==3?new Vector3(1.25f,.78f,1.35f):style==5?new Vector3(.75f,1.2f,.85f):style==6?new Vector3(1.25f,.68f,1.35f):style==7?new Vector3(1.25f,1.15f,1.15f):style==8?new Vector3(1.3f,1.35f,1.2f):Vector3.one;
+        Color tint=style==3?new Color(.25f,.30f,.17f):style==4?new Color(.36f,.29f,.20f):style==5?new Color(.43f,.48f,.45f):style==6?new Color(.17f,.23f,.26f):style>=7?new Color(.39f,.31f,.22f):new Color(.45f,.22f,.14f);
+        var body=Make(tint);var accent=Make(style==8?new Color(.8f,.22f,.08f):style==5?new Color(.48f,.65f,.49f):new Color(.64f,.49f,.25f));
+        foreach(Transform limb in creature.transform)if(limb.name=="Hunched torso"||limb.name=="Long upper arm"||limb.name=="Long forearm"||limb.name=="Bent leg")limb.GetComponent<Renderer>().sharedMaterial=body;
+        for(int side=-1;side<=1;side+=2){
+            if(style==3||style==6){var spike=Part(creature.transform,"Dorsal spike",new Vector3(side*.23f,1.48f,-.16f),new Vector3(.12f,.48f,.13f),accent);spike.transform.localRotation=Quaternion.Euler(-35,0,side*25);}
+            if(style==4||style>=7)Part(creature.transform,"Shoulder armor",new Vector3(side*.45f,1.38f,.04f),new Vector3(.36f,.26f,.4f),accent);
+            if(style==5)Part(creature.transform,"Tattered shroud",new Vector3(side*.25f,.72f,.27f),new Vector3(.19f,.95f,.05f),accent);
+            if(style==8){var horn=Part(creature.transform,"Solar horn",new Vector3(side*.28f,2.05f,.18f),new Vector3(.15f,.55f,.18f),accent);horn.transform.localRotation=Quaternion.Euler(0,0,-side*25);}
+        }
+        creature.transform.localScale=creatureShape;
+    }
     void AnimateCreature(bool walking)
     {
         float t=Time.time;
-        creature.transform.localScale=new Vector3(1,1+Mathf.Sin(t*(walking?8:2.4f))*(walking?.035f:.018f),1);
+        creature.transform.localScale=Vector3.Scale(regularCreature!=null?Vector3.one:creatureShape,new Vector3(1,1+Mathf.Sin(t*(walking?8:2.4f))*(walking?.035f:.018f),1));
         int arm=0,leg=0;
         foreach(Transform part in creature.transform)
         {
@@ -402,6 +418,7 @@ public class AccidentRoad : MonoBehaviour
         if(expansion>=5){creature.name=expansion==5?"Hospital shade":expansion==6?"Tunnel crawler":expansion==7?"Temple sentinel":"Last god";creature.transform.position=new Vector3(0,0,7);foreach(Transform limb in creature.transform)if(limb.name=="Ritual mask")limb.localScale*=expansion==8?1.8f:1.2f;}
         if(village){foreach(Transform limb in creature.transform){if(limb.name=="Ritual mask")limb.localScale*=1.3f;}creature.transform.position=new Vector3(1,0,6);}
         if(forest){creature.transform.localScale=new Vector3(1.25f,.72f,1.5f);foreach(Transform limb in creature.transform){if(limb.name=="Ritual mask")limb.localRotation=Quaternion.Euler(0,0,35);if(limb.name=="Long forearm")limb.localScale*=1.3f;}}
+        CustomizeCreature();
         var lamp=new GameObject("Warm roadside light");lamp.transform.SetParent(transform,false);lamp.transform.position=new Vector3(-6,8,-5);var light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.68f,.35f);light.intensity=.18f;light.range=14;light.spotAngle=80;light.shadows=LightShadows.Soft;lamp.transform.rotation=Quaternion.LookRotation(new Vector3(5,-8,7));
         var c=new GameObject("Road camera");c.transform.SetParent(transform,false);cam=c.AddComponent<Camera>();
         cam.orthographic=true;cam.orthographicSize=9;cam.depth=10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.24f,.18f,.15f);
@@ -703,13 +720,13 @@ public class AccidentRoad : MonoBehaviour
             combatAudio.Play();
         }else{
             for(int i=0;i<4;i++)if(allies[i]!=null){allies[i].transform.position=explorationPlayerPosition;allies[i].transform.rotation=Quaternion.identity;foreach(Transform part in allies[i].transform)if(part.name=="Arm")part.localRotation=Quaternion.identity;}
-            creature.transform.position=combatPosition;creature.transform.rotation=combatRotation;creature.transform.localScale=Vector3.one;
+            creature.transform.position=combatPosition;creature.transform.rotation=combatRotation;creature.transform.localScale=regularCreature!=null?Vector3.one:creatureShape;
             player.position=explorationPlayerPosition;player.rotation=explorationPlayerRotation;player.gameObject.SetActive(true);PlayModel(playerAnimator,"Idle",true);cam.orthographic=true;cam.orthographicSize=9;impactTime=0;
             if(combatAudio!=null)combatAudio.Stop();Follow();
         }
     }
     public void CombatImpact(bool strong){if(!combatView)return;impactTime=.32f;impactStrength=strong?.16f:.07f;if(hitAudio!=null)hitAudio.Play();if(creature!=null)Burst(creature.transform.position+Vector3.up*1.1f,strong?1:0);if(strong)FXSound(1);}
-    public void CombatAttack(bool guard){if(!combatView)return;attackTime=.65f;combatGuard=guard;FXSound(guard?1:0);}
+    public void CombatAttack(bool guard,bool special=false){if(!combatView)return;attackTime=.65f;combatGuard=guard;specialMotion=special;FXSound(special?1:guard?1:0);if(special&&creature!=null)Burst(creature.transform.position+Vector3.up,Expansion==5?2:1);}
     public void CombatDeath(){if(!combatView)return;combatDying=true;deathTime=0;}
     void LateUpdate()
     {
@@ -724,7 +741,7 @@ public class AccidentRoad : MonoBehaviour
         float pulse=impactTime/.32f;
         creature.transform.position=combatPosition+Vector3.back*Mathf.Sin(pulse*Mathf.PI)*impactStrength*2;
         cam.transform.position=cameraBase+Vector3.right*Mathf.Sin(impactTime*95)*pulse*impactStrength;
-        if(attackTime>0){attackTime=Mathf.Max(0,attackTime-Time.unscaledDeltaTime);float lunge=Mathf.Sin(attackTime/.65f*Mathf.PI);creature.transform.position+=Vector3.forward*lunge*1.65f;creature.transform.rotation=Quaternion.Euler(-lunge*18,0,0);foreach(Transform part in creature.transform)if(part.name=="Long upper arm")part.localRotation=Quaternion.Euler(-15-lunge*85,0,0);cam.transform.position+=Vector3.right*Mathf.Sin(attackTime*90)*lunge*(combatGuard?.025f:.10f);if(attackTime==0)creature.transform.rotation=Quaternion.identity;}
+        if(attackTime>0){attackTime=Mathf.Max(0,attackTime-Time.unscaledDeltaTime);float lunge=Mathf.Sin(attackTime/.65f*Mathf.PI);creature.transform.position+=Vector3.forward*lunge*(specialMotion?2.1f:1.65f);if(specialMotion){creature.transform.position+=Vector3.up*lunge*(Forest||Expansion==6?.45f:.15f);}creature.transform.rotation=Quaternion.Euler(-lunge*(specialMotion?32:18),0,specialMotion?Mathf.Sin(lunge*Mathf.PI)*12:0);foreach(Transform part in creature.transform)if(part.name=="Long upper arm")part.localRotation=Quaternion.Euler(-15-lunge*85,0,0);cam.transform.position+=Vector3.right*Mathf.Sin(attackTime*90)*lunge*(combatGuard?.025f:.10f);if(attackTime==0)creature.transform.rotation=Quaternion.identity;}
         if(combatDying){deathTime=Mathf.Min(1,deathTime+Time.unscaledDeltaTime*1.6f);creature.transform.rotation=Quaternion.Euler(0,0,Mathf.SmoothStep(0,90,deathTime));}
     }
     readonly GameObject[] allies=new GameObject[4];
