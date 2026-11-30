@@ -98,7 +98,24 @@ public class QuintoSolUI : MonoBehaviour
         var clip=AudioClip.Create(name,n,1,rate,false);clip.SetData(samples,0);return clip;
     }
     void UISound(bool confirm){if(uiAudio!=null)uiAudio.PlayOneShot(confirm?uiConfirm:uiMove,.55f);}
-    void LateUpdate(){if(uiFade!=null)uiFade.alpha=Mathf.Lerp(.35f,1,Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.unscaledTime-uiFadeStart)/.18f)));}
+    RectTransform healthFill,sanityFill;
+    float shownHealth=1,shownSanity=1;
+    readonly List<Image> injuryEdges=new List<Image>();
+    string notice="";float noticeUntil;Text noticeText;Image noticeBack;
+    void Notify(string value){notice=Time.unscaledTime<noticeUntil?notice+" | "+value:value;noticeUntil=Time.unscaledTime+3f;}
+    void BuildFeedback(){
+        for(int i=0;i<4;i++){Vector2 min=i==0?Vector2.zero:i==1?new Vector2(.98f,0):i==2?Vector2.zero:new Vector2(0,.98f);Vector2 max=i==0?new Vector2(.02f,1):i==1?Vector2.one:i==2?new Vector2(1,.02f):Vector2.one;var edge=Panel("Injury edge",min,max,Color.clear).GetComponent<Image>();edge.raycastTarget=false;injuryEdges.Add(edge);}
+        noticeBack=Panel("Notification",new Vector2(.25f,.76f),new Vector2(.63f,.82f),Color.clear).GetComponent<Image>();noticeBack.raycastTarget=false;noticeText=Label(noticeBack.transform,"",Vector2.zero,Vector2.one,24,bone);noticeText.raycastTarget=false;
+    }
+    void LateUpdate(){
+        if(uiFade!=null)uiFade.alpha=Mathf.Lerp(.35f,1,Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.unscaledTime-uiFadeStart)/.18f)));
+        shownHealth=Mathf.MoveTowards(shownHealth,hp/100f,Time.unscaledDeltaTime*1.8f);shownSanity=Mathf.MoveTowards(shownSanity,sanity/100f,Time.unscaledDeltaTime*1.8f);
+        if(healthFill!=null)healthFill.anchorMax=new Vector2(.04f+.215f*shownHealth,.108f);
+        if(sanityFill!=null)sanityFill.anchorMax=new Vector2(.66f+.29f*shownSanity,.758f);
+        float injury=hp<25?(1-hp/25f)*(.24f+.08f*Mathf.Sin(Time.unscaledTime*4)):0;
+        foreach(var edge in injuryEdges)if(edge!=null)edge.color=new Color(.55f,.04f,.03f,injury);
+        if(noticeText!=null&&noticeBack!=null){float alpha=Mathf.Clamp01((noticeUntil-Time.unscaledTime)*2);noticeText.text=alpha>0?notice:"";noticeText.color=new Color(bone.r,bone.g,bone.b,alpha);noticeBack.color=new Color(.08f,.10f,.07f,alpha*.9f);}
+    }
     void Start()
     {
         english=PlayerPrefs.GetInt("QS.Language",0)==1;
@@ -468,6 +485,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     void Show(ScreenId next)
     {
         if(uiFade!=null&&(!uiShown||screen!=next)){uiShown=true;uiFadeStart=Time.unscaledTime;uiFade.alpha=.35f;}
+        healthFill=null;sanityFill=null;injuryEdges.Clear();noticeText=null;noticeBack=null;
+        if(next==ScreenId.Main){notice="";noticeUntil=0;shownHealth=hp/100f;shownSanity=sanity/100f;}
         survivalLabel=null;lootPrompt=null;batteryLabel=null;sanityLabel=null;sanityShade=null;
         StopPrologue();
         SetPaused(next==ScreenId.Pause||(next==ScreenId.Settings&&settingsReturn==ScreenId.Pause));
@@ -484,9 +503,9 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             if(Exploring)batteryLabel=Label(root,"",new Vector2(.65f,.815f),new Vector2(.965f,.88f),23,bone);
             if(Exploring)lootPrompt=Label(root,"",new Vector2(.30f,.22f),new Vector2(.80f,.30f),30,bone);
             if(Exploring)Label(root,CurrentObjective()+" | J",new Vector2(.21f,.915f),new Vector2(.79f,.975f),25,bone);
-            return;
+            BuildFeedback();return;
         }
-        if(next==ScreenId.Combat){BuildCombatView();return;}
+        if(next==ScreenId.Combat){BuildCombatView();BuildFeedback();return;}
         if(next==ScreenId.Main){BuildMainMenu();return;}
         if(next==ScreenId.Pause){BuildPauseMenu();return;}
         if(next==ScreenId.Equipment){BuildEquipment();return;}
@@ -666,7 +685,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     int BaseLuck=>50+(Level-1)*2+(Armor(11)?5:0);
     bool Skill(int id)=>(skills&(1<<id))!=0;
     int SkillPoints{get{int spent=0;for(int i=0;i<5;i++)if(Skill(i))spent++;return Mathf.Max(0,Level-1-spent);}}
-    void GainXP(int amount){xp+=amount;}
+    void GainXP(int amount){int old=Level;xp+=amount;Notify("+"+amount+" XP");if(Level>old){Notify(T("NIVEL ","LEVEL ")+Level);UISound(true);}}
     void UnlockSkill(int id){if(!Skill(id)&&SkillPoints>0){skills|=1<<id;message=T("Habilidad desbloqueada.","Skill unlocked.");}else message=T("Sin puntos o ya desbloqueada.","No points or already unlocked.");Refresh();}
     void BuildProgress()
     {
@@ -846,7 +865,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
 
     string SanityState()=>sanity>75?T("Estable","Stable"):sanity>50?T("Inquietud","Unease"):sanity>25?T("Ansiedad","Anxiety"):sanity>0?T("Pánico","Panic"):T("Colapso","Collapse");
     void ChangeSanity(float amount){sanity=Mathf.Clamp(sanity+amount,0,100);}
-    void TickSanity(){int before=road.ScareCount;road.TickAtmosphere(battery,sanity);if(chapter==3&&!road.NearShelter)ChangeSanity(-Time.deltaTime*(torchOn?.035f:.15f)*(hard?1.5f:1));if(!road.NearShelter&&road.ScareCount!=before)ChangeSanity(hard?-7:-4);if(sanityLabel!=null)sanityLabel.text=T("Cordura: ","Sanity: ")+Mathf.CeilToInt(sanity)+"% | "+SanityState();if(sanityShade!=null){float alpha=sanity<=25?.10f+.07f*Mathf.Sin(Time.time*3):sanity<=50?.045f:0;sanityShade.color=new Color(.22f,.06f,.12f,alpha);}}
+    void TickSanity(){int before=road.ScareCount;road.TickAtmosphere(battery,sanity);if(chapter==3&&!road.NearShelter)ChangeSanity(-Time.deltaTime*(torchOn?.035f:.15f)*(hard?1.5f:1));if(!road.NearShelter&&road.ScareCount!=before)ChangeSanity(hard?-7:-4);if(sanityLabel!=null)sanityLabel.text=T("Cordura: ","Sanity: ")+Mathf.CeilToInt(sanity)+"% | "+SanityState();if(sanityShade!=null){float alpha=Mathf.Clamp01((65-sanity)/65f)*(.12f+.035f*Mathf.Sin(Time.time*3));sanityShade.color=new Color(.22f,.06f,.12f,alpha);}}
     void TickBattery(){if(torchOn){battery=Mathf.Max(0,battery-Time.deltaTime*(hard?.8f:.45f));if(battery<=0){torchOn=false;road.SetFlashlight(false);}}TickSanity();if(batteryLabel!=null)batteryLabel.text=Quantity(4)>0?T("Linterna: ","Flashlight: ")+Mathf.CeilToInt(battery)+"% "+(torchOn?T("ENCENDIDA","ON"):T("APAGADA","OFF")):"";}
     List<int> bag=new List<int>();
     int[] slots={1,-1,-1};
@@ -878,7 +897,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         Panel("Vitals",new Vector2(.025f,.035f),new Vector2(.27f,.18f),panel);
         Label(root,T("VIDA","HEALTH")+"   "+hp+"/100",new Vector2(.04f,.115f),new Vector2(.255f,.165f),28,bone).alignment=TextAnchor.MiddleLeft;
         Panel("Health track",new Vector2(.04f,.085f),new Vector2(.255f,.108f),new Color32(62,43,39,255));
-        Panel("Health fill",new Vector2(.04f,.085f),new Vector2(.04f+.215f*Mathf.Clamp01(hp/100f),.108f),new Color32(163,65,58,255));
+        healthFill=Panel("Health fill",new Vector2(.04f,.085f),new Vector2(.04f+.215f*shownHealth,.108f),new Color32(163,65,58,255));
         Label(root,T("ESC  Pausa   |   TAB  Mochila","ESC  Pause   |   TAB  Backpack"),new Vector2(.04f,.04f),new Vector2(.255f,.08f),19,bone);
         for(int i=0;i<3;i++)
         {
@@ -893,6 +912,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             Panel("Objective strip",new Vector2(.20f,.91f),new Vector2(.80f,.98f),panel);
             Panel("Objective accent",new Vector2(.20f,.91f),new Vector2(.80f,.913f),gold);
             Panel("Survival strip",new Vector2(.64f,.69f),new Vector2(.975f,.89f),panel);
+            Panel("Sanity track",new Vector2(.66f,.75f),new Vector2(.95f,.758f),brown);
+            sanityFill=Panel("Sanity fill",new Vector2(.66f,.75f),new Vector2(.66f+.29f*shownSanity,.758f),gold);
         }
     }
     int videoPreset=>Mathf.Clamp(PlayerPrefs.GetInt("QS.RenderQuality",2),0,2);
@@ -1148,7 +1169,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             else if(k.jKey.wasPressedThisFrame)Show(ScreenId.Quests);
             else if(k.qKey.wasPressedThisFrame){DropSelected();Show(ScreenId.Hud);}
             else if(k.fKey.wasPressedThisFrame){UseItem(slots[quickSlot]);Show(ScreenId.Hud);}
-            else if(k.eKey.wasPressedThisFrame){if(Exploring&&road!=null&&road.NearbyAlly(allyMask)>=0){TalkAlly(road.NearbyAlly(allyMask));return;}if(Exploring&&road!=null&&road.NearCorpse){road.SearchCorpse(hard);message="";Show(ScreenId.Loot);return;}if(chapter==4&&road!=null&&road.NearWorkbench){message="";Show(ScreenId.Crafting);return;}if(chapter==4&&road!=null&&road.NearDrawer&&!drawerSearched){if(CountItems()<12){drawerSearched=true;bag.Add(0);Show(ScreenId.Hud);}else if(lootPrompt!=null)lootPrompt.text=T("Mochila llena","Backpack full");return;}if(chapter==4&&road!=null&&road.NearDocument&&!villageDocument){villageDocument=true;GainXP(20);Show(ScreenId.Notebook);return;}if(chapter==4&&road!=null&&road.NearTablet&&tabletSolved&&!guardianDefeated){BeginGuardian();return;}if(chapter==4&&road!=null&&road.NearTablet&&churchOpened&&!tabletSolved){message="";Show(ScreenId.Puzzle);return;}if(chapter==4&&road!=null&&road.NearVillageKey){villageKeyFound=true;road.TakeVillageKey();GainXP(15);Show(ScreenId.Hud);return;}if(chapter==4&&road!=null&&road.NearChurch&&!churchOpened){if(villageKeyFound){churchOpened=true;road.OpenChurch();GainXP(35);Show(ScreenId.Notebook);}else if(lootPrompt!=null)lootPrompt.text=T("Necesitas la llave.","You need the key.");return;}if(chapter==3&&road!=null&&road.NearSurvivor){TalkMateo();return;}if(chapter==3&&road!=null&&road.NearNote&&!forestNote){forestNote=true;GainXP(20);Show(ScreenId.Notebook);return;}if(chapter==3&&road!=null&&road.NearAltar&&!forestAltar){forestAltar=true;GainXP(40);Show(ScreenId.Notebook);return;}if(Exploring&&road!=null&&road.NearShelter){message="";Show(ScreenId.Camp);return;}int item=Exploring&&road!=null&&CountItems()<12?road.CollectItem():-1;if(item>=0){if(item==1)medicine++;else bag.Add(item);Show(ScreenId.Hud);}else if(!Exploring||road==null||road.CanExit){if(chapter>=5&&(!ExpansionCleared||!ExpansionPuzzleDone)){if(lootPrompt!=null)lootPrompt.text=T("Derrota al enemigo primero.","Defeat the enemy first.");return;}if(chapter==4&&!guardianDefeated){if(lootPrompt!=null)lootPrompt.text=T("Completa el ritual y derrota al guardián.","Complete the ritual and defeat the guardian.");return;}if(chapter==3&&!forestAltar){message=T("Investiga el altar primero.","Investigate the altar first.");if(lootPrompt!=null)lootPrompt.text=message;}else Show(ScreenId.Story);}}
+            else if(k.eKey.wasPressedThisFrame){if(Exploring&&road!=null&&road.NearbyAlly(allyMask)>=0){TalkAlly(road.NearbyAlly(allyMask));return;}if(Exploring&&road!=null&&road.NearCorpse){road.SearchCorpse(hard);message="";Show(ScreenId.Loot);return;}if(chapter==4&&road!=null&&road.NearWorkbench){message="";Show(ScreenId.Crafting);return;}if(chapter==4&&road!=null&&road.NearDrawer&&!drawerSearched){if(CountItems()<12){drawerSearched=true;bag.Add(0);Show(ScreenId.Hud);}else if(lootPrompt!=null)lootPrompt.text=T("Mochila llena","Backpack full");return;}if(chapter==4&&road!=null&&road.NearDocument&&!villageDocument){villageDocument=true;GainXP(20);Show(ScreenId.Notebook);return;}if(chapter==4&&road!=null&&road.NearTablet&&tabletSolved&&!guardianDefeated){BeginGuardian();return;}if(chapter==4&&road!=null&&road.NearTablet&&churchOpened&&!tabletSolved){message="";Show(ScreenId.Puzzle);return;}if(chapter==4&&road!=null&&road.NearVillageKey){villageKeyFound=true;road.TakeVillageKey();GainXP(15);Show(ScreenId.Hud);return;}if(chapter==4&&road!=null&&road.NearChurch&&!churchOpened){if(villageKeyFound){churchOpened=true;road.OpenChurch();GainXP(35);Show(ScreenId.Notebook);}else if(lootPrompt!=null)lootPrompt.text=T("Necesitas la llave.","You need the key.");return;}if(chapter==3&&road!=null&&road.NearSurvivor){TalkMateo();return;}if(chapter==3&&road!=null&&road.NearNote&&!forestNote){forestNote=true;GainXP(20);Show(ScreenId.Notebook);return;}if(chapter==3&&road!=null&&road.NearAltar&&!forestAltar){forestAltar=true;GainXP(40);Show(ScreenId.Notebook);return;}if(Exploring&&road!=null&&road.NearShelter){message="";Show(ScreenId.Camp);return;}int item=Exploring&&road!=null&&CountItems()<12?road.CollectItem():-1;if(item>=0){if(item==1)medicine++;else bag.Add(item);Notify(T("Recogido: ","Collected: ")+ItemName(item));Show(ScreenId.Hud);}else if(!Exploring||road==null||road.CanExit){if(chapter>=5&&(!ExpansionCleared||!ExpansionPuzzleDone)){if(lootPrompt!=null)lootPrompt.text=T("Derrota al enemigo primero.","Defeat the enemy first.");return;}if(chapter==4&&!guardianDefeated){if(lootPrompt!=null)lootPrompt.text=T("Completa el ritual y derrota al guardián.","Complete the ritual and defeat the guardian.");return;}if(chapter==3&&!forestAltar){message=T("Investiga el altar primero.","Investigate the altar first.");if(lootPrompt!=null)lootPrompt.text=message;}else Show(ScreenId.Story);}}
             else if(k.f6Key.wasPressedThisFrame){storyEncounter=false;BeginCombat();}
             else if(k.f7Key.wasPressedThisFrame)SetHealth(0);
             return;
