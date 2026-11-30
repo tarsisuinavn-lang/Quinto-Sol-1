@@ -142,9 +142,9 @@ public class QuintoSolUI : MonoBehaviour
         bool changed=!fxReady||screen!=next;
         if(next==ScreenId.Main){damageUntil=0;fxPreviousHP=hp;fxChapter=-1;}
         if(changed&&(next==ScreenId.Combat||next==ScreenId.Death||next==ScreenId.Victory||next==ScreenId.Ending)||next==ScreenId.Hud&&fxChapter!=chapter){
-            cinematicStart=Time.unscaledTime;cinematicDuration=next==ScreenId.Death?1.5f:next==ScreenId.Combat?.65f:.9f;
+            cinematicStart=Time.unscaledTime;cinematicDuration=next==ScreenId.Death?1.5f:next==ScreenId.Combat?.65f:next==ScreenId.Ending?1.4f:.9f;
         }
-        if(changed&&uiAudio!=null){if(next==ScreenId.Victory||next==ScreenId.Ending)uiAudio.PlayOneShot(victoryTone,.7f);else if(next==ScreenId.Death)uiAudio.PlayOneShot(defeatTone,.7f);}
+        if(changed&&uiAudio!=null){if(next==ScreenId.Victory)uiAudio.PlayOneShot(victoryTone,.7f);else if(next==ScreenId.Death)uiAudio.PlayOneShot(defeatTone,.7f);}
         if(next==ScreenId.Hud)fxChapter=chapter;
         fxReady=true;
     }
@@ -161,6 +161,7 @@ public class QuintoSolUI : MonoBehaviour
     }
     void LateUpdate(){
         TickCinematicFX();
+        if(screen==ScreenId.Ending&&endingCaption!=null){int n=Mathf.Clamp(Mathf.FloorToInt((Time.unscaledTime-endingCaptionStart)*38),0,endingCaptionFull.Length);if(endingCaption.text.Length<n)endingCaption.text=endingCaptionFull.Substring(0,n);}
         if(uiFade!=null)uiFade.alpha=Mathf.Lerp(.35f,1,Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.unscaledTime-uiFadeStart)/.18f)));
         if(screen==ScreenId.Combat){for(int i=0;i<7;i++){combatShown[i]=Mathf.MoveTowards(combatShown[i],combatGoal[i],Time.unscaledDeltaTime*1.8f);if(combatFills[i]!=null)combatFills[i].anchorMax=new Vector2(combatShown[i],1);}if(combatFlash!=null){float intro=Mathf.Clamp01((combatIntro-Time.unscaledTime)/.55f);float flash=Mathf.Clamp01((criticalUntil-Time.unscaledTime)/.18f);combatFlash.color=intro>0?new Color(0,0,0,intro):new Color(1,.75f,.35f,flash*.22f);}}
         shownHealth=Mathf.MoveTowards(shownHealth,hp/100f,Time.unscaledDeltaTime*1.8f);shownSanity=Mathf.MoveTowards(shownSanity,sanity/100f,Time.unscaledDeltaTime*1.8f);
@@ -733,14 +734,18 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     AudioClip endingScore;
     Texture2D endingPixelTexture;
     Sprite endingPixelSprite;
+    Text endingCaption;
+    string endingCaptionFull;
+    float endingCaptionStart;
     void BuildEndingCinematic(){
+        endingCaption=null;
         var kind=ResolveEnding();
         Color sky=kind==EndingKind.Ruin?new Color(.36f,.09f,.08f):kind==EndingKind.SixthSun?new Color(.25f,.17f,.38f):kind==EndingKind.Hope?new Color(.46f,.30f,.15f):new Color(.19f,.24f,.24f);
         Color sun=kind==EndingKind.Ruin?new Color(.72f,.15f,.09f):new Color(.94f,.68f,.32f);
         Panel("Ending background",Vector2.zero,Vector2.one,new Color32(15,18,17,255));
         if(endingPixelSprite!=null)Destroy(endingPixelSprite);if(endingPixelTexture!=null)Destroy(endingPixelTexture);
         const int w=160,h=90;endingPixelTexture=new Texture2D(w,h,TextureFormat.RGBA32,false);endingPixelTexture.filterMode=FilterMode.Point;
-        var pixels=new Color32[w*h];int figures=kind==EndingKind.Alone?1:LivingParty()+1;
+        var pixels=new Color32[w*h];int figures=kind==EndingKind.Alone?1:kind==EndingKind.SixthSun?5:LivingParty()+1;
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){
             float horizon=32+Mathf.Sin(x*.075f)*7+Mathf.Sin(x*.19f)*3;
             Color c=Color.Lerp(sky*.55f,sky, y/(float)h);c.a=1;
@@ -749,7 +754,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             if(y<horizon)c=new Color(.12f,.15f,.13f);
             if(y<18+Mathf.Sin(x*.11f)*3)c=new Color(.065f,.08f,.075f);
             if(endingStep==0&&x>48&&x<112&&y<43&&y>22&&Mathf.Abs(x-80)<(44-y)*1.6f)c=new Color(.19f,.18f,.15f);
-            if(endingStep==1)for(int j=0;j<figures;j++){int fx=80+(j-(figures-1)/2)*9;if((Mathf.Abs(x-fx)<=2&&y>=15&&y<=25)||(Mathf.Abs(x-fx)<=1&&y>=26&&y<=29))c=new Color(.035f,.045f,.04f);}
+            if(endingStep==1)for(int j=0;j<figures;j++){int fx=Mathf.RoundToInt(80+(j-(figures-1)*.5f)*9);if((Mathf.Abs(x-fx)<=2&&y>=15&&y<=25)||(Mathf.Abs(x-fx)<=1&&y>=26&&y<=29))c=new Color(.035f,.045f,.04f);}
             pixels[y*w+x]=c;
         }
         endingPixelTexture.SetPixels32(pixels);endingPixelTexture.Apply();
@@ -758,7 +763,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             var art=Panel("Pixel epilogue",new Vector2(.08f,.31f),new Vector2(.92f,.90f),Color.white).GetComponent<Image>();art.sprite=endingPixelSprite;art.preserveAspect=true;
             Label(root,EndingTitle(),new Vector2(.06f,.90f),new Vector2(.94f,.99f),36,bone);
             string line=endingStep==0?T("El último dios ha caído. El destino del mundo está decidido.","The last god has fallen. The fate of the world is sealed."):EndingText().Split('\n')[0];
-            Label(root,line,new Vector2(.10f,.12f),new Vector2(.90f,.29f),29,bone);
+            endingCaptionFull=line;endingCaptionStart=Time.unscaledTime+.45f;
+            endingCaption=Label(root,"",new Vector2(.10f,.12f),new Vector2(.90f,.29f),29,bone);
         }else{
             Label(root,EndingTitle(),new Vector2(.08f,.82f),new Vector2(.92f,.95f),40,bone);
             Label(root,EndingText(),new Vector2(.12f,.39f),new Vector2(.88f,.79f),28,bone);
@@ -1409,7 +1415,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         developerFrameTime=Mathf.Lerp(developerFrameTime>0?developerFrameTime:Time.unscaledDeltaTime,Time.unscaledDeltaTime,.08f);
         if(developerPanel){DeveloperInput(k);return;}
 #endif
-        if(screen==ScreenId.Ending){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){if(endingStep<2){endingStep++;Show(ScreenId.Ending);uiFadeStart=Time.unscaledTime;cinematicStart=Time.unscaledTime;}else Show(ScreenId.Main);}return;}
+        if(screen==ScreenId.Ending){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){if(endingCaption!=null&&endingCaption.text.Length<endingCaptionFull.Length){endingCaption.text=endingCaptionFull;return;}if(endingStep<2){endingStep++;Show(ScreenId.Ending);uiFadeStart=Time.unscaledTime;cinematicStart=Time.unscaledTime;}else Show(ScreenId.Main);}return;}
         if((screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)&&dialogueText!=null){int n=Mathf.Min(dialogueFull.Length,Mathf.FloorToInt((Time.unscaledTime-dialogueStart)*45));if(dialogueText.text.Length<dialogueFull.Length){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){dialogueText.text=dialogueFull;return;}dialogueText.text=dialogueFull.Substring(0,n);}}
         if(screen==ScreenId.Story&&chapter==0){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)NextPrologue();return;}
         if(screen==ScreenId.Combat&&groupFight&&k.tabKey.wasPressedThisFrame){if(enemy>0&&companionHP>0)targetIndex=1-targetIndex;Show(ScreenId.Combat);return;}
