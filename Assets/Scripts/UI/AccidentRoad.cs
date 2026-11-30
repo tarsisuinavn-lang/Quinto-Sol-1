@@ -5,6 +5,10 @@ using System.Collections.Generic;
 public class AccidentRoad : MonoBehaviour
 {
     Transform player;
+    GameObject supply, creature;
+    public bool NearSupply => supply != null && player != null && Vector3.Distance(player.position,supply.transform.position)<1.8f;
+    public bool TakeSupply(){if(!NearSupply)return false;Destroy(supply);supply=null;return true;}
+    public bool Encounter(){if(creature==null||player==null)return false;var p=creature.transform.position;var target=player.position;if(Vector3.Distance(p,target)>7f)return false;var q=Vector3.MoveTowards(p,target,1.25f*Time.deltaTime);if(Free(q))creature.transform.position=q;if(Vector3.Distance(creature.transform.position,target)>1.2f)return false;Destroy(creature);creature=null;return true;}
     Camera cam;
     readonly List<Material> materials = new List<Material>();
     readonly List<Bounds> obstacles = new List<Bounds>();
@@ -107,6 +111,15 @@ public class AccidentRoad : MonoBehaviour
         Block("Exit marker",new Vector3(3,.9f,13),new Vector3(.3f,1.8f,.3f),bark);
         Block("Aire Libre sign",new Vector3(3,1.9f,13),new Vector3(1.6f,.55f,.15f),cream);
         BuildPlayer(new Vector3(2,0,-11),blue,green,denim,skin,black);
+        supply=Block("Medicine kit",new Vector3(2,.25f,-5),new Vector3(.65f,.45f,.55f),white);
+        var red=Make(new Color(.55f,.08f,.07f));
+        Part(supply.transform,"Cross",new Vector3(0,.51f,0),new Vector3(.18f,.03f,.65f),red);
+        Part(supply.transform,"Cross",new Vector3(0,.52f,0),new Vector3(.65f,.03f,.18f),red);
+        creature=new GameObject("Hostile creature");creature.transform.SetParent(transform,false);creature.transform.position=new Vector3(-1,0,8);
+        Part(creature.transform,"Torso",new Vector3(0,.85f,0),new Vector3(.65f,1.1f,.42f),bark);
+        Part(creature.transform,"Head",new Vector3(0,1.55f,.15f),new Vector3(.42f,.48f,.45f),black);
+        for(int side=-1;side<=1;side+=2){Part(creature.transform,"Arm",new Vector3(side*.45f,.72f,0),new Vector3(.19f,1.2f,.2f),bark);Part(creature.transform,"Leg",new Vector3(side*.19f,.32f,0),new Vector3(.22f,.64f,.25f),black);Part(creature.transform,"Eye",new Vector3(side*.12f,1.6f,.39f),new Vector3(.07f,.07f,.03f),red);}
+
         var lamp=new GameObject("Warm roadside light");lamp.transform.SetParent(transform,false);lamp.transform.position=new Vector3(-6,8,-5);var light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.68f,.35f);light.intensity=5;light.range=28;light.spotAngle=105;light.shadows=LightShadows.Soft;lamp.transform.rotation=Quaternion.LookRotation(new Vector3(5,-8,7));
         var c=new GameObject("Road camera");c.transform.SetParent(transform,false);cam=c.AddComponent<Camera>();
         cam.orthographic=true;cam.orthographicSize=9;cam.depth=10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.24f,.18f,.15f);
