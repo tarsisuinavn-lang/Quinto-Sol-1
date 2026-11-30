@@ -184,8 +184,10 @@ public class QuintoSolUI : MonoBehaviour
                 Option(T("Atacar","Attack"),()=>Turn(0));
                 Option(T("Cubrirse","Defend"),()=>Turn(1));
                 Option(T("Medicamento x","Medicine x")+medicine,()=>Turn(2));
+                Option(T("Venda x","Bandage x")+Quantity(0),()=>Turn(4));
                 Option(T("Huir","Flee"),()=>Turn(3));
-                Label(root,"HP "+hp+" | "+message,new Vector2(.15f,.18f),new Vector2(.85f,.32f),26,bone);break;
+                Label(root,StatusText(),new Vector2(.15f,.24f),new Vector2(.85f,.30f),24,bone);
+                Label(root,"HP "+hp+" | "+message,new Vector2(.15f,.12f),new Vector2(.85f,.23f),26,bone);break;
             case ScreenId.Settings:
                 title=T("AJUSTES","SETTINGS");
                 Option(T("Volumen: ","Volume: ")+Mathf.RoundToInt(AudioListener.volume*100)+"%",ChangeVolume);
@@ -293,20 +295,52 @@ public class QuintoSolUI : MonoBehaviour
     void OpenSettings(ScreenId from){settingsReturn=from;Show(ScreenId.Settings);}
     string NotebookText(){string notes=T("No recuerdo mi nombre.","I cannot remember my name.");if(chapter>=2)notes+="\n"+T("El temblor no fue natural.","The quake was not natural.");if(chapter>=4)notes+="\n"+T("Un símbolo antiguo está relacionado con el desastre.","An ancient symbol is linked to the disaster.");return notes;}
     void AdvanceStory(){if(chapter==5){Show(ScreenId.Main);return;}if(chapter==3){storyEncounter=true;BeginCombat();return;}chapter++;if(chapter==2&&CountItems()<12){medicine++;}Show(ScreenId.Hud);}
-    void EndEncounter(bool victory){bool roadFight=road!=null&&road.ActiveEncounter;if(road!=null)road.ResolveEncounter(victory);if(victory){xp+=20;if(!roadFight&&CountItems()<12)medicine++;}if(storyEncounter){chapter=4;storyEncounter=false;}Show(ScreenId.Hud);}
+    void EndEncounter(bool victory){ClearStatus();bool roadFight=road!=null&&road.ActiveEncounter;if(road!=null)road.ResolveEncounter(victory);if(victory){xp+=20;if(!roadFight&&CountItems()<12)medicine++;}if(storyEncounter){chapter=4;storyEncounter=false;}Show(ScreenId.Hud);}
     void NewGame(){inventoryCursor=0;bag.Clear();slots=new[]{1,-1,-1};weapon=-1;torchOn=false;quickSlot=0;prologueStep=0;chapter=0;xp=0;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
     void Save(){if(hard||hp<=0)return;savedBag=bag.ToArray();savedSlots=(int[])slots.Clone();savedWeapon=weapon;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;savedChapter=chapter;savedXp=xp;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{bag=savedBag,slots=savedSlots,weapon=weapon,hp=hp,medicine=medicine,equipped=equipped,hard=hard,chapter=chapter,xp=xp}));PlayerPrefs.Save();}
     void Restore(){if(road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}bag=new List<int>(savedBag);slots=(int[])savedSlots.Clone();weapon=savedWeapon;torchOn=false;chapter=savedChapter;xp=savedXp;storyEncounter=false;hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
-    public void BeginCombat(){enemy=60;message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
+    int bleeding, infection, stun, fear;
+    int Luck=>Mathf.Clamp(50+(hp-50)/2-(fear>0?15:0),10,80);
+    float HitChance=>Mathf.Clamp(.75f+Luck*.002f-(fear>0?.20f:0),.35f,.95f);
+    float CritChance=>.05f+Luck*.002f;
+    string StatusText()=>T("Suerte: ","Luck: ")+Luck+" | "+(bleeding>0?T("Sangrado ","Bleeding ")+bleeding+"  ":"")+(infection>0?T("Infección ","Infection ")+infection+"  ":"")+(stun>0?T("Aturdido  ","Stunned  "):"")+(fear>0?T("Miedo ","Fear ")+fear:"");
+    void ClearStatus(){bleeding=infection=stun=fear=0;}
+    public void BeginCombat(){enemy=60;ClearStatus();message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
     public void SetHealth(int value){hp=Mathf.Clamp(value,0,100);Show(hp==0?ScreenId.Death:screen);}
     void Turn(int action)
     {
+        if(stun==0&&action==2&&medicine==0){message=T("No quedan medicamentos.","No medicine left.");Show(ScreenId.Combat);return;}
+        if(stun==0&&action==4&&Quantity(0)==0){message=T("No quedan vendas.","No bandages left.");Show(ScreenId.Combat);return;}
         int damage=hard?24:16;
-        if(action==0){enemy=Mathf.Max(0,enemy-(equipped?(weapon==3?35:25):15));if(enemy==0){EndEncounter(true);return;}message=T("Atacas.","You attack.");}
-        if(action==1){damage/=3;message=T("Te cubres.","You defend.");}
-        if(action==2){if(medicine==0){message=T("No quedan medicamentos.","No medicine left.");Show(ScreenId.Combat);return;}medicine--;hp=Mathf.Min(100,hp+25);message=T("Usas medicamento.","You use medicine.");}
-        if(action==3){if(UnityEngine.Random.value<.5f){EndEncounter(false);return;}message=T("No consigues huir.","You fail to escape.");}
-        hp=Mathf.Max(0,hp-damage);Show(hp==0?ScreenId.Death:ScreenId.Combat);
+        int ongoing=(bleeding>0?4:0)+(infection>0?3:0);
+        if(bleeding>0)bleeding--;if(infection>0)infection--;
+        hp=Mathf.Max(0,hp-ongoing);
+        if(hp==0){Show(ScreenId.Death);return;}
+        if(stun>0){stun--;message=T("Estás aturdido. Pierdes el turno.","Stunned. You lose your turn.");}
+        else if(action==0){
+            if(UnityEngine.Random.value<HitChance){
+                int hit=equipped?(weapon==3?35:25):15;
+                bool critical=UnityEngine.Random.value<CritChance;
+                if(critical)hit=Mathf.RoundToInt(hit*1.5f);
+                enemy=Mathf.Max(0,enemy-hit);
+                message=(critical?T("¡Crítico! ","Critical! "):T("Impacto: ","Hit: "))+hit;
+                if(enemy==0){EndEncounter(true);return;}
+            }else message=T("Fallas el ataque.","You miss.");
+        }
+        else if(action==1){damage/=3;message=T("Te cubres.","You defend.");}
+        else if(action==2){medicine--;hp=Mathf.Min(100,hp+25);infection=0;message=T("Usas botiquín. Infección eliminada.","Medkit used. Infection cleared.");}
+        else if(action==4){bag.Remove(0);hp=Mathf.Min(100,hp+15);bleeding=0;message=T("Usas venda. Sangrado detenido.","Bandage used. Bleeding stopped.");}
+        else if(action==3){if(UnityEngine.Random.value<Mathf.Clamp(.35f+Luck*.003f,.25f,.65f)){EndEncounter(false);return;}message=T("No consigues huir.","You fail to escape.");}
+        if(fear>0)fear--;
+        hp=Mathf.Max(0,hp-damage);
+        if(action!=1&&hp>0){float roll=UnityEngine.Random.value;float risk=hard?1.3f:1f;
+            if(roll<.16f*risk){bleeding=3;message+=T(" | Sangrado"," | Bleeding");}
+            else if(roll<.24f*risk){infection=4;message+=T(" | Infección"," | Infection");}
+            else if(roll<.32f*risk){stun=1;message+=T(" | Aturdimiento"," | Stunned");}
+            else if(roll<.45f*risk){fear=3;message+=T(" | Miedo"," | Fear");}
+        }
+        if(ongoing>0)message+=" | -"+ongoing+" HP";
+        Show(hp==0?ScreenId.Death:ScreenId.Combat);
     }
     void Quit(){Application.Quit();
 #if UNITY_EDITOR
