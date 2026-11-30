@@ -271,6 +271,55 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         Highlight();
     }
 
+    void CampOption(string label,Action action)
+    {
+        float y=.755f-choices.Count*.071f;
+        var p=Panel("Shelter option",new Vector2(.055f,y),new Vector2(.465f,y+.059f),new Color32(35,42,32,255));
+        var t=Label(p,label,new Vector2(.04f,0),new Vector2(.98f,1),26,bone);
+        t.alignment=TextAnchor.MiddleLeft;choices.Add(t);actions.Add(action);
+    }
+    void BuildShelter()
+    {
+        Color gold=new Color32(174,145,91,255),panel=new Color32(35,42,32,255);
+        Panel("Shelter shade",Vector2.zero,Vector2.one,new Color32(18,19,17,235));
+        Label(root,T("R E F U G I O","S H E L T E R"),new Vector2(.055f,.88f),new Vector2(.95f,.97f),46,bone).alignment=TextAnchor.MiddleLeft;
+        Label(root,T("UN MOMENTO DE CALMA","A MOMENT OF CALM"),new Vector2(.055f,.82f),new Vector2(.95f,.88f),24,gold).alignment=TextAnchor.MiddleLeft;
+        Panel("Shelter rule",new Vector2(.055f,.81f),new Vector2(.945f,.814f),gold);
+        CampOption(T("Descansar (una vez por zona)","Rest (once per area)"),CampRest);
+        CampOption(T("Compartir alimentos","Share food"),()=>CampMeal(15));
+        CampOption(T("Compartir agua","Share water"),()=>CampMeal(16));
+        CampOption(T("Conversar con el equipo","Talk with the party"),CampTalk);
+        CampOption(T("Administrar equipo y reparar","Manage and repair party"),()=>Show(ScreenId.Party));
+        CampOption(T("Guardar partida","Save game"),()=>{if(hard)message=T("No disponible en difícil.","Unavailable on hard.");else{Save();message=T("Partida guardada.","Game saved.");}Refresh();});
+        CampOption(chapter>=5&&!ExpansionPuzzleDone?T("Resolver mecanismo","Solve mechanism"):T("Eventos del refugio","Shelter events"),()=>{if(chapter>=5&&!ExpansionPuzzleDone){message="";Show(ScreenId.Puzzle);}else OpenDecision();});
+        CampOption(T("Salir del refugio","Leave shelter"),()=>Show(ScreenId.Hud));
+        Panel("Shelter status",new Vector2(.49f,.19f),new Vector2(.945f,.795f),panel);
+        // Stylized campfire, drawn with UI panels.
+        var glow=Panel("Fire glow",new Vector2(.68f,.66f),new Vector2(.755f,.775f),new Color32(72,48,29,255));
+        var log=Panel("Fire log",new Vector2(.685f,.667f),new Vector2(.75f,.678f),brown);
+        log.localRotation=Quaternion.Euler(0,0,12);
+        var flame=Panel("Fire flame",new Vector2(.703f,.685f),new Vector2(.733f,.748f),new Color32(193,91,37,255));
+        flame.localRotation=Quaternion.Euler(0,0,45);
+        var core=Panel("Fire core",new Vector2(.711f,.691f),new Vector2(.727f,.724f),gold);
+        core.localRotation=Quaternion.Euler(0,0,45);
+        Label(root,T("RECURSOS","RESOURCES"),new Vector2(.51f,.605f),new Vector2(.925f,.655f),25,gold);
+        Label(root,T("Alimentos ","Food ")+Quantity(15)+"   |   "+T("Agua ","Water ")+Quantity(16)+"   |   "+T("Vendas ","Bandages ")+Quantity(0)+"   |   "+T("Botiquines ","Medkits ")+Quantity(1),new Vector2(.50f,.55f),new Vector2(.935f,.605f),23,bone);
+        Label(root,T("COMPAÑEROS","COMPANIONS"),new Vector2(.51f,.50f),new Vector2(.925f,.55f),25,gold);
+        for(int i=0;i<4;i++){
+            float x=.505f+i*.108f;bool alive=AllyAlive(i);
+            var portrait=Panel("Shelter portrait",new Vector2(x+.022f,.395f),new Vector2(x+.082f,.49f),new Color32(48,57,43,255));
+            if(alive)CharacterPortrait(portrait,AllyName(i),40);
+            else Label(portrait,"—",Vector2.zero,Vector2.one,32,gold);
+            Label(root,AllyName(i),new Vector2(x,.35f),new Vector2(x+.105f,.395f),23,bone);
+            CombatBar(new Vector2(x+.005f,.315f),new Vector2(x+.10f,.345f),alive?allyHealth[i]/(float)allyMax[i]:0,new Color32(145,52,42,255),alive?allyHealth[i]+"/"+allyMax[i]:"—");
+            CombatBar(new Vector2(x+.005f,.275f),new Vector2(x+.10f,.305f),alive?allyTrust[i]/100f:0,gold,alive?allyTrust[i]+"/100":"—");
+        }
+        Label(root,T("Vida / Confianza","Health / Trust"),new Vector2(.51f,.205f),new Vector2(.925f,.265f),22,gold);
+        Label(root,message,new Vector2(.055f,.075f),new Vector2(.945f,.18f),24,bone);
+        Label(root,T("W/S o flechas: seleccionar  ·  ENTER: confirmar  ·  ESC: salir","W/S or arrows: select  ·  ENTER: confirm  ·  ESC: leave"),new Vector2(.05f,.02f),new Vector2(.95f,.065f),22,bone);
+        Highlight();
+    }
+
     void BuildParty()
     {
         Color gold=new Color32(174,145,91,255),panel=new Color32(35,42,32,255);
@@ -389,6 +438,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         if(next==ScreenId.Quests){BuildQuests();return;}
         if(next==ScreenId.Party){BuildParty();return;}
         dialogueText=null;
+        if(next==ScreenId.Camp){BuildShelter();return;}
         if(next==ScreenId.Dialogue||next==ScreenId.AllyDialogue){BuildDialogue(next==ScreenId.Dialogue);return;}
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
         Panel("Marco",new Vector2(.12f,.06f),new Vector2(.88f,.94f),moss);
