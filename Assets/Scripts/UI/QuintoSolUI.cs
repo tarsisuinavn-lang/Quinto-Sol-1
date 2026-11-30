@@ -8,7 +8,7 @@ using System.Collections;
 // Standalone UI preview. Attach to an empty GameObject in a dedicated scene.
 public class QuintoSolUI : MonoBehaviour
 {
-    enum ScreenId { Main, Hud, Pause, Equipment, Inventory, Notebook, Combat, Settings, Death, Story, Loot, Progress, Dialogue, Quests, Puzzle }
+    enum ScreenId { Main, Hud, Pause, Equipment, Inventory, Notebook, Combat, Settings, Death, Story, Loot, Progress, Dialogue, Quests, Puzzle, Crafting }
     ScreenId screen, settingsReturn;
     Canvas canvas;
     RectTransform root;
@@ -31,12 +31,25 @@ public class QuintoSolUI : MonoBehaviour
     void SyncRoad(ScreenId next){
         if(road!=null&&next!=ScreenId.Combat)road.SetCombatView(false);
         if(next==ScreenId.Main&&road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}
-        bool visible=next==ScreenId.Combat||(Exploring&&(next==ScreenId.Hud||next==ScreenId.Pause||next==ScreenId.Inventory||next==ScreenId.Equipment||next==ScreenId.Notebook||next==ScreenId.Loot||next==ScreenId.Progress||next==ScreenId.Puzzle||next==ScreenId.Quests||next==ScreenId.Dialogue||next==ScreenId.Settings));
+        bool visible=next==ScreenId.Combat||(Exploring&&(next==ScreenId.Hud||next==ScreenId.Pause||next==ScreenId.Inventory||next==ScreenId.Equipment||next==ScreenId.Notebook||next==ScreenId.Loot||next==ScreenId.Progress||next==ScreenId.Crafting||next==ScreenId.Puzzle||next==ScreenId.Quests||next==ScreenId.Dialogue||next==ScreenId.Settings));
         if(visible&&road!=null&&(road.Forest!=(chapter==3)||road.Village!=(chapter==4))){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}
         if(visible&&road==null){road=new GameObject(chapter==3?"Aire Libre Forest":"Accident Road Prototype").AddComponent<AccidentRoad>();road.Build(chapter==3,chapter==4);if(chapter==4){if(villageKeyFound)road.TakeVillageKey();if(churchOpened)road.OpenChurch();}road.SetFlashlight(torchOn);}
         if(road!=null){road.gameObject.SetActive(visible);if(next==ScreenId.Combat)road.SetCombatView(true);}
     }
     void ReadCheckpoint(){if(!PlayerPrefs.HasKey(SaveKey))return;try{var c=JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(SaveKey));if(c==null||c.hp<=0||c.hp>100||c.medicine<0||c.hard)return;savedBag=c.bag??new int[0];savedSlots=c.slots??new[]{1,-1,-1};savedWeapon=c.weapon;savedArmor=c.armorMask&31;savedPipe=c.gearVersion==1?Mathf.Clamp(c.pipeWear,0,30):30;savedMachete=c.gearVersion==1?Mathf.Clamp(c.macheteWear,0,45):45;savedSkills=c.skills&31;savedSanity=c.sanityVersion==1?Mathf.Clamp(c.sanity,0,100):100;savedRested=c.rested;savedDrawer=c.drawerSearched;savedDocument=c.villageDocument;savedTablet=c.tabletSolved;savedGuardian=c.guardianDefeated;savedVillageKey=c.villageKeyFound;savedChurchOpened=c.churchOpened;savedErranteDefeated=c.erranteDefeated;savedReportReward=c.reportReward;savedMetMateo=c.metMateo;savedHelpedMateo=c.helpedMateo;savedTradedMateo=c.tradedMateo;savedBattery=c.batteryVersion==1?Mathf.Clamp(c.battery,0,100):100;savedForestNote=c.forestNote;savedForestAltar=c.forestAltar;savedHp=c.hp;savedMedicine=c.medicine;savedEquipped=c.equipped;savedHard=c.hard;savedChapter=Mathf.Clamp(c.chapter,0,5);savedXp=Mathf.Max(0,c.xp);hasCheckpoint=true;}catch(Exception){hasCheckpoint=false;}}
+    void Craft(int recipe){
+        if(road==null||!road.NearWorkbench)return;
+        if(recipe==1&&!villageDocument){message=T("Encuentra el documento del pueblo para desbloquear la receta.","Find the village document to unlock the recipe.");Refresh();return;}
+        if(recipe>=2&&(Quantity(recipe)==0||Durability(recipe)>=(recipe==2?30:45))){message=T("No tienes un arma que necesite reparación.","No weapon needs repair.");Refresh();return;}
+        int scrap=recipe==0?0:recipe==1?2:1,cloth=recipe==0?1:0;
+        if(Quantity(12)<scrap||Quantity(13)<cloth||Quantity(14)<1){message=T("Materiales insuficientes.","Not enough materials.");Refresh();return;}
+        for(int i=0;i<scrap;i++)bag.Remove(12);for(int i=0;i<cloth;i++)bag.Remove(13);bag.Remove(14);
+        if(recipe==0)bag.Add(0);
+        else if(recipe==1){if(Quantity(2)==0)pipeWear=30;bag.Add(2);}
+        else if(recipe==2)pipeWear=Mathf.Min(30,pipeWear+15);
+        else macheteWear=Mathf.Min(45,macheteWear+20);
+        message=T("Trabajo completado.","Work completed.");Refresh();
+    }
     int armorMask,savedArmor,pipeWear=30,macheteWear=45,savedPipe=30,savedMachete=45;
     bool Armor(int id)=>Quantity(id)>0&&(armorMask&(1<<(id-7)))!=0;
     int Durability(int id)=>id==2?pipeWear:macheteWear;
@@ -193,6 +206,15 @@ public class QuintoSolUI : MonoBehaviour
             case ScreenId.Progress:BuildProgress();return;
             case ScreenId.Inventory:
                 BuildInventory();return;
+            case ScreenId.Crafting:
+                title=T("MESA DE TRABAJO","WORKBENCH");
+                Option(T("Venda: 1 tela + 1 cinta","Bandage: 1 cloth + 1 tape"),()=>Craft(0));
+                Option(T("Tubo: 2 chatarra + 1 cinta","Pipe: 2 scrap + 1 tape")+(villageDocument?"":T(" [bloqueado]"," [locked]")),()=>Craft(1));
+                Option(T("Reparar tubo: 1 chatarra + 1 cinta","Repair pipe: 1 scrap + 1 tape"),()=>Craft(2));
+                Option(T("Reparar machete: 1 chatarra + 1 cinta","Repair machete: 1 scrap + 1 tape"),()=>Craft(3));
+                Option(T("Volver","Back"),()=>Show(ScreenId.Hud));
+                Label(root,T("Chatarra: ","Scrap: ")+Quantity(12)+T(" | Tela: "," | Cloth: ")+Quantity(13)+T(" | Cinta: "," | Tape: ")+Quantity(14),new Vector2(.15f,.19f),new Vector2(.85f,.25f),24,bone);
+                Label(root,message,new Vector2(.15f,.12f),new Vector2(.85f,.18f),22,bone);break;
             case ScreenId.Puzzle:
                 title=T("LA PIEDRA DE LOS SOLES","STONE OF THE SUNS");
                 Label(root,T("Cuatro mundos perecieron. ¿Cuál habitamos ahora?","Four worlds perished. Which do we inhabit now?")+"\n"+message,new Vector2(.16f,.76f),new Vector2(.84f,.80f),22,bone);
@@ -262,8 +284,8 @@ public class QuintoSolUI : MonoBehaviour
         Label(root,message,new Vector2(.15f,.17f),new Vector2(.85f,.24f),24,bone);Highlight();
     }
     int inventoryCursor;
-    int InventoryItem(int index){for(int id=0;id<12;id++){int n=Quantity(id);if(index<n)return id;index-=n;}return -1;}
-    string ItemDescription(int id)=>id==0?T("Venda limpia. Recupera 15 HP.","Clean bandage. Restores 15 HP."):id==1?T("Material médico. Recupera 25 HP.","Medical supplies. Restores 25 HP."):id==2?T("Arma improvisada. Daño: 25.","Improvised weapon. Damage: 25."):id==3?T("Arma de filo. Daño: 35.","Bladed weapon. Damage: 35."):id==4?T("Ilumina el camino. ENTER para alternar.","Lights the road. ENTER to toggle."):id==5?T("Recarga 50% de batería.","Restores 50% battery."):id==6?T("Recupera 25 de cordura.","Restores 25 sanity."):id==7?T("Reduce riesgo de aturdimiento.","Reduces stun risk."):id==8?T("Reduce daño físico en 3.","Reduces physical damage by 3."):id==9?T("Precisión +5 puntos.","Accuracy +5 points."):id==10?T("Huida +8 puntos.","Escape +8 points."):id==11?T("Suerte +5.","Luck +5."):T("Espacio disponible.","Empty space.");
+    int InventoryItem(int index){for(int id=0;id<15;id++){int n=Quantity(id);if(index<n)return id;index-=n;}return -1;}
+    string ItemDescription(int id)=>id==0?T("Venda limpia. Recupera 15 HP.","Clean bandage. Restores 15 HP."):id==1?T("Material médico. Recupera 25 HP.","Medical supplies. Restores 25 HP."):id==2?T("Arma improvisada. Daño: 25.","Improvised weapon. Damage: 25."):id==3?T("Arma de filo. Daño: 35.","Bladed weapon. Damage: 35."):id==4?T("Ilumina el camino. ENTER para alternar.","Lights the road. ENTER to toggle."):id==5?T("Recarga 50% de batería.","Restores 50% battery."):id==6?T("Recupera 25 de cordura.","Restores 25 sanity."):id==7?T("Reduce riesgo de aturdimiento.","Reduces stun risk."):id==8?T("Reduce daño físico en 3.","Reduces physical damage by 3."):id==9?T("Precisión +5 puntos.","Accuracy +5 points."):id==10?T("Huida +8 puntos.","Escape +8 points."):id==11?T("Suerte +5.","Luck +5."):id>=12&&id<=14?T("Material de fabricación. Usa una mesa de trabajo.","Crafting material. Use a workbench."):T("Espacio disponible.","Empty space.");
     void IconShape(Transform parent,Vector2 center,Vector2 size,float angle,Color color)
     {
         var g=new GameObject("Icon shape",typeof(RectTransform),typeof(Image));g.transform.SetParent(parent,false);var rt=g.GetComponent<RectTransform>();rt.anchorMin=center-size*.5f;rt.anchorMax=center+size*.5f;rt.offsetMin=rt.offsetMax=Vector2.zero;rt.localRotation=Quaternion.Euler(0,0,angle);g.GetComponent<Image>().color=color;
@@ -274,6 +296,7 @@ public class QuintoSolUI : MonoBehaviour
         if(id==0){IconShape(parent,new Vector2(.5f,.58f),new Vector2(.54f,.23f),25,bone);IconShape(parent,new Vector2(.5f,.58f),new Vector2(.18f,.23f),25,moss);}
         if(id==1){IconShape(parent,new Vector2(.5f,.58f),new Vector2(.55f,.38f),0,bone);var red=new Color32(145,52,42,255);IconShape(parent,new Vector2(.5f,.58f),new Vector2(.12f,.27f),0,red);IconShape(parent,new Vector2(.5f,.58f),new Vector2(.29f,.10f),0,red);}
         if(id==2||id==3){IconShape(parent,new Vector2(.5f,.60f),new Vector2(id==2?.12f:.21f,.53f),-35,new Color32(167,170,157,255));IconShape(parent,new Vector2(.32f,.39f),new Vector2(.13f,.19f),-35,brown);}
+        if(id>=12&&id<=14){IconShape(parent,new Vector2(.5f,.58f),new Vector2(.48f,.32f),id==12?25:0,id==12?new Color32(150,155,148,255):id==13?bone:moss);}
         if(id==4){IconShape(parent,new Vector2(.5f,.54f),new Vector2(.20f,.35f),0,moss);IconShape(parent,new Vector2(.5f,.73f),new Vector2(.35f,.14f),0,bone);}
     }
     void BuildInventory()
@@ -341,7 +364,7 @@ public class QuintoSolUI : MonoBehaviour
     List<int> bag=new List<int>();
     int[] slots={1,-1,-1};
     int CountItems()=>bag.Count+medicine;
-    string ItemName(int id)=>id==0?T("Venda","Bandage"):id==1?T("Botiquín","Medkit"):id==2?T("Tubo","Pipe"):id==3?T("Machete","Machete"):id==4?T("Linterna","Flashlight"):id==5?T("Pilas","Batteries"):id==6?T("Amuleto","Charm"):id==7?T("Casco","Helmet"):id==8?T("Chaleco","Vest"):id==9?T("Guantes","Gloves"):id==10?T("Botas","Boots"):id==11?T("Talismán","Talisman"):"—";
+    string ItemName(int id)=>id==0?T("Venda","Bandage"):id==1?T("Botiquín","Medkit"):id==2?T("Tubo","Pipe"):id==3?T("Machete","Machete"):id==4?T("Linterna","Flashlight"):id==5?T("Pilas","Batteries"):id==6?T("Amuleto","Charm"):id==7?T("Casco","Helmet"):id==8?T("Chaleco","Vest"):id==9?T("Guantes","Gloves"):id==10?T("Botas","Boots"):id==11?T("Talismán","Talisman"):id==12?T("Chatarra","Scrap"):id==13?T("Tela","Cloth"):id==14?T("Cinta","Tape"):"—";
     int Quantity(int id)=>id==1?medicine:bag.FindAll(x=>x==id).Count;
     void UseItem(int id){if(Quantity(id)==0)return;if(id==0||id==1){if(hp==100)return;hp=Mathf.Min(100,hp+(id==0?15:25)+(Skill(2)?5:0));if(id==1)medicine--;else bag.Remove(id);}else if(id==5){if(battery>=100||Quantity(4)==0)return;battery=Mathf.Min(100,battery+50);bag.Remove(id);}else if(id==6){if(sanity>=100)return;ChangeSanity(25);bag.Remove(id);}else if(id==4){if(battery<=0)return;torchOn=!torchOn;if(road!=null)road.SetFlashlight(torchOn);}else if(id>=7&&id<=11){armorMask^=1<<(id-7);}else if(id==2||id==3){if(Durability(id)<=0){if(id==2)pipeWear=30;else macheteWear=45;}weapon=id;equipped=true;}}
     void DropSelected(){int id=slots[quickSlot];if(road==null||Quantity(id)==0)return;road.DropItem(id);if(id==1)medicine--;else bag.Remove(id);if(Quantity(id)==0){if(id>=7&&id<=11)armorMask&=~(1<<(id-7));if(weapon==id){weapon=-1;equipped=false;}if(id==4){torchOn=false;road.SetFlashlight(false);}}}
@@ -487,7 +510,7 @@ public class QuintoSolUI : MonoBehaviour
         if(screen==ScreenId.Story&&chapter==0){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)NextPrologue();return;}
         if(screen==ScreenId.Hud)
         {
-            if(Exploring&&road!=null){TickBattery();road.Move(k);if(road.Encounter()){storyEncounter=false;BeginCombat();return;}if(lootPrompt!=null)lootPrompt.text=road.NearCorpse?T("E — Saquear cadáver","E — Loot corpse"):road.NearDrawer&&!drawerSearched?T("E — Revisar cajón","E — Search drawer"):road.NearDocument&&!villageDocument?T("E — Leer documento","E — Read document"):road.NearTablet&&tabletSolved&&!guardianDefeated?T("E — Enfrentar guardián","E — Face guardian"):road.NearTablet&&churchOpened&&!tabletSolved?T("E — Examinar piedra","E — Examine stone"):road.NearVillageKey?T("E — Recoger llave","E — Take key"):road.NearChurch&&!churchOpened?T("E — Abrir iglesia","E — Open church"):road.NearSurvivor?T("E — Hablar con Mateo","E — Talk to Mateo"):road.NearNote&&!forestNote?T("E — Leer nota","E — Read note"):road.NearAltar&&!forestAltar?T("E — Investigar altar","E — Investigate altar"):road.NearShelter&&!rested?T("E — Descansar","E — Rest"):road.CanExit?T("E — Continuar","E — Continue"):"";}
+            if(Exploring&&road!=null){TickBattery();road.Move(k);if(road.Encounter()){storyEncounter=false;BeginCombat();return;}if(lootPrompt!=null)lootPrompt.text=road.NearCorpse?T("E — Saquear cadáver","E — Loot corpse"):road.NearWorkbench?T("E — Mesa de trabajo","E — Workbench"):road.NearDrawer&&!drawerSearched?T("E — Revisar cajón","E — Search drawer"):road.NearDocument&&!villageDocument?T("E — Leer documento","E — Read document"):road.NearTablet&&tabletSolved&&!guardianDefeated?T("E — Enfrentar guardián","E — Face guardian"):road.NearTablet&&churchOpened&&!tabletSolved?T("E — Examinar piedra","E — Examine stone"):road.NearVillageKey?T("E — Recoger llave","E — Take key"):road.NearChurch&&!churchOpened?T("E — Abrir iglesia","E — Open church"):road.NearSurvivor?T("E — Hablar con Mateo","E — Talk to Mateo"):road.NearNote&&!forestNote?T("E — Leer nota","E — Read note"):road.NearAltar&&!forestAltar?T("E — Investigar altar","E — Investigate altar"):road.NearShelter&&!rested?T("E — Descansar","E — Rest"):road.CanExit?T("E — Continuar","E — Continue"):"";}
             if(k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame){quickSlot=k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:2;Show(ScreenId.Hud);}
             else if(k.escapeKey.wasPressedThisFrame){message="";Show(ScreenId.Pause);}
             else if(k.tabKey.wasPressedThisFrame)Show(ScreenId.Inventory);
@@ -495,7 +518,7 @@ public class QuintoSolUI : MonoBehaviour
             else if(k.jKey.wasPressedThisFrame)Show(ScreenId.Quests);
             else if(k.qKey.wasPressedThisFrame){DropSelected();Show(ScreenId.Hud);}
             else if(k.fKey.wasPressedThisFrame){UseItem(slots[quickSlot]);Show(ScreenId.Hud);}
-            else if(k.eKey.wasPressedThisFrame){if(Exploring&&road!=null&&road.NearCorpse){road.SearchCorpse(hard);message="";Show(ScreenId.Loot);return;}if(chapter==4&&road!=null&&road.NearDrawer&&!drawerSearched){if(CountItems()<12){drawerSearched=true;bag.Add(0);Show(ScreenId.Hud);}else if(lootPrompt!=null)lootPrompt.text=T("Mochila llena","Backpack full");return;}if(chapter==4&&road!=null&&road.NearDocument&&!villageDocument){villageDocument=true;GainXP(20);Show(ScreenId.Notebook);return;}if(chapter==4&&road!=null&&road.NearTablet&&tabletSolved&&!guardianDefeated){BeginGuardian();return;}if(chapter==4&&road!=null&&road.NearTablet&&churchOpened&&!tabletSolved){message="";Show(ScreenId.Puzzle);return;}if(chapter==4&&road!=null&&road.NearVillageKey){villageKeyFound=true;road.TakeVillageKey();GainXP(15);Show(ScreenId.Hud);return;}if(chapter==4&&road!=null&&road.NearChurch&&!churchOpened){if(villageKeyFound){churchOpened=true;road.OpenChurch();GainXP(35);Show(ScreenId.Notebook);}else if(lootPrompt!=null)lootPrompt.text=T("Necesitas la llave.","You need the key.");return;}if(chapter==3&&road!=null&&road.NearSurvivor){TalkMateo();return;}if(chapter==3&&road!=null&&road.NearNote&&!forestNote){forestNote=true;GainXP(20);Show(ScreenId.Notebook);return;}if(chapter==3&&road!=null&&road.NearAltar&&!forestAltar){forestAltar=true;GainXP(40);Show(ScreenId.Notebook);return;}if(chapter==3&&road!=null&&road.NearShelter&&!rested){rested=true;ChangeSanity(35);Show(ScreenId.Hud);return;}int item=Exploring&&road!=null&&CountItems()<12?road.CollectItem():-1;if(item>=0){if(item==1)medicine++;else bag.Add(item);Show(ScreenId.Hud);}else if(!Exploring||road==null||road.CanExit){if(chapter==4&&!guardianDefeated){if(lootPrompt!=null)lootPrompt.text=T("Completa el ritual y derrota al guardián.","Complete the ritual and defeat the guardian.");return;}if(chapter==3&&!forestAltar){message=T("Investiga el altar primero.","Investigate the altar first.");if(lootPrompt!=null)lootPrompt.text=message;}else Show(ScreenId.Story);}}
+            else if(k.eKey.wasPressedThisFrame){if(Exploring&&road!=null&&road.NearCorpse){road.SearchCorpse(hard);message="";Show(ScreenId.Loot);return;}if(chapter==4&&road!=null&&road.NearWorkbench){message="";Show(ScreenId.Crafting);return;}if(chapter==4&&road!=null&&road.NearDrawer&&!drawerSearched){if(CountItems()<12){drawerSearched=true;bag.Add(0);Show(ScreenId.Hud);}else if(lootPrompt!=null)lootPrompt.text=T("Mochila llena","Backpack full");return;}if(chapter==4&&road!=null&&road.NearDocument&&!villageDocument){villageDocument=true;GainXP(20);Show(ScreenId.Notebook);return;}if(chapter==4&&road!=null&&road.NearTablet&&tabletSolved&&!guardianDefeated){BeginGuardian();return;}if(chapter==4&&road!=null&&road.NearTablet&&churchOpened&&!tabletSolved){message="";Show(ScreenId.Puzzle);return;}if(chapter==4&&road!=null&&road.NearVillageKey){villageKeyFound=true;road.TakeVillageKey();GainXP(15);Show(ScreenId.Hud);return;}if(chapter==4&&road!=null&&road.NearChurch&&!churchOpened){if(villageKeyFound){churchOpened=true;road.OpenChurch();GainXP(35);Show(ScreenId.Notebook);}else if(lootPrompt!=null)lootPrompt.text=T("Necesitas la llave.","You need the key.");return;}if(chapter==3&&road!=null&&road.NearSurvivor){TalkMateo();return;}if(chapter==3&&road!=null&&road.NearNote&&!forestNote){forestNote=true;GainXP(20);Show(ScreenId.Notebook);return;}if(chapter==3&&road!=null&&road.NearAltar&&!forestAltar){forestAltar=true;GainXP(40);Show(ScreenId.Notebook);return;}if(chapter==3&&road!=null&&road.NearShelter&&!rested){rested=true;ChangeSanity(35);Show(ScreenId.Hud);return;}int item=Exploring&&road!=null&&CountItems()<12?road.CollectItem():-1;if(item>=0){if(item==1)medicine++;else bag.Add(item);Show(ScreenId.Hud);}else if(!Exploring||road==null||road.CanExit){if(chapter==4&&!guardianDefeated){if(lootPrompt!=null)lootPrompt.text=T("Completa el ritual y derrota al guardián.","Complete the ritual and defeat the guardian.");return;}if(chapter==3&&!forestAltar){message=T("Investiga el altar primero.","Investigate the altar first.");if(lootPrompt!=null)lootPrompt.text=message;}else Show(ScreenId.Story);}}
             else if(k.f6Key.wasPressedThisFrame){storyEncounter=false;BeginCombat();}
             else if(k.f7Key.wasPressedThisFrame)SetHealth(0);
             return;
@@ -504,7 +527,7 @@ public class QuintoSolUI : MonoBehaviour
         if(k.escapeKey.wasPressedThisFrame)
         {
             switch(screen){
-                case ScreenId.Puzzle:case ScreenId.Quests:case ScreenId.Dialogue:case ScreenId.Progress:case ScreenId.Loot:case ScreenId.Pause:case ScreenId.Inventory:case ScreenId.Equipment:case ScreenId.Notebook:Show(ScreenId.Hud);break;
+                case ScreenId.Crafting:case ScreenId.Puzzle:case ScreenId.Quests:case ScreenId.Dialogue:case ScreenId.Progress:case ScreenId.Loot:case ScreenId.Pause:case ScreenId.Inventory:case ScreenId.Equipment:case ScreenId.Notebook:Show(ScreenId.Hud);break;
                 case ScreenId.Settings:Show(settingsReturn);break;
             }return;
         }
