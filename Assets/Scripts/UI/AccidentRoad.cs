@@ -316,6 +316,22 @@ public class AccidentRoad : MonoBehaviour
     float impactTime, impactStrength, attackTime, deathTime;
     bool combatDying, combatGuard;
     AudioSource combatAudio, hitAudio;
+    GameObject regularCreature;
+    public void PrepareGuardian(){
+        if(regularCreature!=null)return;
+        regularCreature=creature;regularCreature.SetActive(false);
+        creature=new GameObject("Guardian of the Fifth Sun");creature.transform.SetParent(transform,false);creature.transform.position=new Vector3(0,0,13);
+        var stone=Make(new Color(.32f,.30f,.24f));var gold=Make(new Color(.65f,.43f,.16f));var ember=Make(new Color(.85f,.22f,.08f));
+        Part(creature.transform,"Torso",new Vector3(0,1.1f,0),new Vector3(.85f,1.1f,.5f),stone);
+        Part(creature.transform,"Ritual mask",new Vector3(0,1.95f,.12f),new Vector3(.7f,.65f,.45f),gold);
+        for(int side=-1;side<=1;side+=2){
+            Part(creature.transform,"Eye",new Vector3(side*.16f,2,.37f),new Vector3(.12f,.10f,.06f),ember);
+            Part(creature.transform,"Long upper arm",new Vector3(side*.63f,1.1f,0),new Vector3(.35f,1.2f,.4f),stone);
+            Part(creature.transform,"Bent leg",new Vector3(side*.25f,.4f,0),new Vector3(.35f,.8f,.4f),stone);
+        }
+        Part(creature.transform,"Solar crest",new Vector3(0,2.4f,0),new Vector3(.9f,.25f,.25f),gold);
+    }
+    public void FinishGuardian(){SetCombatView(false);if(regularCreature==null)return;Destroy(creature);creature=regularCreature;regularCreature=null;creature.SetActive(true);}
     public void SetCombatView(bool active)
     {
         if(combatView==active||creature==null||cam==null)return;
@@ -324,7 +340,7 @@ public class AccidentRoad : MonoBehaviour
             combatPosition=creature.transform.position;combatRotation=creature.transform.rotation;
             creature.transform.rotation=Quaternion.identity;player.gameObject.SetActive(false);
             cam.orthographic=false;cam.fieldOfView=38;
-            cameraBase=combatPosition+new Vector3(0,1.15f,4.8f);
+            cameraBase=combatPosition+new Vector3(0,regularCreature!=null?1.55f:1.15f,regularCreature!=null?6.5f:4.8f);
             cam.transform.position=cameraBase;cam.transform.LookAt(combatPosition+Vector3.up*.95f);
             if(combatAudio==null){combatAudio=Sound(gameObject,NoiseClip("Combat drone",5,0),.35f,true,0);hitAudio=Sound(gameObject,NoiseClip("Impact",.24f,2),.75f,false,0);}
             combatAudio.Play();
