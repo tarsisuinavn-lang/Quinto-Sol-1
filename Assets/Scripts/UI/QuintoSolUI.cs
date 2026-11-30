@@ -86,6 +86,19 @@ public class QuintoSolUI : MonoBehaviour
     readonly Color moss = new Color32(139,148,103,255);
     readonly Color brown = new Color32(75,56,34,255);
 
+    CanvasGroup uiFade;
+    AudioSource uiAudio;
+    AudioClip uiMove,uiConfirm;
+    bool uiShown;
+    float uiFadeStart;
+    AudioClip MakeUITone(string name,float hz,float duration)
+    {
+        int rate=22050,n=Mathf.RoundToInt(rate*duration);var samples=new float[n];
+        for(int i=0;i<n;i++){float t=i/(float)rate;float envelope=Mathf.Min(1,t/.008f)*Mathf.Pow(1-i/(float)n,2);samples[i]=Mathf.Sin(2*Mathf.PI*hz*t)*envelope*.22f;}
+        var clip=AudioClip.Create(name,n,1,rate,false);clip.SetData(samples,0);return clip;
+    }
+    void UISound(bool confirm){if(uiAudio!=null)uiAudio.PlayOneShot(confirm?uiConfirm:uiMove,.55f);}
+    void LateUpdate(){if(uiFade!=null)uiFade.alpha=Mathf.Lerp(.35f,1,Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.unscaledTime-uiFadeStart)/.18f)));}
     void Start()
     {
         english=PlayerPrefs.GetInt("QS.Language",0)==1;
@@ -102,6 +115,9 @@ public class QuintoSolUI : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920,1080);
         root = go.GetComponent<RectTransform>();
+        uiFade=go.AddComponent<CanvasGroup>();
+        uiAudio=gameObject.AddComponent<AudioSource>();uiAudio.playOnAwake=false;uiAudio.spatialBlend=0;
+        uiMove=MakeUITone("UI selection",220,.065f);uiConfirm=MakeUITone("UI confirm",330,.13f);
         Show(ScreenId.Main);
     }
 
@@ -231,7 +247,7 @@ public class QuintoSolUI : MonoBehaviour
             var image=go.GetComponent<RawImage>();image.texture=texture;image.raycastTarget=false;
         }else Label(target,name.Substring(0,1),Vector2.zero,Vector2.one,size,bone);
     }
-    void OnDestroy(){foreach(var texture in portraitCache.Values)if(texture!=null)Destroy(texture);}
+    void OnDestroy(){if(uiMove!=null)Destroy(uiMove);if(uiConfirm!=null)Destroy(uiConfirm);foreach(var texture in portraitCache.Values)if(texture!=null)Destroy(texture);}
 
     void BuildDialogue(bool mateo)
     {
@@ -451,6 +467,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     Text lootPrompt;
     void Show(ScreenId next)
     {
+        if(uiFade!=null&&(!uiShown||screen!=next)){uiShown=true;uiFadeStart=Time.unscaledTime;uiFade.alpha=.35f;}
         survivalLabel=null;lootPrompt=null;batteryLabel=null;sanityLabel=null;sanityShade=null;
         StopPrologue();
         SetPaused(next==ScreenId.Pause||(next==ScreenId.Settings&&settingsReturn==ScreenId.Pause));
@@ -1145,8 +1162,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             }return;
         }
         if(choices.Count==0)return;
-        if(k.upArrowKey.wasPressedThisFrame||k.wKey.wasPressedThisFrame||(screen==ScreenId.Combat&&(k.leftArrowKey.wasPressedThisFrame||k.aKey.wasPressedThisFrame))){selected=(selected+choices.Count-1)%choices.Count;Highlight();}
-        else if(k.downArrowKey.wasPressedThisFrame||k.sKey.wasPressedThisFrame||(screen==ScreenId.Combat&&(k.rightArrowKey.wasPressedThisFrame||k.dKey.wasPressedThisFrame))){selected=(selected+1)%choices.Count;Highlight();}
-        else if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)actions[selected]();
+        if(k.upArrowKey.wasPressedThisFrame||k.wKey.wasPressedThisFrame||(screen==ScreenId.Combat&&(k.leftArrowKey.wasPressedThisFrame||k.aKey.wasPressedThisFrame))){selected=(selected+choices.Count-1)%choices.Count;UISound(false);Highlight();}
+        else if(k.downArrowKey.wasPressedThisFrame||k.sKey.wasPressedThisFrame||(screen==ScreenId.Combat&&(k.rightArrowKey.wasPressedThisFrame||k.dKey.wasPressedThisFrame))){selected=(selected+1)%choices.Count;UISound(false);Highlight();}
+        else if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){UISound(true);actions[selected]();}
     }
 }
