@@ -1,0 +1,747 @@
+fileFormatVersion: 2
+guid: c1311304064145e42b8cb4d22d376ff4
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bolso
+    second: {fileID: -1563534803511236001, guid: ee4f5840212644647bf87678a18ad8f8, type: 3}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cabello
+    second: {fileID: -567439441020396257, guid: 576d0df37d976d24fae2705c7ab068d3, type: 3}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Camiseta
+    second: {fileID: -7204663472944504082, guid: 65d86ee40eb65fb4da373237af04e4ba, type: 3}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chaqueta
+    second: {fileID: -6871363785969378338, guid: 789b07aa60220c145b3e741e7a8ddfeb, type: 3}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mezclilla
+    second: {fileID: 2100000, guid: 8aff720e628186e4c999baa717360048, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ojos
+    second: {fileID: -2229512858758383917, guid: 789b07aa60220c145b3e741e7a8ddfeb, type: 3}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Piel
+    second: {fileID: -2474701433120207698, guid: 7ffba8828ead907409a98b8e89c48044, type: 3}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Suela
+    second: {fileID: 2100000, guid: c836f1254f0528f44a2b59eb44ee4b74, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tenis
+    second: {fileID: 7672591997610065502, guid: 7ffba8828ead907409a98b8e89c48044, type: 3}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 3
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: Protagonista_ROOT_Rig|Protagonista_ROOT_Attack
+      takeName: Protagonista_ROOT_Rig|Protagonista_ROOT_Attack
+      internalID: 7597733366538210746
+      firstFrame: 0
+      lastFrame: 24
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Protagonista_ROOT_Rig|Protagonista_ROOT_Death
+      takeName: Protagonista_ROOT_Rig|Protagonista_ROOT_Death
+      internalID: 3728273167971218421
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Protagonista_ROOT_Rig|Protagonista_ROOT_Guard
+      takeName: Protagonista_ROOT_Rig|Protagonista_ROOT_Guard
+      internalID: 7435088010249189035
+      firstFrame: 0
+      lastFrame: 30
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Protagonista_ROOT_Rig|Protagonista_ROOT_Heal
+      takeName: Protagonista_ROOT_Rig|Protagonista_ROOT_Heal
+      internalID: 6569789373678256195
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Protagonista_ROOT_Rig|Protagonista_ROOT_Hit
+      takeName: Protagonista_ROOT_Rig|Protagonista_ROOT_Hit
+      internalID: 417991436883578117
+      firstFrame: 0
+      lastFrame: 15
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Protagonista_ROOT_Rig|Protagonista_ROOT_Idle
+      takeName: Protagonista_ROOT_Rig|Protagonista_ROOT_Idle
+      internalID: -2156709410619595304
+      firstFrame: 0
+      lastFrame: 90
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Protagonista_ROOT_Rig|Protagonista_ROOT_Run
+      takeName: Protagonista_ROOT_Rig|Protagonista_ROOT_Run
+      internalID: 2494538741963980604
+      firstFrame: 0
+      lastFrame: 21
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Protagonista_ROOT_Rig|Protagonista_ROOT_Sneak
+      takeName: Protagonista_ROOT_Rig|Protagonista_ROOT_Sneak
+      internalID: -8172937311866706651
+      firstFrame: 0
+      lastFrame: 45
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Protagonista_ROOT_Rig|Protagonista_ROOT_Walk
+      takeName: Protagonista_ROOT_Rig|Protagonista_ROOT_Walk
+      internalID: 6406861024935901256
+      firstFrame: 0
+      lastFrame: 30
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton:
+    - name: Protagonista(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Camera
+      parentName: Protagonista(Clone)
+      position: {x: -7.3588915, y: 4.958309, z: 6.925791}
+      rotation: {x: 0.09062847, y: 0.89379627, z: -0.20997298, w: 0.3857799}
+      scale: {x: 100, y: 100.00001, z: 99.99999}
+    - name: Light
+      parentName: Protagonista(Clone)
+      position: {x: -4.0762453, y: 5.903862, z: -1.005454}
+      rotation: {x: 0.52327543, y: -0.34203392, z: 0.72694236, w: 0.28416622}
+      scale: {x: 100.00001, y: 100, z: 100}
+    - name: Protagonista_ROOT
+      parentName: Protagonista(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Boca
+      parentName: Protagonista_ROOT
+      position: {x: -0, y: 1.535, z: 0.112}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Bolso
+      parentName: Protagonista_ROOT
+      position: {x: -0.25, y: 0.90999997, z: 0.02}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Cabello base
+      parentName: Protagonista_ROOT
+      position: {x: -0, y: 1.7199999, z: -0.024999999}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Cabeza
+      parentName: Protagonista_ROOT
+      position: {x: -0, y: 1.61, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Cadera
+      parentName: Protagonista_ROOT
+      position: {x: -0, y: 0.88, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Camiseta visible
+      parentName: Protagonista_ROOT
+      position: {x: -0, y: 1.17, z: 0.128}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Ceja
+      parentName: Protagonista_ROOT
+      position: {x: 0.057999995, y: 1.66, z: 0.12}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Ceja.001
+      parentName: Protagonista_ROOT
+      position: {x: -0.057999995, y: 1.66, z: 0.12}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Correa
+      parentName: Protagonista_ROOT
+      position: {x: -0.034999993, y: 1.1800001, z: 0.16}
+      rotation: {x: 0.25815192, y: -0.65829897, z: 0.25815192, w: 0.658299}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Cuello
+      parentName: Protagonista_ROOT
+      position: {x: -0, y: 1.425, z: 0}
+      rotation: {x: -0.000000053385076, y: 0.7071068, z: 0.70710677, w: 0.00000005338508}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Manga inferior
+      parentName: Protagonista_ROOT
+      position: {x: 0.505, y: 1.03, z: 0}
+      rotation: {x: 0.29992318, y: 0.6403484, z: -0.29992312, w: 0.6403485}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Manga inferior.001
+      parentName: Protagonista_ROOT
+      position: {x: -0.505, y: 1.03, z: 0}
+      rotation: {x: 0.29992318, y: -0.6403484, z: 0.29992312, w: 0.6403485}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Manga superior
+      parentName: Protagonista_ROOT
+      position: {x: 0.325, y: 1.23, z: 0}
+      rotation: {x: 0.2781746, y: 0.6500914, z: -0.27817455, w: 0.6500915}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Manga superior.001
+      parentName: Protagonista_ROOT
+      position: {x: -0.325, y: 1.23, z: 0}
+      rotation: {x: 0.2781746, y: -0.6500914, z: 0.27817455, w: 0.6500915}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Mano
+      parentName: Protagonista_ROOT
+      position: {x: 0.61, y: 0.9, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Mano.001
+      parentName: Protagonista_ROOT
+      position: {x: -0.61, y: 0.9, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Mechon
+      parentName: Protagonista_ROOT
+      position: {x: 0.129, y: 1.745, z: 0.081999995}
+      rotation: {x: -0.6868397, y: 0.16808115, z: -0.16808116, w: 0.68683964}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Mechon.001
+      parentName: Protagonista_ROOT
+      position: {x: 0.086, y: 1.763, z: 0.081999995}
+      rotation: {x: -0.6980751, y: 0.112655, z: -0.112654984, w: 0.6980751}
+      scale: {x: 100.00001, y: 100, z: 100.00001}
+    - name: Mechon.002
+      parentName: Protagonista_ROOT
+      position: {x: 0.043, y: 1.745, z: 0.081999995}
+      rotation: {x: -0.7048452, y: 0.056508217, z: -0.056508224, w: 0.7048453}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Mechon.003
+      parentName: Protagonista_ROOT
+      position: {x: -0, y: 1.763, z: 0.081999995}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Mechon.004
+      parentName: Protagonista_ROOT
+      position: {x: -0.043, y: 1.745, z: 0.081999995}
+      rotation: {x: -0.7048452, y: -0.056508217, z: 0.056508224, w: 0.7048453}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Mechon.005
+      parentName: Protagonista_ROOT
+      position: {x: -0.086, y: 1.763, z: 0.081999995}
+      rotation: {x: -0.6980751, y: -0.112655, z: 0.112654984, w: 0.6980751}
+      scale: {x: 100.00001, y: 100, z: 100.00001}
+    - name: Mechon.006
+      parentName: Protagonista_ROOT
+      position: {x: -0.129, y: 1.745, z: 0.081999995}
+      rotation: {x: -0.6868397, y: -0.16808115, z: 0.16808116, w: 0.68683964}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Muslo
+      parentName: Protagonista_ROOT
+      position: {x: 0.14, y: 0.675, z: 0}
+      rotation: {x: -0.000000084293696, y: 0.7071068, z: -0.7071067, w: 0.000000022476453}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Muslo.001
+      parentName: Protagonista_ROOT
+      position: {x: -0.14, y: 0.675, z: 0}
+      rotation: {x: -0.000000084293696, y: 0.7071068, z: -0.7071067, w: 0.000000022476453}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Nariz
+      parentName: Protagonista_ROOT
+      position: {x: -0, y: 1.5849999, z: 0.133}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Ojo
+      parentName: Protagonista_ROOT
+      position: {x: 0.057999995, y: 1.625, z: 0.119}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Ojo.001
+      parentName: Protagonista_ROOT
+      position: {x: -0.057999995, y: 1.625, z: 0.119}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Oreja
+      parentName: Protagonista_ROOT
+      position: {x: 0.15, y: 1.5999999, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Oreja.001
+      parentName: Protagonista_ROOT
+      position: {x: -0.15, y: 1.5999999, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Pantorrilla
+      parentName: Protagonista_ROOT
+      position: {x: 0.14, y: 0.31, z: 0}
+      rotation: {x: -0.000000084293696, y: 0.7071068, z: -0.7071067, w: 0.000000022476453}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Pantorrilla.001
+      parentName: Protagonista_ROOT
+      position: {x: -0.14, y: 0.31, z: 0}
+      rotation: {x: -0.000000084293696, y: 0.7071068, z: -0.7071067, w: 0.000000022476453}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Protagonista_ROOT_Rig
+      parentName: Protagonista_ROOT
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hips
+      parentName: Protagonista_ROOT_Rig
+      position: {x: -0, y: 0, z: 0.0082}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Spine
+      parentName: Hips
+      position: {x: -0, y: 0.0017000001, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Chest
+      parentName: Spine
+      position: {x: -0, y: 0.0017999994, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Neck
+      parentName: Chest
+      position: {x: -0, y: 0.0019000005, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Head
+      parentName: Neck
+      position: {x: -0, y: 0.0012999999, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Head_end
+      parentName: Head
+      position: {x: -0, y: 0.0030999994, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperArm.L
+      parentName: Chest
+      position: {x: -0.0021, y: 0.0017000007, z: 0}
+      rotation: {x: 0.66876966, y: -0.63741714, z: -0.2770134, w: -0.2640268}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: LowerArm.L
+      parentName: UpperArm.L
+      position: {x: -0, y: 0.0031112693, z: 1.4901161e-10}
+      rotation: {x: -0.010904074, y: 0.04530856, z: -0.011940271, w: 0.99884224}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Hand.L
+      parentName: LowerArm.L
+      position: {x: -2.2351728e-11, y: 0.002343074, z: 2.7120114e-10}
+      rotation: {x: 0.007822343, y: -0.012044738, z: 0.00916019, w: 0.9998549}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: Hand.L_end
+      parentName: Hand.L
+      position: {x: -0, y: 0.0010630144, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperArm.R
+      parentName: Chest
+      position: {x: 0.0021, y: 0.0017000007, z: 0}
+      rotation: {x: 0.66876966, y: 0.63741714, z: 0.2770134, w: -0.2640268}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: LowerArm.R
+      parentName: UpperArm.R
+      position: {x: -0, y: 0.0031112693, z: 1.4901161e-10}
+      rotation: {x: -0.010904074, y: -0.04530856, z: 0.011940271, w: 0.99884224}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Hand.R
+      parentName: LowerArm.R
+      position: {x: 2.2351728e-11, y: 0.002343074, z: 2.7120114e-10}
+      rotation: {x: 0.007822343, y: 0.012044738, z: -0.00916019, w: 0.9998549}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: Hand.R_end
+      parentName: Hand.R
+      position: {x: -0, y: 0.0010630144, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperLeg.L
+      parentName: Hips
+      position: {x: -0.00135, y: 0.0006, z: 0}
+      rotation: {x: 1, y: -2.6765506e-24, z: 0.00000004371139, w: 6.123234e-17}
+      scale: {x: 1, y: 1, z: 1}
+    - name: LowerLeg.L
+      parentName: UpperLeg.L
+      position: {x: -0, y: 0.0038999997, z: 0}
+      rotation: {x: 0, y: -0.00000004371139, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.L
+      parentName: LowerLeg.L
+      position: {x: -0, y: 0.0035, z: 0}
+      rotation: {x: -0.52573115, y: 0, z: -0, w: 0.8506508}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.L_end
+      parentName: Foot.L
+      position: {x: -0, y: 0.0017888542, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperLeg.R
+      parentName: Hips
+      position: {x: 0.00135, y: 0.0006, z: 0}
+      rotation: {x: 1, y: -2.6765506e-24, z: 0.00000004371139, w: 6.123234e-17}
+      scale: {x: 1, y: 1, z: 1}
+    - name: LowerLeg.R
+      parentName: UpperLeg.R
+      position: {x: -0, y: 0.0038999997, z: 0}
+      rotation: {x: 0, y: -0.00000004371139, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.R
+      parentName: LowerLeg.R
+      position: {x: -0, y: 0.0035, z: 0}
+      rotation: {x: -0.52573115, y: 0, z: -0, w: 0.8506508}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.R_end
+      parentName: Foot.R
+      position: {x: -0, y: 0.0017888542, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Solapa bolso
+      parentName: Protagonista_ROOT
+      position: {x: -0.25, y: 0.97999996, z: 0.125}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Suela
+      parentName: Protagonista_ROOT
+      position: {x: 0.14, y: 0.035, z: 0.065}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Suela.001
+      parentName: Protagonista_ROOT
+      position: {x: -0.14, y: 0.035, z: 0.065}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Tenis
+      parentName: Protagonista_ROOT
+      position: {x: 0.14, y: 0.095, z: 0.065}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Tenis.001
+      parentName: Protagonista_ROOT
+      position: {x: -0.14, y: 0.095, z: 0.065}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Torso
+      parentName: Protagonista_ROOT
+      position: {x: -0, y: 1.17, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 1
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

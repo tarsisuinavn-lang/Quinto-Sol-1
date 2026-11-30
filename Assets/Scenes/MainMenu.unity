@@ -367,6 +367,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 766889613210bbe4aae717a0b574754a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuintoSolUI
+  officialFont: {fileID: 0}
+  chapterArt:
+  - {fileID: 21300000, guid: ced238a22fdc6a446ad6d36ac4c406ad, type: 3}
+  - {fileID: 21300000, guid: ced238a22fdc6a446ad6d36ac4c406ad, type: 3}
+  - {fileID: 21300000, guid: 25b8c1c0070ed214aa044ade1f70b929, type: 3}
+  - {fileID: 21300000, guid: 37b053cdcce59bc4299a69bc6f7ab90a, type: 3}
+  - {fileID: 21300000, guid: bcf26cbdc5629284cb35d043d339f9aa, type: 3}
+  prologueFrames: []
+  engineSound: {fileID: 0}
+  crashSound: {fileID: 0}
 --- !u!4 &1516044798
 Transform:
   m_ObjectHideFlags: 0

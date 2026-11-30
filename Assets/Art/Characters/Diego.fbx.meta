@@ -1,0 +1,692 @@
+fileFormatVersion: 2
+guid: 65d86ee40eb65fb4da373237af04e4ba
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 3
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: Diego_ROOT_Rig|Diego_ROOT_Attack
+      takeName: Diego_ROOT_Rig|Diego_ROOT_Attack
+      internalID: -1785736046759140784
+      firstFrame: 0
+      lastFrame: 24
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Diego_ROOT_Rig|Diego_ROOT_Death
+      takeName: Diego_ROOT_Rig|Diego_ROOT_Death
+      internalID: -948059855355231689
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Diego_ROOT_Rig|Diego_ROOT_Guard
+      takeName: Diego_ROOT_Rig|Diego_ROOT_Guard
+      internalID: -1118701376848327676
+      firstFrame: 0
+      lastFrame: 30
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Diego_ROOT_Rig|Diego_ROOT_Heal
+      takeName: Diego_ROOT_Rig|Diego_ROOT_Heal
+      internalID: 2584143463652865699
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Diego_ROOT_Rig|Diego_ROOT_Hit
+      takeName: Diego_ROOT_Rig|Diego_ROOT_Hit
+      internalID: 8864687325358903357
+      firstFrame: 0
+      lastFrame: 15
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Diego_ROOT_Rig|Diego_ROOT_Idle
+      takeName: Diego_ROOT_Rig|Diego_ROOT_Idle
+      internalID: -8402804668619162467
+      firstFrame: 0
+      lastFrame: 90
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Diego_ROOT_Rig|Diego_ROOT_Run
+      takeName: Diego_ROOT_Rig|Diego_ROOT_Run
+      internalID: 7358086204430382510
+      firstFrame: 0
+      lastFrame: 21
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Diego_ROOT_Rig|Diego_ROOT_Sneak
+      takeName: Diego_ROOT_Rig|Diego_ROOT_Sneak
+      internalID: 1995518009497684796
+      firstFrame: 0
+      lastFrame: 45
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Diego_ROOT_Rig|Diego_ROOT_Walk
+      takeName: Diego_ROOT_Rig|Diego_ROOT_Walk
+      internalID: -6716166971904430236
+      firstFrame: 0
+      lastFrame: 30
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton:
+    - name: Diego(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Camera
+      parentName: Diego(Clone)
+      position: {x: -7.3588915, y: 4.958309, z: 6.925791}
+      rotation: {x: 0.09062847, y: 0.89379627, z: -0.20997298, w: 0.3857799}
+      scale: {x: 100, y: 100.00001, z: 99.99999}
+    - name: Diego_ROOT
+      parentName: Diego(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Antebrazo
+      parentName: Diego_ROOT
+      position: {x: 0.5454, y: 1.03, z: 0}
+      rotation: {x: 0.29021406, y: 0.65163547, z: -0.3091196, w: 0.6289611}
+      scale: {x: 108.00001, y: 104.795204, z: 103.3536}
+    - name: Diego Antebrazo.001
+      parentName: Diego_ROOT
+      position: {x: -0.5454, y: 1.03, z: 0}
+      rotation: {x: 0.29021406, y: -0.65163547, z: 0.3091196, w: 0.6289611}
+      scale: {x: 108.00001, y: 104.795204, z: 103.3536}
+    - name: Diego Boca
+      parentName: Diego_ROOT
+      position: {x: -0, y: 1.535, z: 0.1296}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Bolsillo
+      parentName: Diego_ROOT
+      position: {x: 0.14040002, y: 1.04, z: 0.15120003}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Bolsillo.001
+      parentName: Diego_ROOT
+      position: {x: -0.14040002, y: 1.04, z: 0.15120003}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Brazo superior
+      parentName: Diego_ROOT
+      position: {x: 0.3456, y: 1.23, z: 0}
+      rotation: {x: 0.2600379, y: 0.6635831, z: -0.28084093, w: 0.64278}
+      scale: {x: 108.00001, y: 104.0769, z: 104.0769}
+    - name: Diego Brazo superior.001
+      parentName: Diego_ROOT
+      position: {x: -0.3456, y: 1.23, z: 0}
+      rotation: {x: 0.2600379, y: -0.6635831, z: 0.28084093, w: 0.64278}
+      scale: {x: 108.00001, y: 104.0769, z: 104.0769}
+    - name: Diego Cabello
+      parentName: Diego_ROOT
+      position: {x: -0, y: 1.7199999, z: -0.027}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Cabeza
+      parentName: Diego_ROOT
+      position: {x: -0, y: 1.61, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Cadera
+      parentName: Diego_ROOT
+      position: {x: -0, y: 0.88, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Camiseta
+      parentName: Diego_ROOT
+      position: {x: -0, y: 1.17, z: 0.14040002}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Ceja
+      parentName: Diego_ROOT
+      position: {x: 0.062640004, y: 1.66, z: 0.1296}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Ceja.001
+      parentName: Diego_ROOT
+      position: {x: -0.062640004, y: 1.66, z: 0.1296}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Cuello
+      parentName: Diego_ROOT
+      position: {x: -0, y: 1.425, z: 0}
+      rotation: {x: -0.000000053385076, y: 0.7071068, z: 0.70710677, w: 0.00000005338508}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Mano
+      parentName: Diego_ROOT
+      position: {x: 0.6588001, y: 0.9, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Mano.001
+      parentName: Diego_ROOT
+      position: {x: -0.6588001, y: 0.9, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Mechon
+      parentName: Diego_ROOT
+      position: {x: 0.11880001, y: 1.735, z: 0.0864}
+      rotation: {x: -0.696788, y: 0.113314375, z: -0.09846746, w: 0.7013918}
+      scale: {x: 107.32512, y: 108.00001, z: 100.72398}
+    - name: Diego Mechon.001
+      parentName: Diego_ROOT
+      position: {x: 0.059400003, y: 1.735, z: 0.0864}
+      rotation: {x: -0.7044919, y: 0.05711778, z: -0.049138512, w: 0.7057012}
+      scale: {x: 107.82783, y: 108.00001, z: 100.18562}
+    - name: Diego Mechon.002
+      parentName: Diego_ROOT
+      position: {x: -0, y: 1.735, z: 0.0864}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Mechon.003
+      parentName: Diego_ROOT
+      position: {x: -0.059400003, y: 1.735, z: 0.0864}
+      rotation: {x: -0.7044919, y: -0.05711778, z: 0.049138512, w: 0.7057012}
+      scale: {x: 107.82783, y: 108.00001, z: 100.18562}
+    - name: Diego Mechon.004
+      parentName: Diego_ROOT
+      position: {x: -0.11880001, y: 1.735, z: 0.0864}
+      rotation: {x: -0.696788, y: -0.113314375, z: 0.09846746, w: 0.7013918}
+      scale: {x: 107.32512, y: 108.00001, z: 100.72398}
+    - name: Diego Muslo
+      parentName: Diego_ROOT
+      position: {x: 0.14040002, y: 0.685, z: 0}
+      rotation: {x: -0.00000008667481, y: 0.7071068, z: -0.7071067, w: 0.00000002009534}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Muslo.001
+      parentName: Diego_ROOT
+      position: {x: -0.14040002, y: 0.685, z: 0}
+      rotation: {x: -0.00000008667481, y: 0.7071068, z: -0.7071067, w: 0.00000002009534}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Nariz
+      parentName: Diego_ROOT
+      position: {x: -0, y: 1.5849999, z: 0.14364001}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Ojo
+      parentName: Diego_ROOT
+      position: {x: 0.062640004, y: 1.625, z: 0.12852001}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Ojo.001
+      parentName: Diego_ROOT
+      position: {x: -0.062640004, y: 1.625, z: 0.12852001}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Oreja
+      parentName: Diego_ROOT
+      position: {x: 0.162, y: 1.5999999, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Oreja.001
+      parentName: Diego_ROOT
+      position: {x: -0.162, y: 1.5999999, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Pantorrilla
+      parentName: Diego_ROOT
+      position: {x: 0.14040002, y: 0.315, z: 0}
+      rotation: {x: -0.00000008667481, y: 0.7071068, z: -0.7071067, w: 0.00000002009534}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Pantorrilla.001
+      parentName: Diego_ROOT
+      position: {x: -0.14040002, y: 0.315, z: 0}
+      rotation: {x: -0.00000008667481, y: 0.7071068, z: -0.7071067, w: 0.00000002009534}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Suela
+      parentName: Diego_ROOT
+      position: {x: 0.14040002, y: 0.035, z: 0.07020001}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Suela.001
+      parentName: Diego_ROOT
+      position: {x: -0.14040002, y: 0.035, z: 0.07020001}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Tenis
+      parentName: Diego_ROOT
+      position: {x: 0.14040002, y: 0.095, z: 0.07020001}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Tenis.001
+      parentName: Diego_ROOT
+      position: {x: -0.14040002, y: 0.095, z: 0.07020001}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Torso
+      parentName: Diego_ROOT
+      position: {x: -0, y: 1.17, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 108.00001, y: 108.00001, z: 100}
+    - name: Diego Tubo
+      parentName: Diego_ROOT
+      position: {x: -0.008, y: 0, z: 0.0049}
+      rotation: {x: 0, y: 0, z: 1, w: 0.0000000754979}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Diego_ROOT_Rig
+      parentName: Diego_ROOT
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hips
+      parentName: Diego_ROOT_Rig
+      position: {x: -0, y: 0, z: 0.0082}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Spine
+      parentName: Hips
+      position: {x: -0, y: 0.0017000001, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Chest
+      parentName: Spine
+      position: {x: -0, y: 0.0017999994, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Neck
+      parentName: Chest
+      position: {x: -0, y: 0.0019000005, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Head
+      parentName: Neck
+      position: {x: -0, y: 0.0012999999, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Head_end
+      parentName: Head
+      position: {x: -0, y: 0.0030999994, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperArm.L
+      parentName: Chest
+      position: {x: -0.0021, y: 0.0017000007, z: 0}
+      rotation: {x: 0.68149716, y: -0.62379086, z: -0.2822853, w: -0.25838262}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: LowerArm.L
+      parentName: UpperArm.L
+      position: {x: -0, y: 0.0031112693, z: 1.4901161e-10}
+      rotation: {x: -0.001217753, y: 0.0453144, z: -0.0013334457, w: 0.99897116}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Hand.L
+      parentName: LowerArm.L
+      position: {x: -2.2351728e-11, y: 0.002343074, z: 2.7120114e-10}
+      rotation: {x: 0.007822343, y: -0.012044738, z: 0.00916019, w: 0.9998549}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: Hand.L_end
+      parentName: Hand.L
+      position: {x: -0, y: 0.0010630144, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperArm.R
+      parentName: Chest
+      position: {x: 0.0021, y: 0.0017000007, z: 0}
+      rotation: {x: 0.68149716, y: 0.62379086, z: 0.2822853, w: -0.25838262}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: LowerArm.R
+      parentName: UpperArm.R
+      position: {x: -0, y: 0.0031112693, z: 1.4901161e-10}
+      rotation: {x: -0.001217753, y: -0.0453144, z: 0.0013334457, w: 0.99897116}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Hand.R
+      parentName: LowerArm.R
+      position: {x: 2.2351728e-11, y: 0.002343074, z: 2.7120114e-10}
+      rotation: {x: 0.007822343, y: 0.012044738, z: -0.00916019, w: 0.9998549}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: Hand.R_end
+      parentName: Hand.R
+      position: {x: -0, y: 0.0010630144, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperLeg.L
+      parentName: Hips
+      position: {x: -0.00135, y: 0.0006, z: 0}
+      rotation: {x: 1, y: -2.6765506e-24, z: 0.00000004371139, w: 6.123234e-17}
+      scale: {x: 1, y: 1, z: 1}
+    - name: LowerLeg.L
+      parentName: UpperLeg.L
+      position: {x: -0, y: 0.0038999997, z: 0}
+      rotation: {x: 0, y: -0.00000004371139, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.L
+      parentName: LowerLeg.L
+      position: {x: -0, y: 0.0035, z: 0}
+      rotation: {x: -0.52573115, y: 0, z: -0, w: 0.8506508}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.L_end
+      parentName: Foot.L
+      position: {x: -0, y: 0.0017888542, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperLeg.R
+      parentName: Hips
+      position: {x: 0.00135, y: 0.0006, z: 0}
+      rotation: {x: 1, y: -2.6765506e-24, z: 0.00000004371139, w: 6.123234e-17}
+      scale: {x: 1, y: 1, z: 1}
+    - name: LowerLeg.R
+      parentName: UpperLeg.R
+      position: {x: -0, y: 0.0038999997, z: 0}
+      rotation: {x: 0, y: -0.00000004371139, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.R
+      parentName: LowerLeg.R
+      position: {x: -0, y: 0.0035, z: 0}
+      rotation: {x: -0.52573115, y: 0, z: -0, w: 0.8506508}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.R_end
+      parentName: Foot.R
+      position: {x: -0, y: 0.0017888542, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Light
+      parentName: Diego(Clone)
+      position: {x: -4.0762453, y: 5.903862, z: -1.005454}
+      rotation: {x: 0.52327543, y: -0.34203392, z: 0.72694236, w: 0.28416622}
+      scale: {x: 100.00001, y: 100, z: 100}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 1
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

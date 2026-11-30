@@ -1,0 +1,702 @@
+fileFormatVersion: 2
+guid: 7ffba8828ead907409a98b8e89c48044
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 3
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: Valeria_ROOT_Rig|Valeria_ROOT_Attack
+      takeName: Valeria_ROOT_Rig|Valeria_ROOT_Attack
+      internalID: 8459877481588395108
+      firstFrame: 0
+      lastFrame: 24
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Valeria_ROOT_Rig|Valeria_ROOT_Death
+      takeName: Valeria_ROOT_Rig|Valeria_ROOT_Death
+      internalID: -7836697195778914260
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Valeria_ROOT_Rig|Valeria_ROOT_Guard
+      takeName: Valeria_ROOT_Rig|Valeria_ROOT_Guard
+      internalID: -7369937497777906926
+      firstFrame: 0
+      lastFrame: 30
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Valeria_ROOT_Rig|Valeria_ROOT_Heal
+      takeName: Valeria_ROOT_Rig|Valeria_ROOT_Heal
+      internalID: -797967472014124346
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Valeria_ROOT_Rig|Valeria_ROOT_Hit
+      takeName: Valeria_ROOT_Rig|Valeria_ROOT_Hit
+      internalID: -7447045589640091304
+      firstFrame: 0
+      lastFrame: 15
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Valeria_ROOT_Rig|Valeria_ROOT_Idle
+      takeName: Valeria_ROOT_Rig|Valeria_ROOT_Idle
+      internalID: 3938121524002139629
+      firstFrame: 0
+      lastFrame: 90
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Valeria_ROOT_Rig|Valeria_ROOT_Run
+      takeName: Valeria_ROOT_Rig|Valeria_ROOT_Run
+      internalID: 951292202398385095
+      firstFrame: 0
+      lastFrame: 21
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Valeria_ROOT_Rig|Valeria_ROOT_Sneak
+      takeName: Valeria_ROOT_Rig|Valeria_ROOT_Sneak
+      internalID: -7319482024063289381
+      firstFrame: 0
+      lastFrame: 45
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Valeria_ROOT_Rig|Valeria_ROOT_Walk
+      takeName: Valeria_ROOT_Rig|Valeria_ROOT_Walk
+      internalID: -4804352729169642561
+      firstFrame: 0
+      lastFrame: 30
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton:
+    - name: Valeria(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Camera
+      parentName: Valeria(Clone)
+      position: {x: -7.3588915, y: 4.958309, z: 6.925791}
+      rotation: {x: 0.09062847, y: 0.89379627, z: -0.20997298, w: 0.3857799}
+      scale: {x: 100, y: 100.00001, z: 99.99999}
+    - name: Light
+      parentName: Valeria(Clone)
+      position: {x: -4.0762453, y: 5.903862, z: -1.005454}
+      rotation: {x: 0.52327543, y: -0.34203392, z: 0.72694236, w: 0.28416622}
+      scale: {x: 100.00001, y: 100, z: 100}
+    - name: Valeria_ROOT
+      parentName: Valeria(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Antebrazo
+      parentName: Valeria_ROOT
+      position: {x: 0.4545, y: 0.92364126, z: 0}
+      rotation: {x: 0.29946288, y: 0.6408901, z: -0.30035526, w: 0.6398192}
+      scale: {x: 90, y: 89.86649, z: 89.80769}
+    - name: Valeria Antebrazo.001
+      parentName: Valeria_ROOT
+      position: {x: -0.4545, y: 0.92364126, z: 0}
+      rotation: {x: 0.29946288, y: -0.6408901, z: 0.30035526, w: 0.6398192}
+      scale: {x: 90, y: 89.86649, z: 89.80769}
+    - name: Valeria Boca
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 1.3764945, z: 0.10799999}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Bolsillo
+      parentName: Valeria_ROOT
+      position: {x: 0.116999984, y: 0.9326086, z: 0.12600002}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Bolsillo.001
+      parentName: Valeria_ROOT
+      position: {x: -0.116999984, y: 0.9326086, z: 0.12600002}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Brazo superior
+      parentName: Valeria_ROOT
+      position: {x: 0.288, y: 1.1029892, z: 0}
+      rotation: {x: 0.27009684, y: 0.6537764, z: -0.27107906, w: 0.65279424}
+      scale: {x: 90, y: 89.837105, z: 89.837105}
+    - name: Valeria Brazo superior.001
+      parentName: Valeria_ROOT
+      position: {x: -0.288, y: 1.1029892, z: 0}
+      rotation: {x: 0.27009684, y: -0.6537764, z: 0.27107906, w: 0.65279424}
+      scale: {x: 90, y: 89.837105, z: 89.837105}
+    - name: Valeria Cabello
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 1.5423913, z: -0.022499999}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Cabello posterior
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 1.3899456, z: -0.08549999}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Cabeza
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 1.44375, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Cadera
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 0.78913045, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Camiseta
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 1.0491847, z: 0.116999984}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Ceja
+      parentName: Valeria_ROOT
+      position: {x: 0.052199997, y: 1.4885869, z: 0.10799999}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Ceja.001
+      parentName: Valeria_ROOT
+      position: {x: -0.052199997, y: 1.4885869, z: 0.10799999}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Cuello
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 1.2778533, z: 0}
+      rotation: {x: -0.000000053385076, y: 0.7071068, z: 0.70710677, w: 0.00000005338508}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Hoja cuchillo
+      parentName: Valeria_ROOT
+      position: {x: -0.008, y: 0, z: 0.0038999997}
+      rotation: {x: 0, y: 0, z: 1, w: 0.0000000754979}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Valeria Mango cuchillo
+      parentName: Valeria_ROOT
+      position: {x: -0.008, y: 0, z: 0.0022}
+      rotation: {x: 0, y: 0, z: 1, w: 0.0000000754979}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Valeria Mano
+      parentName: Valeria_ROOT
+      position: {x: 0.549, y: 0.8070652, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Mano.001
+      parentName: Valeria_ROOT
+      position: {x: -0.549, y: 0.8070652, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Mechon
+      parentName: Valeria_ROOT
+      position: {x: 0.09900001, y: 1.5558424, z: 0.072}
+      rotation: {x: -0.6990583, y: 0.10601926, z: -0.10531915, w: 0.69927484}
+      scale: {x: 89.97157, y: 90, z: 89.70244}
+    - name: Valeria Mechon.001
+      parentName: Valeria_ROOT
+      position: {x: 0.049500003, y: 1.5558424, z: 0.072}
+      rotation: {x: -0.70509046, y: 0.053171653, z: -0.052795615, w: 0.70514745}
+      scale: {x: 89.99273, y: 90, z: 89.681206}
+    - name: Valeria Mechon.002
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 1.5558424, z: 0.072}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Mechon.003
+      parentName: Valeria_ROOT
+      position: {x: -0.049500003, y: 1.5558424, z: 0.072}
+      rotation: {x: -0.70509046, y: -0.053171653, z: 0.052795615, w: 0.70514745}
+      scale: {x: 89.99273, y: 90, z: 89.681206}
+    - name: Valeria Mechon.004
+      parentName: Valeria_ROOT
+      position: {x: -0.09900001, y: 1.5558424, z: 0.072}
+      rotation: {x: -0.6990583, y: -0.10601926, z: 0.10531915, w: 0.69927484}
+      scale: {x: 89.97157, y: 90, z: 89.70244}
+    - name: Valeria Muslo
+      parentName: Valeria_ROOT
+      position: {x: 0.116999984, y: 0.6142663, z: 0}
+      rotation: {x: -0.00000008440589, y: 0.7071068, z: -0.7071067, w: 0.000000022364262}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Muslo.001
+      parentName: Valeria_ROOT
+      position: {x: -0.116999984, y: 0.6142663, z: 0}
+      rotation: {x: -0.00000008440589, y: 0.7071068, z: -0.7071067, w: 0.000000022364262}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Nariz
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 1.4213314, z: 0.1197}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Ojo
+      parentName: Valeria_ROOT
+      position: {x: 0.052199997, y: 1.457201, z: 0.10710001}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Ojo.001
+      parentName: Valeria_ROOT
+      position: {x: -0.052199997, y: 1.457201, z: 0.10710001}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Oreja
+      parentName: Valeria_ROOT
+      position: {x: 0.135, y: 1.4347825, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Oreja.001
+      parentName: Valeria_ROOT
+      position: {x: -0.135, y: 1.4347825, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Pantorrilla
+      parentName: Valeria_ROOT
+      position: {x: 0.116999984, y: 0.28247282, z: 0}
+      rotation: {x: -0.00000008440589, y: 0.7071068, z: -0.7071067, w: 0.000000022364262}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Pantorrilla.001
+      parentName: Valeria_ROOT
+      position: {x: -0.116999984, y: 0.28247282, z: 0}
+      rotation: {x: -0.00000008440589, y: 0.7071068, z: -0.7071067, w: 0.000000022364262}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Suela
+      parentName: Valeria_ROOT
+      position: {x: 0.116999984, y: 0.03138587, z: 0.058499992}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Suela.001
+      parentName: Valeria_ROOT
+      position: {x: -0.116999984, y: 0.03138587, z: 0.058499992}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Tenis
+      parentName: Valeria_ROOT
+      position: {x: 0.116999984, y: 0.08519021, z: 0.058499992}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Tenis.001
+      parentName: Valeria_ROOT
+      position: {x: -0.116999984, y: 0.08519021, z: 0.058499992}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria Torso
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 1.0491847, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 90, y: 90, z: 89.67391}
+    - name: Valeria_ROOT_Rig
+      parentName: Valeria_ROOT
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hips
+      parentName: Valeria_ROOT_Rig
+      position: {x: -0, y: 0, z: 0.0082}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Spine
+      parentName: Hips
+      position: {x: -0, y: 0.0017000001, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Chest
+      parentName: Spine
+      position: {x: -0, y: 0.0017999994, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Neck
+      parentName: Chest
+      position: {x: -0, y: 0.0019000005, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Head
+      parentName: Neck
+      position: {x: -0, y: 0.0012999999, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Head_end
+      parentName: Head
+      position: {x: -0, y: 0.0030999994, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperArm.L
+      parentName: Chest
+      position: {x: -0.0021, y: 0.0017000007, z: 0}
+      rotation: {x: 0.6693767, y: -0.6367796, z: -0.27726483, w: -0.2637628}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: LowerArm.L
+      parentName: UpperArm.L
+      position: {x: -0, y: 0.0031112693, z: 1.4901161e-10}
+      rotation: {x: -0.010407253, y: 0.045309078, z: -0.011396228, w: 0.9988538}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Hand.L
+      parentName: LowerArm.L
+      position: {x: -2.2351728e-11, y: 0.002343074, z: 2.7120114e-10}
+      rotation: {x: 0.007822343, y: -0.012044738, z: 0.00916019, w: 0.9998549}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: Hand.L_end
+      parentName: Hand.L
+      position: {x: -0, y: 0.0010630144, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperArm.R
+      parentName: Chest
+      position: {x: 0.0021, y: 0.0017000007, z: 0}
+      rotation: {x: 0.6693767, y: 0.6367796, z: 0.27726483, w: -0.2637628}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: LowerArm.R
+      parentName: UpperArm.R
+      position: {x: -0, y: 0.0031112693, z: 1.4901161e-10}
+      rotation: {x: -0.010407253, y: -0.045309078, z: 0.011396228, w: 0.9988538}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Hand.R
+      parentName: LowerArm.R
+      position: {x: 2.2351728e-11, y: 0.002343074, z: 2.7120114e-10}
+      rotation: {x: 0.007822343, y: 0.012044738, z: -0.00916019, w: 0.9998549}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: Hand.R_end
+      parentName: Hand.R
+      position: {x: -0, y: 0.0010630144, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperLeg.L
+      parentName: Hips
+      position: {x: -0.00135, y: 0.0006, z: 0}
+      rotation: {x: 1, y: -2.6765506e-24, z: 0.00000004371139, w: 6.123234e-17}
+      scale: {x: 1, y: 1, z: 1}
+    - name: LowerLeg.L
+      parentName: UpperLeg.L
+      position: {x: -0, y: 0.0038999997, z: 0}
+      rotation: {x: 0, y: -0.00000004371139, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.L
+      parentName: LowerLeg.L
+      position: {x: -0, y: 0.0035, z: 0}
+      rotation: {x: -0.52573115, y: 0, z: -0, w: 0.8506508}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.L_end
+      parentName: Foot.L
+      position: {x: -0, y: 0.0017888542, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperLeg.R
+      parentName: Hips
+      position: {x: 0.00135, y: 0.0006, z: 0}
+      rotation: {x: 1, y: -2.6765506e-24, z: 0.00000004371139, w: 6.123234e-17}
+      scale: {x: 1, y: 1, z: 1}
+    - name: LowerLeg.R
+      parentName: UpperLeg.R
+      position: {x: -0, y: 0.0038999997, z: 0}
+      rotation: {x: 0, y: -0.00000004371139, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.R
+      parentName: LowerLeg.R
+      position: {x: -0, y: 0.0035, z: 0}
+      rotation: {x: -0.52573115, y: 0, z: -0, w: 0.8506508}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.R_end
+      parentName: Foot.R
+      position: {x: -0, y: 0.0017888542, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 1
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

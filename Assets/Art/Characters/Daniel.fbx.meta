@@ -1,0 +1,677 @@
+fileFormatVersion: 2
+guid: ee4f5840212644647bf87678a18ad8f8
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 3
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: Daniel_ROOT_Rig|Daniel_ROOT_Attack
+      takeName: Daniel_ROOT_Rig|Daniel_ROOT_Attack
+      internalID: -9000821397837383314
+      firstFrame: 0
+      lastFrame: 24
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Daniel_ROOT_Rig|Daniel_ROOT_Death
+      takeName: Daniel_ROOT_Rig|Daniel_ROOT_Death
+      internalID: -8514323594102925057
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Daniel_ROOT_Rig|Daniel_ROOT_Guard
+      takeName: Daniel_ROOT_Rig|Daniel_ROOT_Guard
+      internalID: -3536697216576612069
+      firstFrame: 0
+      lastFrame: 30
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Daniel_ROOT_Rig|Daniel_ROOT_Heal
+      takeName: Daniel_ROOT_Rig|Daniel_ROOT_Heal
+      internalID: -8548875117802580257
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Daniel_ROOT_Rig|Daniel_ROOT_Hit
+      takeName: Daniel_ROOT_Rig|Daniel_ROOT_Hit
+      internalID: 3350254274914749022
+      firstFrame: 0
+      lastFrame: 15
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Daniel_ROOT_Rig|Daniel_ROOT_Idle
+      takeName: Daniel_ROOT_Rig|Daniel_ROOT_Idle
+      internalID: -1559386792848120048
+      firstFrame: 0
+      lastFrame: 90
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Daniel_ROOT_Rig|Daniel_ROOT_Run
+      takeName: Daniel_ROOT_Rig|Daniel_ROOT_Run
+      internalID: 8279482996899196213
+      firstFrame: 0
+      lastFrame: 21
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Daniel_ROOT_Rig|Daniel_ROOT_Sneak
+      takeName: Daniel_ROOT_Rig|Daniel_ROOT_Sneak
+      internalID: -469088940841542736
+      firstFrame: 0
+      lastFrame: 45
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Daniel_ROOT_Rig|Daniel_ROOT_Walk
+      takeName: Daniel_ROOT_Rig|Daniel_ROOT_Walk
+      internalID: -144776469560896447
+      firstFrame: 0
+      lastFrame: 30
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton:
+    - name: Daniel(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Camera
+      parentName: Daniel(Clone)
+      position: {x: -7.3588915, y: 4.958309, z: 6.925791}
+      rotation: {x: 0.09062847, y: 0.89379627, z: -0.20997298, w: 0.3857799}
+      scale: {x: 100, y: 100.00001, z: 99.99999}
+    - name: Daniel_ROOT
+      parentName: Daniel(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Antebrazo
+      parentName: Daniel_ROOT
+      position: {x: 0.49490002, y: 1.0020108, z: 0}
+      rotation: {x: 0.29901287, y: 0.64143395, z: -0.3008191, w: 0.6392665}
+      scale: {x: 98, y: 97.70662, z: 97.57726}
+    - name: Daniel Antebrazo.001
+      parentName: Daniel_ROOT
+      position: {x: -0.49490002, y: 1.0020108, z: 0}
+      rotation: {x: 0.29901287, y: -0.64143395, z: 0.3008191, w: 0.6392665}
+      scale: {x: 98, y: 97.70662, z: 97.57726}
+    - name: Daniel Bate
+      parentName: Daniel_ROOT
+      position: {x: -0.008, y: 0, z: 0.0050999997}
+      rotation: {x: 0, y: 0, z: 1, w: 0.0000000754979}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Daniel Boca
+      parentName: Daniel_ROOT
+      position: {x: -0, y: 1.4932879, z: 0.1176}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Brazo superior
+      parentName: Daniel_ROOT
+      position: {x: 0.3136, y: 1.1965762, z: 0}
+      rotation: {x: 0.26959613, y: 0.6542773, z: -0.27158433, w: 0.6522891}
+      scale: {x: 98, y: 97.64197, z: 97.64197}
+    - name: Daniel Brazo superior.001
+      parentName: Daniel_ROOT
+      position: {x: -0.3136, y: 1.1965762, z: 0}
+      rotation: {x: 0.26959613, y: -0.6542773, z: 0.27158433, w: 0.6522891}
+      scale: {x: 98, y: 97.64197, z: 97.64197}
+    - name: Daniel Cabello
+      parentName: Daniel_ROOT
+      position: {x: -0, y: 1.6732608, z: -0.0245}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Cabeza
+      parentName: Daniel_ROOT
+      position: {x: -0, y: 1.56625, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Cadera
+      parentName: Daniel_ROOT
+      position: {x: -0, y: 0.85608685, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Ceja
+      parentName: Daniel_ROOT
+      position: {x: 0.05684, y: 1.6148913, z: 0.1176}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Ceja.001
+      parentName: Daniel_ROOT
+      position: {x: -0.05684, y: 1.6148913, z: 0.1176}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Cuello
+      parentName: Daniel_ROOT
+      position: {x: -0, y: 1.386277, z: 0}
+      rotation: {x: -0.000000053385076, y: 0.7071068, z: 0.70710677, w: 0.00000005338508}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Mano
+      parentName: Daniel_ROOT
+      position: {x: 0.5978, y: 0.8755434, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Mano.001
+      parentName: Daniel_ROOT
+      position: {x: -0.5978, y: 0.8755434, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Mechon
+      parentName: Daniel_ROOT
+      position: {x: 0.10779999, y: 1.6878532, z: 0.0784}
+      rotation: {x: -0.6989469, y: 0.10637933, z: -0.10496218, w: 0.69938517}
+      scale: {x: 97.93757, y: 98, z: 97.34547}
+    - name: Daniel Mechon.001
+      parentName: Daniel_ROOT
+      position: {x: 0.053899996, y: 1.6878532, z: 0.0784}
+      rotation: {x: -0.7050613, y: 0.05336523, z: -0.052604042, w: 0.7051763}
+      scale: {x: 97.98404, y: 98, z: 97.29868}
+    - name: Daniel Mechon.002
+      parentName: Daniel_ROOT
+      position: {x: -0, y: 1.6878532, z: 0.0784}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Mechon.003
+      parentName: Daniel_ROOT
+      position: {x: -0.053899996, y: 1.6878532, z: 0.0784}
+      rotation: {x: -0.7050613, y: -0.05336523, z: 0.052604042, w: 0.7051763}
+      scale: {x: 97.98404, y: 98, z: 97.29868}
+    - name: Daniel Mechon.004
+      parentName: Daniel_ROOT
+      position: {x: -0.10779999, y: 1.6878532, z: 0.0784}
+      rotation: {x: -0.6989469, y: -0.10637933, z: 0.10496218, w: 0.69938517}
+      scale: {x: 97.93757, y: 98, z: 97.34547}
+    - name: Daniel Muslo
+      parentName: Daniel_ROOT
+      position: {x: 0.1274, y: 0.66638577, z: 0}
+      rotation: {x: -0.00000008452079, y: 0.7071068, z: -0.7071067, w: 0.000000022249358}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Muslo.001
+      parentName: Daniel_ROOT
+      position: {x: -0.1274, y: 0.66638577, z: 0}
+      rotation: {x: -0.00000008452079, y: 0.7071068, z: -0.7071067, w: 0.000000022249358}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Nariz
+      parentName: Daniel_ROOT
+      position: {x: -0, y: 1.5419292, z: 0.13034002}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Ojo
+      parentName: Daniel_ROOT
+      position: {x: 0.05684, y: 1.5808424, z: 0.116620004}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Ojo.001
+      parentName: Daniel_ROOT
+      position: {x: -0.05684, y: 1.5808424, z: 0.116620004}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Oreja
+      parentName: Daniel_ROOT
+      position: {x: 0.14700003, y: 1.5565219, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Oreja.001
+      parentName: Daniel_ROOT
+      position: {x: -0.14700003, y: 1.5565219, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Pantorrilla
+      parentName: Daniel_ROOT
+      position: {x: 0.1274, y: 0.3064402, z: 0}
+      rotation: {x: -0.00000008452079, y: 0.7071068, z: -0.7071067, w: 0.000000022249358}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Pantorrilla.001
+      parentName: Daniel_ROOT
+      position: {x: -0.1274, y: 0.3064402, z: 0}
+      rotation: {x: -0.00000008452079, y: 0.7071068, z: -0.7071067, w: 0.000000022249358}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Suela
+      parentName: Daniel_ROOT
+      position: {x: 0.1274, y: 0.03404891, z: 0.0637}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Suela.001
+      parentName: Daniel_ROOT
+      position: {x: -0.1274, y: 0.03404891, z: 0.0637}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Tenis
+      parentName: Daniel_ROOT
+      position: {x: 0.1274, y: 0.09241848, z: 0.0637}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Tenis.001
+      parentName: Daniel_ROOT
+      position: {x: -0.1274, y: 0.09241848, z: 0.0637}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel Torso
+      parentName: Daniel_ROOT
+      position: {x: -0, y: 1.1382065, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 98, y: 98, z: 97.28261}
+    - name: Daniel_ROOT_Rig
+      parentName: Daniel_ROOT
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hips
+      parentName: Daniel_ROOT_Rig
+      position: {x: -0, y: 0, z: 0.0082}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071067}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Spine
+      parentName: Hips
+      position: {x: -0, y: 0.0017000001, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Chest
+      parentName: Spine
+      position: {x: -0, y: 0.0017999994, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Neck
+      parentName: Chest
+      position: {x: -0, y: 0.0019000005, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Head
+      parentName: Neck
+      position: {x: -0, y: 0.0012999999, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Head_end
+      parentName: Head
+      position: {x: -0, y: 0.0030999994, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperArm.L
+      parentName: Chest
+      position: {x: -0.0021, y: 0.0017000007, z: 0}
+      rotation: {x: 0.6699976, y: -0.6361262, z: -0.2775221, w: -0.26349208}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: LowerArm.L
+      parentName: UpperArm.L
+      position: {x: -0, y: 0.0031112693, z: 1.4901161e-10}
+      rotation: {x: -0.009902793, y: 0.045309555, z: -0.010843906, w: 0.99886507}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Hand.L
+      parentName: LowerArm.L
+      position: {x: -2.2351728e-11, y: 0.002343074, z: 2.7120114e-10}
+      rotation: {x: 0.007822343, y: -0.012044738, z: 0.00916019, w: 0.9998549}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: Hand.L_end
+      parentName: Hand.L
+      position: {x: -0, y: 0.0010630144, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperArm.R
+      parentName: Chest
+      position: {x: 0.0021, y: 0.0017000007, z: 0}
+      rotation: {x: 0.6699976, y: 0.6361262, z: 0.2775221, w: -0.26349208}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: LowerArm.R
+      parentName: UpperArm.R
+      position: {x: -0, y: 0.0031112693, z: 1.4901161e-10}
+      rotation: {x: -0.009902793, y: -0.045309555, z: 0.010843906, w: 0.99886507}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Hand.R
+      parentName: LowerArm.R
+      position: {x: 2.2351728e-11, y: 0.002343074, z: 2.7120114e-10}
+      rotation: {x: 0.007822343, y: 0.012044738, z: -0.00916019, w: 0.9998549}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: Hand.R_end
+      parentName: Hand.R
+      position: {x: -0, y: 0.0010630144, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperLeg.L
+      parentName: Hips
+      position: {x: -0.00135, y: 0.0006, z: 0}
+      rotation: {x: 1, y: -2.6765506e-24, z: 0.00000004371139, w: 6.123234e-17}
+      scale: {x: 1, y: 1, z: 1}
+    - name: LowerLeg.L
+      parentName: UpperLeg.L
+      position: {x: -0, y: 0.0038999997, z: 0}
+      rotation: {x: 0, y: -0.00000004371139, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.L
+      parentName: LowerLeg.L
+      position: {x: -0, y: 0.0035, z: 0}
+      rotation: {x: -0.52573115, y: 0, z: -0, w: 0.8506508}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.L_end
+      parentName: Foot.L
+      position: {x: -0, y: 0.0017888542, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperLeg.R
+      parentName: Hips
+      position: {x: 0.00135, y: 0.0006, z: 0}
+      rotation: {x: 1, y: -2.6765506e-24, z: 0.00000004371139, w: 6.123234e-17}
+      scale: {x: 1, y: 1, z: 1}
+    - name: LowerLeg.R
+      parentName: UpperLeg.R
+      position: {x: -0, y: 0.0038999997, z: 0}
+      rotation: {x: 0, y: -0.00000004371139, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.R
+      parentName: LowerLeg.R
+      position: {x: -0, y: 0.0035, z: 0}
+      rotation: {x: -0.52573115, y: 0, z: -0, w: 0.8506508}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Foot.R_end
+      parentName: Foot.R
+      position: {x: -0, y: 0.0017888542, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Light
+      parentName: Daniel(Clone)
+      position: {x: -4.0762453, y: 5.903862, z: -1.005454}
+      rotation: {x: 0.52327543, y: -0.34203392, z: 0.72694236, w: 0.28416622}
+      scale: {x: 100.00001, y: 100, z: 100}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 1
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
