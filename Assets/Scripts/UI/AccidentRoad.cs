@@ -15,7 +15,9 @@ public class AccidentRoad : MonoBehaviour
     AudioSource whisperAudio, branchAudio;
     GameObject apparition;
     float nextScare=12f, apparitionTime;
-    public void TickAtmosphere(float battery)
+    public int ScareCount {get;private set;}
+    public bool NearShelter=>Forest&&player!=null&&Vector3.Distance(player.position,new Vector3(-4,0,2.5f))<1.3f;
+    public void TickAtmosphere(float battery,float sanity)
     {
         if(combatView||player==null)return;
         float dt=Time.deltaTime;
@@ -23,8 +25,8 @@ public class AccidentRoad : MonoBehaviour
         if(!Forest)return;
         RenderSettings.fogDensity=.065f+.018f*Mathf.Sin(Time.time*.23f);
         if(apparitionTime>0){apparitionTime-=dt;if(apparitionTime<=0&&apparition!=null)apparition.SetActive(false);}
-        nextScare-=dt;if(nextScare>0)return;nextScare=Random.Range(18f,38f);
-        int eventId=Random.Range(0,3);
+        nextScare-=dt;if(nextScare>0)return;nextScare=Random.Range(18f,38f)*Mathf.Lerp(.4f,1,Mathf.Clamp01(sanity/75f));ScareCount++;
+        int eventId=sanity<25&&Random.value<.5f?2:Random.Range(0,3);
         if(eventId==0){if(whisperAudio!=null)whisperAudio.Play();}
         else if(eventId==1){if(branchAudio!=null)branchAudio.Play();}
         else if(apparition!=null){var p=player.position+new Vector3(Random.value<.5f?-3:3,0,4);p.z=Mathf.Clamp(p.z,-14,14);apparition.transform.position=p;apparition.SetActive(true);apparitionTime=1.2f;}
@@ -256,7 +258,7 @@ public class AccidentRoad : MonoBehaviour
         var lamp=new GameObject("Warm roadside light");lamp.transform.SetParent(transform,false);lamp.transform.position=new Vector3(-6,8,-5);var light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.68f,.35f);light.intensity=5;light.range=28;light.spotAngle=105;light.shadows=LightShadows.Soft;lamp.transform.rotation=Quaternion.LookRotation(new Vector3(5,-8,7));
         var c=new GameObject("Road camera");c.transform.SetParent(transform,false);cam=c.AddComponent<Camera>();
         cam.orthographic=true;cam.orthographicSize=9;cam.depth=10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.24f,.18f,.15f);
-        if(forest){SpawnLoot(0,new Vector3(-4,.15f,1));SpawnLoot(0,new Vector3(4,.15f,11));}else{SpawnLoot(0,new Vector3(3,.15f,-9));SpawnLoot(2,new Vector3(-3,.15f,-2));SpawnLoot(3,new Vector3(-3,.15f,10));SpawnLoot(4,new Vector3(3,.15f,1));}
+        if(forest){SpawnLoot(5,new Vector3(-4,.15f,1.5f));SpawnLoot(6,new Vector3(4,.15f,5));SpawnLoot(0,new Vector3(-4,.15f,1));SpawnLoot(0,new Vector3(4,.15f,11));}else{SpawnLoot(0,new Vector3(3,.15f,-9));SpawnLoot(2,new Vector3(-3,.15f,-2));SpawnLoot(3,new Vector3(-3,.15f,10));SpawnLoot(4,new Vector3(3,.15f,1));}
         var torch=new GameObject("Flashlight");torch.transform.SetParent(player,false);torch.transform.localPosition=new Vector3(0,1.2f,.3f);flashlight=torch.AddComponent<Light>();flashlight.type=LightType.Spot;flashlight.range=12;flashlight.spotAngle=55;flashlight.intensity=5;flashlight.enabled=false;
         SetupAudio();
         if(forest){whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);branchAudio=Sound(gameObject,NoiseClip("Branch snap",.32f,2),.55f,false,0);apparition=new GameObject("Forest apparition");apparition.transform.SetParent(transform,false);var shadow=Make(new Color(.045f,.05f,.045f));Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);apparition.SetActive(false);}
