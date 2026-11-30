@@ -338,14 +338,14 @@ public class QuintoSolUI : MonoBehaviour
     bool exhausted;
     float TickSurvival(Keyboard k){
         float dt=Time.deltaTime;bool moving=k.wKey.isPressed||k.aKey.isPressed||k.sKey.isPressed||k.dKey.isPressed;
-        bool sprint=moving&&k.leftShiftKey.isPressed&&!exhausted&&stamina>0;
+        bool sprint=moving&&!k.leftCtrlKey.isPressed&&k.leftShiftKey.isPressed&&!exhausted&&stamina>0;
         float scale=hard?1.5f:1f;
         hunger=Mathf.Max(0,hunger-dt*.035f*scale*(sprint?1.5f:1));
         thirst=Mathf.Max(0,thirst-dt*.06f*scale*(sprint?2:1));
         stamina=Mathf.Clamp(stamina+dt*(sprint?-18:((hunger<25||thirst<25)?5:12)),0,100);
         if(stamina<=0)exhausted=true;else if(stamina>=30)exhausted=false;
         if(hunger<=0||thirst<=0){deprivationTimer+=dt;if(deprivationTimer>=10){deprivationTimer=0;hp=Mathf.Max(0,hp-2);Show(hp==0?ScreenId.Death:ScreenId.Hud);}}else deprivationTimer=0;
-        if(survivalLabel!=null)survivalLabel.text=T("Saciedad ","Food ")+Mathf.CeilToInt(hunger)+"% | "+T("Agua ","Water ")+Mathf.CeilToInt(thirst)+"% | "+T("Energía ","Energy ")+Mathf.CeilToInt(stamina)+"%";
+        if(survivalLabel!=null)survivalLabel.text=T("Saciedad ","Food ")+Mathf.CeilToInt(hunger)+"% | "+T("Agua ","Water ")+Mathf.CeilToInt(thirst)+"% | "+T("Energía ","Energy ")+Mathf.CeilToInt(stamina)+"%";if(survivalLabel!=null&&road!=null){string alert=road.AlertState;survivalLabel.text+=alert=="Chase"?T(" | PERSECUCIÓN"," | CHASE"):alert=="Investigate"||alert=="Search"?T(" | ALERTA"," | ALERT"):"";}
         return (sprint?1.55f:1f)*(hunger<25||thirst<25?.8f:1f)*(exhausted?.85f:1f);
     }
     Text batteryLabel,sanityLabel;
@@ -527,7 +527,7 @@ public class QuintoSolUI : MonoBehaviour
         if(screen==ScreenId.Story&&chapter==0){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)NextPrologue();return;}
         if(screen==ScreenId.Hud)
         {
-            if(Exploring&&road!=null){TickBattery();float speed=TickSurvival(k);if(screen!=ScreenId.Hud)return;road.Move(k,speed);if(road.Encounter()){storyEncounter=false;BeginCombat();return;}if(lootPrompt!=null)lootPrompt.text=road.NearCorpse?T("E — Saquear cadáver","E — Loot corpse"):road.NearWorkbench?T("E — Mesa de trabajo","E — Workbench"):road.NearDrawer&&!drawerSearched?T("E — Revisar cajón","E — Search drawer"):road.NearDocument&&!villageDocument?T("E — Leer documento","E — Read document"):road.NearTablet&&tabletSolved&&!guardianDefeated?T("E — Enfrentar guardián","E — Face guardian"):road.NearTablet&&churchOpened&&!tabletSolved?T("E — Examinar piedra","E — Examine stone"):road.NearVillageKey?T("E — Recoger llave","E — Take key"):road.NearChurch&&!churchOpened?T("E — Abrir iglesia","E — Open church"):road.NearSurvivor?T("E — Hablar con Mateo","E — Talk to Mateo"):road.NearNote&&!forestNote?T("E — Leer nota","E — Read note"):road.NearAltar&&!forestAltar?T("E — Investigar altar","E — Investigate altar"):road.NearShelter&&!rested?T("E — Descansar","E — Rest"):road.CanExit?T("E — Continuar","E — Continue"):"";}
+            if(Exploring&&road!=null){TickBattery();float speed=TickSurvival(k);if(screen!=ScreenId.Hud)return;bool stealth=k.leftCtrlKey.isPressed;road.Move(k,speed*(stealth?.5f:1f),stealth,!stealth&&speed>1f);if(road.Encounter()){storyEncounter=false;BeginCombat();return;}if(lootPrompt!=null)lootPrompt.text=road.NearCorpse?T("E — Saquear cadáver","E — Loot corpse"):road.NearWorkbench?T("E — Mesa de trabajo","E — Workbench"):road.NearDrawer&&!drawerSearched?T("E — Revisar cajón","E — Search drawer"):road.NearDocument&&!villageDocument?T("E — Leer documento","E — Read document"):road.NearTablet&&tabletSolved&&!guardianDefeated?T("E — Enfrentar guardián","E — Face guardian"):road.NearTablet&&churchOpened&&!tabletSolved?T("E — Examinar piedra","E — Examine stone"):road.NearVillageKey?T("E — Recoger llave","E — Take key"):road.NearChurch&&!churchOpened?T("E — Abrir iglesia","E — Open church"):road.NearSurvivor?T("E — Hablar con Mateo","E — Talk to Mateo"):road.NearNote&&!forestNote?T("E — Leer nota","E — Read note"):road.NearAltar&&!forestAltar?T("E — Investigar altar","E — Investigate altar"):road.NearShelter&&!rested?T("E — Descansar","E — Rest"):road.CanExit?T("E — Continuar","E — Continue"):"";}
             if(k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame){quickSlot=k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:2;Show(ScreenId.Hud);}
             else if(k.escapeKey.wasPressedThisFrame){message="";Show(ScreenId.Pause);}
             else if(k.tabKey.wasPressedThisFrame)Show(ScreenId.Inventory);
