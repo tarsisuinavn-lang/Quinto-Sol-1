@@ -71,6 +71,13 @@ public class AccidentRoad : MonoBehaviour
         }
         return false;
     }
+    int EnemyStyle=>Expansion>=5?Expansion:Village?4:Forest?3:2;
+    float ambushWait;
+    bool FlashlightHits(Vector3 p){
+        if(flashlight==null||!flashlight.enabled)return false;
+        Vector3 delta=p+Vector3.up*.8f-flashlight.transform.position;
+        return delta.magnitude<flashlight.range&&Vector3.Angle(flashlight.transform.forward,delta)<flashlight.spotAngle*.5f&&ClearSight(player.position,p);
+    }
     public bool Encounter(){
         if(creature==null||player==null)return false;
         if(defeated){fallTime=Mathf.Min(1,fallTime+Time.deltaTime*2);creature.transform.rotation=Quaternion.Euler(0,creature.transform.eulerAngles.y,fallTime*90);return false;}
@@ -79,24 +86,37 @@ public class AccidentRoad : MonoBehaviour
         Vector3 p=creature.transform.position,target=player.position;
         if(!patrolReady){patrolOrigin=p;patrolReady=true;}
         float distance=Vector3.Distance(p,target);
+        int style=EnemyStyle;
+        float sight=style==4?9:style==6?4:style==7?5:style==8?10:7;
+        float hearing=style==6?1.65f:style==3?1.35f:style==7?.65f:1f;
+        float pursuit=style==3?3.1f:style==6?3.3f:style==7?1.55f:style==8?2.8f:2.4f;
+        float memory=style==6?8:style==4?6:style==7?3:4;
+        bool lit=FlashlightHits(p);
+        if(lit&&style==5&&distance>1.5f){lunging=false;enemyState=EnemyState.Search;lastKnown=target;searchTime=memory;AnimateCreature(false);creature.transform.rotation=Quaternion.LookRotation(new Vector3(target.x-p.x,0,target.z-p.z));return false;}
         if(lunging){
             lungeTime+=Time.deltaTime;AnimateCreature(true);
             if(distance>1.8f||!ClearSight(p,target)){lunging=false;return false;}
-            if(lungeTime>=.35f){lunging=false;engaged=true;return true;}return false;
+            if(lungeTime>=(style==7?.65f:style==6?.22f:.35f)){lunging=false;engaged=true;return true;}return false;
         }
         escapeGrace=Mathf.Max(0,escapeGrace-Time.deltaTime);
-        bool visible=escapeGrace<=0&&distance<=(sneaking?3.5f:7f)&&(distance<1.3f||Vector3.Angle(creature.transform.forward,target-p)<55)&&ClearSight(p,target);
-        bool heard=escapeGrace<=0&&distance<=noiseRadius&&noiseRadius>0;
-        if(visible){enemyState=EnemyState.Chase;lastKnown=target;searchTime=4;}
-        else if(heard){lastKnown=target;searchTime=4;if(enemyState!=EnemyState.Chase)enemyState=EnemyState.Investigate;}
-        else if(enemyState==EnemyState.Chase){enemyState=EnemyState.Search;searchTime=4;}
+        bool visible=escapeGrace<=0&&distance<=(sneaking?sight*.5f:sight)&&(distance<1.3f||Vector3.Angle(creature.transform.forward,target-p)<(style==4?75:55))&&ClearSight(p,target);
+        bool heard=escapeGrace<=0&&distance<=noiseRadius*hearing&&noiseRadius>0;
+        if(lit&&(style==4||style==8)&&escapeGrace<=0)visible=true;
+        if(visible){enemyState=EnemyState.Chase;lastKnown=target;searchTime=memory;}
+        else if(heard){lastKnown=target;searchTime=memory;if(enemyState!=EnemyState.Chase)enemyState=EnemyState.Investigate;}
+        else if(enemyState==EnemyState.Chase){enemyState=EnemyState.Search;searchTime=memory;}
+        if((style==3||style==6)&&enemyState==EnemyState.Investigate&&distance>2&&distance<5){
+            ambushWait+=Time.deltaTime;
+            if(ambushWait<1.1f){AnimateCreature(false);return false;}
+            enemyState=EnemyState.Chase;ambushWait=0;
+        }else ambushWait=0;
         bool walking=false;
         if(enemyState==EnemyState.Patrol){
             Vector3 waypoint=patrolOrigin+new Vector3(patrolIndex%2==0?1.5f:-1.5f,0,patrolIndex<2?-2:2);
             if(!Free(waypoint)||Vector3.Distance(p,waypoint)<.35f)patrolIndex=(patrolIndex+1)%4;
-            else walking=StepEnemy(waypoint,.8f);
+            else walking=StepEnemy(waypoint,style==7?.45f:style==4?1.1f:.8f);
         }else{
-            walking=StepEnemy(lastKnown,enemyState==EnemyState.Chase?2.4f:1.2f);
+            walking=StepEnemy(lastKnown,enemyState==EnemyState.Chase?pursuit:style==6?1.6f:1.2f);
             if(!visible&&!heard){searchTime-=Time.deltaTime;if(Vector3.Distance(p,lastKnown)<.4f)creature.transform.Rotate(0,90*Time.deltaTime,0);if(searchTime<=0)enemyState=EnemyState.Patrol;}
         }
         AnimateCreature(walking);if(breathAudio!=null)breathAudio.pitch=enemyState==EnemyState.Chase?1.3f:.85f;
