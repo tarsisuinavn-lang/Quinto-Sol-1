@@ -153,7 +153,7 @@ public class QuintoSolUI : MonoBehaviour
                 choices[i].color=i==selected?new Color32(230,207,155,255):bone;
                 continue;
             }
-            if(screen==ScreenId.Progress||screen==ScreenId.Equipment||screen==ScreenId.Camp||screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party||screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)
+            if(screen==ScreenId.Notebook||screen==ScreenId.Progress||screen==ScreenId.Equipment||screen==ScreenId.Camp||screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party||screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)
             {
                 choices[i].transform.parent.GetComponent<Image>().color=i==selected?new Color32(88,94,64,255):new Color32(35,42,32,255);
                 choices[i].color=i==selected?bone:new Color32(178,178,153,255);
@@ -572,10 +572,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
                 title=T("COMPAÑEROS","COMPANIONS");
                 for(int i=0;i<4;i++){int j=i;string state=(allyMask&(1<<i))==0?T("No reclutado","Not recruited"):(departedMask&(1<<i))!=0?T("Se marchó","Departed"):allyHealth[i]==0?T("Fallecido","Dead"):T("Confianza ","Trust ")+allyTrust[i]+"/100 | HP "+allyHealth[i]+"/"+allyMax[i];Option(AllyName(i)+" — "+state,()=>{if(AllyAlive(j)){talkingAlly=j;message="";Show(ScreenId.AllyDialogue);}});}
                 Option(T("Volver","Back"),()=>Show(ScreenId.Hud));break;
-            case ScreenId.Notebook:
-                title=T("LIBRETA","NOTEBOOK");
-                Label(root,NotebookText(),new Vector2(.18f,.36f),new Vector2(.82f,.60f),30,bone);
-                Option(T("Registro de misiones","Quest journal"),()=>Show(ScreenId.Quests));Option(T("Volver al inventario","Back to inventory"),()=>Show(ScreenId.Inventory)); break;
+            case ScreenId.Notebook:BuildNotebook();return;
             case ScreenId.Settings:
                 title=T("AJUSTES","SETTINGS");
                 Option(T("Volumen: ","Volume: ")+Mathf.RoundToInt(AudioListener.volume*100)+"%",ChangeVolume);
@@ -887,6 +884,63 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         }
     }
     void OpenSettings(ScreenId from){settingsReturn=from;Show(ScreenId.Settings);}
+    int notebookPage;
+    void BuildNotebook()
+    {
+        Color gold=new Color32(174,145,91,255),paper=new Color32(211,193,155,255),ink=new Color32(63,48,34,255),panel=new Color32(35,42,32,255);
+        Panel("Notebook background",Vector2.zero,Vector2.one,new Color32(22,23,21,255));
+        Label(root,T("L I B R E T A","N O T E B O O K"),new Vector2(.06f,.86f),new Vector2(.94f,.96f),48,bone).alignment=TextAnchor.MiddleLeft;
+        Label(root,T("REGISTRO DE INVESTIGACIÓN","INVESTIGATION RECORD"),new Vector2(.06f,.80f),new Vector2(.94f,.86f),23,gold).alignment=TextAnchor.MiddleLeft;
+        Panel("Rule",new Vector2(.06f,.79f),new Vector2(.94f,.794f),gold);
+        string[] tabs={T("Notas encontradas","Collected notes"),T("Los cinco soles","The five suns"),T("Bestiario","Bestiary"),T("Mecanismos","Mechanisms"),T("Acontecimientos","Events"),T("Registro de misiones","Quest journal"),T("Volver a mochila","Back to backpack")};
+        for(int i=0;i<tabs.Length;i++){
+            int id=i;float y=.69f-i*.083f;
+            var p=Panel("Notebook tab",new Vector2(.06f,y),new Vector2(.30f,y+.073f),panel);
+            var t=Label(p,(i==notebookPage?">  ":"")+tabs[i],new Vector2(.05f,0),new Vector2(.98f,1),25,bone);
+            t.alignment=TextAnchor.MiddleLeft;choices.Add(t);
+            actions.Add(()=>{if(id==5)Show(ScreenId.Quests);else if(id==6)Show(ScreenId.Inventory);else{notebookPage=id;Refresh();}});
+        }
+        Panel("Book cover",new Vector2(.325f,.12f),new Vector2(.95f,.765f),new Color32(87,62,38,255));
+        Panel("Left page",new Vector2(.34f,.14f),new Vector2(.635f,.745f),paper);
+        Panel("Right page",new Vector2(.64f,.14f),new Vector2(.935f,.745f),paper);
+        Panel("Binding",new Vector2(.633f,.14f),new Vector2(.642f,.745f),new Color32(151,123,83,255));
+        string left="",right="";
+        string unknown=T("Sin registros todavía. Sigue explorando.","No records yet. Keep exploring.");
+        if(notebookPage==0){
+            string[] lines=NotebookText().Split('\n');
+            int half=(lines.Length+1)/2;
+            for(int i=0;i<lines.Length;i++){if(i<half)left+=lines[i]+"\n\n";else right+=lines[i]+"\n\n";}
+        }else if(notebookPage==1){
+            left=forestAltar?T("El altar presenta un sol quebrado. Su origen sigue siendo desconocido.","The altar bears a broken sun. Its origin remains unknown."):unknown;
+            right=villageDocument||tabletSolved?T("Cuatro soles desaparecieron. Habitamos el quinto mundo.","Four suns vanished. We inhabit the fifth world.")+(tabletSolved?T("\n\nLa piedra confirma el vínculo con el Quinto Sol.","\n\nThe stone confirms the link to the Fifth Sun."):""):unknown;
+        }else if(notebookPage==2){
+            left=chapter>=2?T("EL DESOLLADO\n\nCriatura de aspecto humanoide con máscara ritual. Evita acercarte sin preparación.","THE FLAYED\n\nHumanoid creature with a ritual mask. Avoid approaching unprepared."):unknown;
+            if(chapter>=3)left+=T("\n\nEL ERRANTE\n","\n\nTHE WANDERER\n")+(erranteDefeated?T("Derrotado.","Defeated."):T("Presencia en el bosque.","Presence in the forest."));
+            right=chapter>=4?T("EL VIGÍA\n\nPresencia en el pueblo.","THE WATCHER\n\nPresence in the village.")+(guardianDefeated?T("\n\nEL GUARDIÁN\nDerrotado.","\n\nTHE GUARDIAN\nDefeated."):""):unknown;
+            if(chapter>=5)right+="\n\n"+ExpansionEnemy()+"\n"+(ExpansionCleared?T("Derrotado.","Defeated."):T("Amenaza de la zona actual.","Threat in the current zone."));
+        }else if(notebookPage==3){
+            left=churchOpened?T("PIEDRA DE LOS SOLES\n\n","STONE OF THE SUNS\n\n")+(tabletSolved?T("Resuelta.","Solved."):T("Investiga el documento del pueblo.","Investigate the village document.")):unknown;
+            right=chapter>=5?ExpansionTitle()+"\n\n"+(ExpansionPuzzleDone?T("Mecanismo resuelto.","Mechanism solved."):T("Examina el mecanismo del refugio para encontrar su inscripción.","Examine the shelter mechanism to find its inscription.")):unknown;
+        }else{
+            left=chapter>=2?T("Sobreviví al accidente de la combi.","I survived the van crash."):unknown;
+            if(metMateo)left+=T("\n\nEncontré a Mateo.","\n\nI found Mateo.");
+            if(forestAltar)left+=T("\n\nInvestigué el altar del bosque.","\n\nI investigated the forest altar.");
+            if(guardianDefeated)left+=T("\n\nEl guardián cayó.","\n\nThe guardian fell.");
+            for(int i=0;i<4;i++)if((allyMask&(1<<i))!=0)right+=AllyName(i)+T(" se unió al grupo.\n"," joined the group.\n");
+            if(right=="")right=unknown;
+        }
+        if(right=="")right=unknown;
+        Label(root,tabs[notebookPage],new Vector2(.355f,.66f),new Vector2(.62f,.735f),28,ink);
+        Label(root,T("Continuación","Continued"),new Vector2(.655f,.66f),new Vector2(.92f,.735f),26,ink);
+        Panel("Ink rule",new Vector2(.36f,.65f),new Vector2(.615f,.653f),ink);
+        Panel("Ink rule",new Vector2(.66f,.65f),new Vector2(.915f,.653f),ink);
+        Label(root,left,new Vector2(.36f,.19f),new Vector2(.615f,.64f),24,ink).alignment=TextAnchor.UpperLeft;
+        Label(root,right,new Vector2(.66f,.19f),new Vector2(.915f,.64f),24,ink).alignment=TextAnchor.UpperLeft;
+        Label(root,(notebookPage*2+1).ToString("00"),new Vector2(.36f,.145f),new Vector2(.615f,.18f),20,ink);
+        Label(root,(notebookPage*2+2).ToString("00"),new Vector2(.66f,.145f),new Vector2(.915f,.18f),20,ink);
+        Label(root,T("W/S o flechas: elegir  |  ENTER: abrir  |  ESC: cerrar","W/S or arrows: select  |  ENTER: open  |  ESC: close"),new Vector2(.06f,.03f),new Vector2(.94f,.09f),22,bone);
+        Highlight();
+    }
     string NotebookText(){string notes=T("No recuerdo mi nombre.","I cannot remember my name.");if(chapter>=2)notes+="\n"+T("El temblor no fue natural.","The quake was not natural.");if(chapter>=4)notes+="\n"+T("Un símbolo antiguo está relacionado con el desastre.","An ancient symbol is linked to the disaster.");if(forestNote)notes+="\n"+T("Nota de la cabaña: No sigas las voces entre los árboles.","Cabin note: Do not follow the voices among the trees.");if(forestAltar)notes+="\n"+T("El altar tiene una marca semejante a un sol quebrado.","The altar bears a mark resembling a broken sun.");if(metMateo)notes+="\n"+T("Mateo vio figuras cerca del altar.","Mateo saw figures near the altar.");if(helpedMateo)notes+="\n"+T("Mateo advierte: no respondas a las voces.","Mateo warns: do not answer the voices.");if(churchOpened)notes+="\n"+T("En la iglesia hay señales del mismo símbolo del bosque.","The church bears signs of the same forest symbol.");if(villageDocument)notes+="\n"+T("Documento: cuatro soles desaparecieron; vivimos bajo el quinto.","Document: four suns vanished; we live under the fifth.");if(tabletSolved)notes+="\n"+T("La piedra confirma el vínculo con el Quinto Sol.","The stone confirms the link to the Fifth Sun.");return notes;}
     void AdvanceStory(){if(chapter>=5&&(!ExpansionCleared||!ExpansionPuzzleDone)){Show(ScreenId.Hud);return;}if(chapter==8){Show(ScreenId.Ending);return;}if((chapter==3&&!forestAltar)||(chapter==4&&(!churchOpened||!tabletSolved||!guardianDefeated))){Show(ScreenId.Hud);return;}chapter++;GainXP(chapter==2?40:20);if(chapter==2&&CountItems()<12){medicine++;}Show(ScreenId.Hud);}
     void EndEncounter(bool victory){for(int i=0;i<4;i++)if(AllyAlive(i))ChangeTrust(i,victory?5:-10);bool groupVictory=groupFight&&victory;groupFight=false;companionHP=0;targetIndex=0;if(groupVictory)GainXP(25);ClearStatus();if(guardianFight){road.FinishGuardian();guardianFight=false;if(victory&&!guardianDefeated){guardianDefeated=true;GainXP(150);ChangeSanity(20);}Show(ScreenId.Hud);return;}bool roadFight=road!=null&&road.ActiveEncounter;if(road!=null){road.SetCombatView(false);road.ResolveEncounter(victory);}if(victory){if(roadFight&&chapter>=5&&!ExpansionCleared){expansionWins|=1<<chapter;GainXP(50);}if(roadFight&&chapter==3)erranteDefeated=true;GainXP(20);if(!roadFight&&CountItems()<12)medicine++;}if(storyEncounter){chapter=4;GainXP(40);storyEncounter=false;}Show(ScreenId.Hud);}
