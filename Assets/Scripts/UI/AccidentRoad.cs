@@ -448,7 +448,7 @@ public class AccidentRoad : MonoBehaviour
         if(roadKey==null)return;
         float t=Time.time,dt=Time.deltaTime;
         RenderSettings.fogColor=new Color(.34f,.29f,.24f);
-        RenderSettings.fogDensity=combatView?.052f:.082f+.012f*Mathf.Sin(t*.19f);
+        RenderSettings.fogDensity=combatView?.030f:.040f+.006f*Mathf.Sin(t*.19f);
         if(cam!=null)cam.backgroundColor=RenderSettings.fogColor;
         roadFire.intensity=.20f+.08f*Mathf.Sin(t*9)+.04f*Mathf.Sin(t*17);
         roadBeacon.intensity=.10f+.25f*Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*2.8f)),8);
