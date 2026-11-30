@@ -14,7 +14,26 @@ public class AccidentRoad : MonoBehaviour
     public void SetFlashlight(bool on){if(flashlight!=null)flashlight.enabled=on;}
     AudioSource whisperAudio, branchAudio;
     GameObject apparition;
-    float nextScare=12f, apparitionTime;
+    float nextScare=12f, apparitionTime, hallucinationFlicker;
+    AudioSource scareDrone;
+    void BuildPsychologicalEvents(){
+        int style=EnemyStyle;
+        string label=style==2?"Distant crash":style==3?"Branch snap":style==4?"Door slam":style==5?"Medical trolley rattle":style==6?"Pipe knock":style==7?"Stone scrape":"Ritual echo";
+        whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);
+        branchAudio=Sound(gameObject,NoiseClip(label,style>=7?.85f:.32f,2),.48f,false,0);
+        branchAudio.pitch=style==6?.65f:style==5?1.35f:style>=7?.55f:1;
+        scareDrone=Sound(gameObject,NoiseClip("Unnatural resonance",2.6f,1),.32f,false,0);scareDrone.pitch=style>=7?.5f:.75f;
+        apparition=new GameObject("Psychological apparition");apparition.transform.SetParent(transform,false);
+        var shadow=Make(style>=7?new Color(.12f,.045f,.035f):new Color(.045f,.05f,.045f));
+        Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);
+        Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);
+        foreach(var c in apparition.GetComponentsInChildren<Collider>()){c.enabled=false;Destroy(c);}
+        apparition.SetActive(false);
+    }
+    void ClearPsychologicalEvents(){
+        if(apparition!=null)apparition.SetActive(false);apparitionTime=hallucinationFlicker=0;
+        if(whisperAudio!=null)whisperAudio.Stop();if(branchAudio!=null)branchAudio.Stop();if(scareDrone!=null)scareDrone.Stop();
+    }
     public int ScareCount {get;private set;}
     public bool NearSurvivor=>Forest&&player!=null&&Vector3.Distance(player.position,new Vector3(4,0,-4))<1.8f;
     Vector3 CampSpot=>Village?new Vector3(0,0,-13):Forest?new Vector3(-4,0,2.5f):new Vector3(0,0,-13);
@@ -24,14 +43,22 @@ public class AccidentRoad : MonoBehaviour
         if(combatView||player==null)return;
         float dt=Time.deltaTime;
         if(flashlight!=null){flashlight.intensity=(Forest?.85f:.35f)*Mathf.Lerp(.45f,1,Mathf.Clamp01(battery/20f));if(battery<15)flashlight.intensity*=.65f+.35f*Mathf.Abs(Mathf.Sin(Time.time*31));}
-        if(!Forest)return;
-        // Forest fog is updated in LateUpdate, including during combat.
+        if(NearShelter){ClearPsychologicalEvents();nextScare=Mathf.Max(nextScare,8);return;}
         if(apparitionTime>0){apparitionTime-=dt;if(apparitionTime<=0&&apparition!=null)apparition.SetActive(false);}
-        nextScare-=dt;if(nextScare>0)return;nextScare=Random.Range(18f,38f)*Mathf.Lerp(.4f,1,Mathf.Clamp01(sanity/75f));ScareCount++;
-        int eventId=sanity<25&&Random.value<.5f?2:Random.Range(0,3);
+        if(hallucinationFlicker>0){hallucinationFlicker-=dt;if(flashlight!=null)flashlight.intensity*=.55f+.45f*Mathf.Abs(Mathf.Sin(Time.time*18));}
+        nextScare-=dt;if(nextScare>0)return;
+        nextScare=Random.Range(24f,42f)*Mathf.Lerp(.55f,1.3f,Mathf.Clamp01(sanity/100f));
+        int eventId=sanity>=75?Random.Range(0,2):sanity>=35?Random.Range(0,4):Random.Range(2,5);
         if(eventId==0){if(whisperAudio!=null)whisperAudio.Play();}
         else if(eventId==1){if(branchAudio!=null)branchAudio.Play();}
-        else if(apparition!=null){var p=player.position+new Vector3(Random.value<.5f?-3:3,0,4);p.z=Mathf.Clamp(p.z,-14,14);apparition.transform.position=p;apparition.SetActive(true);apparitionTime=1.2f;}
+        else if(eventId==2&&apparition!=null){
+            Vector3 p=player.position+new Vector3(Random.value<.5f?-2.5f:2.5f,0,3);
+            p.x=Mathf.Clamp(p.x,-5,5);p.z=Mathf.Clamp(p.z,-14,14);
+            if(!Free(p)){if(scareDrone!=null)scareDrone.Play();}
+            else{apparition.transform.position=p;apparition.SetActive(true);apparitionTime=sanity<35?1.8f:1.1f;}
+        }else if(eventId==3){hallucinationFlicker=1.2f;if(scareDrone!=null)scareDrone.Play();}
+        else if(scareDrone!=null)scareDrone.Play();
+        if(sanity<75)ScareCount++;
     }
     void SpawnLoot(int type,Vector3 p){var o=Block("Supply "+type,p,new Vector3(.42f,.22f,.42f),Make(type==0?Color.white:type==4?Color.yellow:new Color(.45f,.45f,.42f)));loot.Add(o);lootTypes.Add(type);}
     public void DropItem(int type){if(player!=null)SpawnLoot(type,player.position+player.forward*.65f+Vector3.up*.15f);}
@@ -458,7 +485,7 @@ public class AccidentRoad : MonoBehaviour
         if(village||expansion>=5)BuildZoneAtmosphere(campLight,light);
         BuildEnvironmentalDetails();
         ApplyEnvironmentalWear();
-        if(forest){whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);branchAudio=Sound(gameObject,NoiseClip("Branch snap",.32f,2),.55f,false,0);apparition=new GameObject("Forest apparition");apparition.transform.SetParent(transform,false);var shadow=Make(new Color(.045f,.05f,.045f));Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);apparition.SetActive(false);}
+        BuildPsychologicalEvents();
         Follow();
     }
     readonly List<Transform> forestLeaves=new List<Transform>();
@@ -676,7 +703,7 @@ public class AccidentRoad : MonoBehaviour
         if(!combatView){nextRoadMetal-=dt;if(nextRoadMetal<=0){nextRoadMetal=Random.Range(14f,29f);if(roadMetal!=null)roadMetal.Play();}}
     }
     void OnEnable(){if(roadRumble!=null)roadRumble.Play();if(windAudio!=null)windAudio.Play();if(breathAudio!=null&&!defeated)breathAudio.Play();oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.30f,.24f,.20f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
-    void OnDisable(){if(zoneAccent!=null)zoneAccent.Stop();if(roadRumble!=null)roadRumble.Stop();if(roadMetal!=null)roadMetal.Stop();if(whisperAudio!=null)whisperAudio.Stop();if(branchAudio!=null)branchAudio.Stop();if(apparition!=null)apparition.SetActive(false);apparitionTime=0;if(combatAudio!=null)combatAudio.Stop();if(hitAudio!=null)hitAudio.Stop();if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
+    void OnDisable(){ClearPsychologicalEvents();if(zoneAccent!=null)zoneAccent.Stop();if(roadRumble!=null)roadRumble.Stop();if(roadMetal!=null)roadMetal.Stop();if(whisperAudio!=null)whisperAudio.Stop();if(branchAudio!=null)branchAudio.Stop();if(apparition!=null)apparition.SetActive(false);apparitionTime=0;if(combatAudio!=null)combatAudio.Stop();if(hitAudio!=null)hitAudio.Stop();if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
     void OnDestroy(){foreach(var tex in wearTextures)if(tex!=null)Destroy(tex);foreach(var m in materials)if(m!=null)Destroy(m);foreach(var c in generatedAudio)if(c!=null)Destroy(c);}
     bool Free(Vector3 p){foreach(var b in obstacles)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z)return false;return true;}
     bool combatView;
@@ -727,7 +754,7 @@ public class AccidentRoad : MonoBehaviour
     public void SetCombatView(bool active)
     {
         if(combatView==active||creature==null||cam==null)return;
-        combatView=active;if(active&&apparition!=null)apparition.SetActive(false);attackTime=deathTime=0;combatDying=false;
+        combatView=active;if(active)ClearPsychologicalEvents();attackTime=deathTime=0;combatDying=false;
         if(active){
             for(int i=0;i<4;i++){allyFallen[i]=false;allyMotion[i]=0;allyPose[i]=0;}
             combatPosition=creature.transform.position;combatRotation=creature.transform.rotation;
