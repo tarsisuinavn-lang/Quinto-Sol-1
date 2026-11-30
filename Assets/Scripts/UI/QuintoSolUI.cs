@@ -201,11 +201,11 @@ public class QuintoSolUI : MonoBehaviour
         {
             if(Exploring){sanityShade=Panel("Sanity distortion",Vector2.zero,Vector2.one,Color.clear).GetComponent<Image>();sanityShade.raycastTarget=false;}
             BuildGameplayHud();
-            if(Exploring)survivalLabel=Label(root,"",new Vector2(.55f,.65f),new Vector2(.97f,.73f),22,bone);
-            if(Exploring)sanityLabel=Label(root,"",new Vector2(.65f,.73f),new Vector2(.97f,.80f),24,bone);
-            if(Exploring)batteryLabel=Label(root,"",new Vector2(.68f,.80f),new Vector2(.97f,.87f),24,bone);
+            if(Exploring)survivalLabel=Label(root,"",new Vector2(.65f,.695f),new Vector2(.965f,.755f),21,bone);
+            if(Exploring)sanityLabel=Label(root,"",new Vector2(.65f,.755f),new Vector2(.965f,.815f),23,bone);
+            if(Exploring)batteryLabel=Label(root,"",new Vector2(.65f,.815f),new Vector2(.965f,.88f),23,bone);
             if(Exploring)lootPrompt=Label(root,"",new Vector2(.30f,.22f),new Vector2(.80f,.30f),30,bone);
-            if(Exploring)Label(root,CurrentObjective()+" | J",new Vector2(.30f,.90f),new Vector2(.95f,.98f),25,bone);
+            if(Exploring)Label(root,CurrentObjective()+" | J",new Vector2(.21f,.915f),new Vector2(.79f,.975f),25,bone);
             return;
         }
         if(next==ScreenId.Combat){BuildCombatView();return;}
@@ -554,24 +554,27 @@ public class QuintoSolUI : MonoBehaviour
     }
     void BuildGameplayHud()
     {
-        HudBox("Pause",.025f,.85f,.062f,.10f,"II",44);
-        Label(root,"ESC",new Vector2(.09f,.85f),new Vector2(.15f,.95f),25,bone);
-        HudKey("TAB",T("Inventario","Inventory"),.60f);
-        HudKey("E",T("Interactuar","Interact"),.53f);
-        HudKey("Q",T("Soltar","Drop"),.46f);HudKey("F",T("Usar","Use"),.40f);
-        HudBox("W",.068f,.35f,.037f,.062f,"W",25);
-        HudBox("A",.025f,.28f,.037f,.062f,"A",25);
-        HudBox("S",.068f,.28f,.037f,.062f,"S",25);
-        HudBox("D",.111f,.28f,.037f,.062f,"D",25);
-        HudBox("Space",.16f,.28f,.10f,.062f,"SPACE",22);
-        HudBox("Health",.025f,.035f,.12f,.19f,T("VIDA","HEALTH")+"\n"+hp,34);
+        Color gold=new Color32(174,145,91,255);
+        Color panel=new Color32(20,26,22,225);
+        Panel("Vitals",new Vector2(.025f,.035f),new Vector2(.27f,.18f),panel);
+        Label(root,T("VIDA","HEALTH")+"   "+hp+"/100",new Vector2(.04f,.115f),new Vector2(.255f,.165f),28,bone).alignment=TextAnchor.MiddleLeft;
+        Panel("Health track",new Vector2(.04f,.085f),new Vector2(.255f,.108f),new Color32(62,43,39,255));
+        Panel("Health fill",new Vector2(.04f,.085f),new Vector2(.04f+.215f*Mathf.Clamp01(hp/100f),.108f),new Color32(163,65,58,255));
+        Label(root,T("ESC  Pausa   |   TAB  Mochila","ESC  Pause   |   TAB  Backpack"),new Vector2(.04f,.04f),new Vector2(.255f,.08f),19,bone);
         for(int i=0;i<3;i++)
         {
-            float x=.34f+i*.11f;
-            var slot=HudBox("Quick slot "+(i+1),x,.035f,.095f,.17f,ItemName(slots[i])+" x"+Quantity(slots[i]),23,i==quickSlot);
-            Label(slot,(i+1).ToString(),new Vector2(.72f,.02f),new Vector2(.98f,.28f),25,bone);
+            float x=.36f+i*.095f;
+            var slot=HudBox("Quick slot "+(i+1),x,.035f,.085f,.105f,ItemName(slots[i])+" x"+Quantity(slots[i]),22,i==quickSlot);
+            Label(slot,(i+1).ToString(),new Vector2(.02f,.02f),new Vector2(.25f,.30f),20,gold);
         }
-        Label(root,T("* Controles en desarrollo","* Controls in development"),new Vector2(.025f,.225f),new Vector2(.29f,.27f),18,bone).alignment=TextAnchor.MiddleLeft;
+        Panel("Controls",new Vector2(.72f,.035f),new Vector2(.975f,.12f),panel);
+        Label(root,T("E Interactuar  |  F Usar  |  Q Soltar","E Interact  |  F Use  |  Q Drop"),new Vector2(.725f,.04f),new Vector2(.97f,.115f),21,bone);
+        if(Exploring)
+        {
+            Panel("Objective strip",new Vector2(.20f,.91f),new Vector2(.80f,.98f),panel);
+            Panel("Objective accent",new Vector2(.20f,.91f),new Vector2(.80f,.913f),gold);
+            Panel("Survival strip",new Vector2(.64f,.69f),new Vector2(.975f,.89f),panel);
+        }
     }
     void OpenSettings(ScreenId from){settingsReturn=from;Show(ScreenId.Settings);}
     string NotebookText(){string notes=T("No recuerdo mi nombre.","I cannot remember my name.");if(chapter>=2)notes+="\n"+T("El temblor no fue natural.","The quake was not natural.");if(chapter>=4)notes+="\n"+T("Un símbolo antiguo está relacionado con el desastre.","An ancient symbol is linked to the disaster.");if(forestNote)notes+="\n"+T("Nota de la cabaña: No sigas las voces entre los árboles.","Cabin note: Do not follow the voices among the trees.");if(forestAltar)notes+="\n"+T("El altar tiene una marca semejante a un sol quebrado.","The altar bears a mark resembling a broken sun.");if(metMateo)notes+="\n"+T("Mateo vio figuras cerca del altar.","Mateo saw figures near the altar.");if(helpedMateo)notes+="\n"+T("Mateo advierte: no respondas a las voces.","Mateo warns: do not answer the voices.");if(churchOpened)notes+="\n"+T("En la iglesia hay señales del mismo símbolo del bosque.","The church bears signs of the same forest symbol.");if(villageDocument)notes+="\n"+T("Documento: cuatro soles desaparecieron; vivimos bajo el quinto.","Document: four suns vanished; we live under the fifth.");if(tabletSolved)notes+="\n"+T("La piedra confirma el vínculo con el Quinto Sol.","The stone confirms the link to the Fifth Sun.");return notes;}
