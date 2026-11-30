@@ -147,6 +147,12 @@ public class QuintoSolUI : MonoBehaviour
     {
         for(int i=0;i<choices.Count;i++)
         {
+            if(screen==ScreenId.Combat)
+            {
+                choices[i].transform.parent.GetComponent<Image>().color=i==selected?new Color32(88,94,64,255):new Color32(35,42,32,255);
+                choices[i].color=i==selected?new Color32(230,207,155,255):bone;
+                continue;
+            }
             if(screen==ScreenId.Main)
             {
                 choices[i].transform.parent.GetComponent<Image>().color=i==selected?new Color32(88,94,64,255):new Color32(35,42,32,255);
@@ -610,23 +616,44 @@ public class QuintoSolUI : MonoBehaviour
     }
     void BuildCombatView()
     {
-        Panel("Enemy header",new Vector2(.27f,.86f),new Vector2(.73f,.99f),dark);
-        Label(root,EnemyName,new Vector2(.27f,.92f),new Vector2(.73f,.99f),38,bone);
-        CombatBar(new Vector2(.32f,.875f),new Vector2(.68f,.91f),enemy/(float)EnemyMax,new Color32(145,52,42,255),enemy+" / "+EnemyMax+" HP");
-        if(groupFight){Label(root,T("EL ACECHADOR","THE STALKER")+"  "+companionHP+" / 35 HP",new Vector2(.05f,.77f),new Vector2(.45f,.85f),26,bone);CombatBar(new Vector2(.08f,.74f),new Vector2(.42f,.77f),companionHP/35f,new Color32(145,52,42,255),companionHP+" / 35");Label(root,T("Objetivo: ","Target: ")+(targetIndex==0?EnemyName:T("EL ACECHADOR","THE STALKER"))+T(" | TAB: cambiar"," | TAB: switch"),new Vector2(.15f,.42f),new Vector2(.85f,.48f),26,bone);}
-        if(chapter==8)Label(root,T("FASE ","PHASE ")+FinalPhase+(FinalHeavy?T(" — ATAQUE DEVASTADOR INMINENTE"," — DEVASTATING ATTACK INCOMING"):""),new Vector2(.18f,.79f),new Vector2(.82f,.86f),26,bone);
-        if(guardianFight)Label(root,(enemy<=60?T("FASE II","PHASE II"):T("FASE I","PHASE I"))+(GuardianHeavy?T(" — GOLPE SOLAR INMINENTE"," — SOLAR STRIKE INCOMING"):""),new Vector2(.18f,.79f),new Vector2(.82f,.86f),26,bone);
-        for(int i=0;i<4;i++){if((allyMask&(1<<i))==0)continue;float x=.05f+i*.23f;Label(root,AllyName(i)+" "+allyHealth[i]+"/"+allyMax[i],new Vector2(x,.48f),new Vector2(x+.22f,.53f),22,bone);}
-        Panel("Combat command panel",new Vector2(.035f,.025f),new Vector2(.965f,.34f),dark);
+        Color gold=new Color32(174,145,91,255), night=new Color32(19,24,20,245), red=new Color32(145,52,42,255);
+        float left=groupFight?.08f:.28f,right=groupFight?.48f:.72f;
+        Panel("Enemy header",new Vector2(left,.865f),new Vector2(right,.99f),night);
+        Panel("Enemy target rule",new Vector2(left,.865f),new Vector2(right,.869f),!groupFight||targetIndex==0?gold:moss);
+        Label(root,(groupFight&&targetIndex==0?"> ":"")+EnemyName,new Vector2(left,.93f),new Vector2(right,.99f),34,bone);
+        CombatBar(new Vector2(left+.025f,.88f),new Vector2(right-.025f,.92f),enemy/(float)EnemyMax,red,enemy+" / "+EnemyMax+" HP");
+        if(groupFight){
+            Panel("Secondary enemy",new Vector2(.52f,.865f),new Vector2(.92f,.99f),night);
+            Panel("Secondary target rule",new Vector2(.52f,.865f),new Vector2(.92f,.869f),targetIndex==1?gold:moss);
+            Label(root,(targetIndex==1?"> ":"")+T("EL ACECHADOR","THE STALKER"),new Vector2(.52f,.93f),new Vector2(.92f,.99f),34,bone);
+            CombatBar(new Vector2(.545f,.88f),new Vector2(.895f,.92f),companionHP/35f,red,companionHP+" / 35 HP");
+            Label(root,T("TAB: cambiar objetivo","TAB: switch target"),new Vector2(.25f,.81f),new Vector2(.75f,.86f),24,gold);
+        }
+        if(chapter==8||guardianFight){
+            bool heavy=chapter==8?FinalHeavy:GuardianHeavy;
+            Panel("Boss phase",new Vector2(.22f,.795f),new Vector2(.78f,.855f),night);
+            Label(root,chapter==8?T("FASE ","PHASE ")+FinalPhase+(heavy?T(" | ATAQUE DEVASTADOR INMINENTE"," | DEVASTATING ATTACK INCOMING"):""):(enemy<=60?T("FASE II","PHASE II"):T("FASE I","PHASE I"))+(heavy?T(" | GOLPE SOLAR INMINENTE"," | SOLAR STRIKE INCOMING"):""),new Vector2(.22f,.795f),new Vector2(.78f,.855f),25,heavy?new Color32(240,125,95,255):gold);
+        }
+        for(int i=0;i<4;i++){
+            if((allyMask&(1<<i))==0)continue;
+            float x=.04f+i*.23f;bool alive=AllyAlive(i);
+            Panel("Companion status",new Vector2(x,.355f),new Vector2(x+.22f,.445f),night);
+            Label(root,AllyName(i)+(!alive?((departedMask&(1<<i))!=0?T(" | AUSENTE"," | LEFT"):T(" | CAÍDO"," | DOWN")):""),new Vector2(x,.402f),new Vector2(x+.22f,.445f),23,alive?bone:gold);
+            CombatBar(new Vector2(x+.012f,.365f),new Vector2(x+.208f,.398f),alive?allyHealth[i]/(float)allyMax[i]:0,moss,alive?allyHealth[i]+" / "+allyMax[i]:"—");
+        }
+        Panel("Combat command panel",new Vector2(.035f,.025f),new Vector2(.965f,.34f),night);
+        Panel("Command rule",new Vector2(.035f,.337f),new Vector2(.965f,.34f),gold);
+        Label(root,T("ACCIONES  |  A/D o flechas · ENTER","ACTIONS  |  A/D or arrows · ENTER"),new Vector2(.055f,.285f),new Vector2(.945f,.33f),23,gold);
         string[] names={T("Atacar","Attack"),T("Cubrirse","Defend"),T("Botiquín","Medkit")+" x"+medicine,T("Venda","Bandage")+" x"+Quantity(0),T("Huir","Flee")};
+        string[] symbols={"[ / ]","[ O ]","[ + ]","[ = ]","[ > ]"};
         int[] ids={0,1,2,4,3};
-        for(int i=0;i<5;i++){int action=ids[i];float x=.055f+i*.18f;var panel=Panel("Combat action",new Vector2(x,.21f),new Vector2(x+.17f,.28f),bone);choices.Add(Label(panel,names[i],Vector2.zero,Vector2.one,27,dark));actions.Add(()=>Turn(action));}
-        CombatBar(new Vector2(.06f,.12f),new Vector2(.40f,.16f),hp/100f,moss,hp+" / 100 HP");
-        Label(root,StatusText(),new Vector2(.42f,.11f),new Vector2(.94f,.18f),25,bone);
-        int[] states={bleeding,infection,stun,fear};string[] marks={"S","I","A","M"};Color32[] colors={new Color32(145,52,42,255),new Color32(90,110,60,255),new Color32(155,120,45,255),new Color32(100,75,125,255)};for(int i=0;i<4;i++){if(states[i]<=0)continue;float x=.76f+i*.048f;var badge=Panel("Status badge",new Vector2(x,.36f),new Vector2(x+.043f,.415f),colors[i]);Label(badge,marks[i]+states[i],Vector2.zero,Vector2.one,24,bone);}
-        Label(root,message,new Vector2(.06f,.035f),new Vector2(.94f,.105f),26,bone);
-        Label(root,T("A/D o flechas: elegir | ENTER: actuar","A/D or arrows: select | ENTER: act"),new Vector2(.06f,.285f),new Vector2(.94f,.33f),22,bone);
-        Label(root,T("Cordura: ","Sanity: ")+Mathf.CeilToInt(sanity)+"% | "+SanityState(),new Vector2(.05f,.35f),new Vector2(.36f,.41f),24,bone);
+        for(int i=0;i<5;i++){int action=ids[i];float x=.055f+i*.18f;var panel=Panel("Combat action",new Vector2(x,.195f),new Vector2(x+.17f,.28f),night);choices.Add(Label(panel,symbols[i]+"  "+names[i],Vector2.zero,Vector2.one,25,bone));actions.Add(()=>Turn(action));}
+        Label(root,T("VIDA","HEALTH"),new Vector2(.055f,.155f),new Vector2(.39f,.19f),22,gold).alignment=TextAnchor.MiddleLeft;
+        CombatBar(new Vector2(.055f,.115f),new Vector2(.39f,.155f),hp/100f,red,hp+" / 100 HP");
+        Label(root,T("Cordura: ","Sanity: ")+Mathf.CeilToInt(sanity)+"% | "+SanityState(),new Vector2(.41f,.15f),new Vector2(.945f,.19f),23,gold);
+        Label(root,StatusText(),new Vector2(.41f,.105f),new Vector2(.945f,.15f),23,bone);
+        Panel("Log rule",new Vector2(.055f,.10f),new Vector2(.945f,.102f),moss);
+        Label(root,message,new Vector2(.06f,.035f),new Vector2(.94f,.098f),24,bone);
         Highlight();
     }
     int bleeding, infection, stun, fear;
