@@ -715,7 +715,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     int HarmfulDecisions(){int n=0;foreach(int d in decisions)if(d==2)n++;return n;}
     enum EndingKind { Hope, Neutral, Ruin, Alone, SixthSun }
     EndingKind ResolveEnding(){
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
         if(developerEnding.HasValue)return developerEnding.Value;
 #endif
         int living=LivingParty(),help=HelpfulDecisions();
@@ -1170,17 +1170,17 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     void FinishBattleUI(bool victory,int oldXP,int oldMedicine){victoryXP=xp-oldXP;victoryMedicine=medicine-oldMedicine;Show(victory?ScreenId.Victory:ScreenId.Hud);}
     void EndEncounter(bool victory){int oldXP=xp,oldMedicine=medicine;victoryEnemy=EnemyName;for(int i=0;i<4;i++)if(AllyAlive(i))ChangeTrust(i,victory?5:-10);bool groupVictory=groupFight&&victory;groupFight=false;companionHP=0;targetIndex=0;if(groupVictory)GainXP(25);ClearStatus();if(guardianFight){road.FinishGuardian();guardianFight=false;if(victory&&!guardianDefeated){guardianDefeated=true;GainXP(150);ChangeSanity(20);}FinishBattleUI(victory,oldXP,oldMedicine);return;}bool roadFight=road!=null&&road.ActiveEncounter;if(road!=null){road.SetCombatView(false);road.ResolveEncounter(victory);}if(victory){if(roadFight&&chapter>=5&&!ExpansionCleared){expansionWins|=1<<chapter;GainXP(50);}if(roadFight&&chapter==3)erranteDefeated=true;GainXP(20);if(!roadFight&&CountItems()<12)medicine++;}if(storyEncounter){chapter=4;GainXP(40);storyEncounter=false;}FinishBattleUI(victory,oldXP,oldMedicine);}
     void NewGame(){
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
         developerSession=false;developerEnding=null;developerPanel=false;
 #endif
         groupFight=false;companionHP=0;targetIndex=0;ClearStatus();expansionWins=expansionPuzzles=0;personalMask=0;decisions=new int[5];campRestMask=campTalkMask=0;allyGear=new int[4];allySupplies=new int[8];allyWeaponType=new[]{0,1,2,3};allyWear=(int[])allyWearMax.Clone();departedMask=0;allyTrust=new[]{60,60,60,60};allyMask=0;allyHealth=new int[4];hunger=thirst=stamina=100;exhausted=false;deprivationTimer=0;armorMask=0;pipeWear=30;macheteWear=45;inventoryCursor=0;bag.Clear();slots=new[]{1,-1,-1};weapon=-1;torchOn=false;quickSlot=0;prologueStep=0;chapter=0;xp=0;skills=0;battery=100;sanity=100;rested=false;guardianFight=guardianDefeated=false;drawerSearched=villageDocument=tabletSolved=false;villageKeyFound=churchOpened=false;erranteDefeated=reportReward=false;metMateo=helpedMateo=tradedMateo=false;forestNote=forestAltar=false;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
     void Save(){
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
         if(developerSession)return;
 #endif
         if(hard||hp<=0)return;savedBag=bag.ToArray();savedSlots=(int[])slots.Clone();savedHunger=hunger;savedThirst=thirst;savedStamina=stamina;savedAllyGear=(int[])allyGear.Clone();savedAllySupplies=(int[])allySupplies.Clone();savedAllyWeaponType=(int[])allyWeaponType.Clone();savedAllyWear=(int[])allyWear.Clone();savedExpansionWins=expansionWins;savedExpansionPuzzles=expansionPuzzles;savedPersonalMask=personalMask;savedDecisions=(int[])decisions.Clone();savedCampRestMask=campRestMask;savedCampTalkMask=campTalkMask;savedDepartedMask=departedMask;savedAllyTrust=(int[])allyTrust.Clone();savedAllyMask=allyMask;savedAllyHealth=(int[])allyHealth.Clone();savedWeapon=weapon;savedArmor=armorMask;savedPipe=pipeWear;savedMachete=macheteWear;savedSkills=skills;savedBattery=battery;savedSanity=sanity;savedRested=rested;savedDrawer=drawerSearched;savedDocument=villageDocument;savedTablet=tabletSolved;savedGuardian=guardianDefeated;savedVillageKey=villageKeyFound;savedChurchOpened=churchOpened;savedErranteDefeated=erranteDefeated;savedReportReward=reportReward;savedMetMateo=metMateo;savedHelpedMateo=helpedMateo;savedTradedMateo=tradedMateo;savedForestNote=forestNote;savedForestAltar=forestAltar;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;savedChapter=chapter;savedXp=xp;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{bag=savedBag,slots=savedSlots,weapon=weapon,allyMask=allyMask,allyHealth=allyHealth,allyTrust=allyTrust,allyWear=allyWear,allyGear=allyGear,allySupplies=allySupplies,allyWeaponType=allyWeaponType,departedMask=departedMask,expansionWins=expansionWins,expansionPuzzles=expansionPuzzles,personalMask=personalMask,decisions=decisions,campRestMask=campRestMask,campTalkMask=campTalkMask,survivalVersion=1,hunger=hunger,thirst=thirst,stamina=stamina,gearVersion=1,armorMask=armorMask,pipeWear=pipeWear,macheteWear=macheteWear,skills=skills,batteryVersion=1,battery=battery,sanityVersion=1,sanity=sanity,rested=rested,drawerSearched=drawerSearched,villageDocument=villageDocument,tabletSolved=tabletSolved,guardianDefeated=guardianDefeated,villageKeyFound=villageKeyFound,churchOpened=churchOpened,erranteDefeated=erranteDefeated,reportReward=reportReward,metMateo=metMateo,helpedMateo=helpedMateo,tradedMateo=tradedMateo,forestNote=forestNote,forestAltar=forestAltar,hp=hp,medicine=medicine,equipped=equipped,hard=hard,chapter=chapter,xp=xp}));PlayerPrefs.Save();}
     void Restore(){
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
         developerSession=false;developerEnding=null;developerPanel=false;
 #endif
         groupFight=false;companionHP=0;targetIndex=0;ClearStatus();if(road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}bag=new List<int>(savedBag);slots=(int[])savedSlots.Clone();hunger=savedHunger;thirst=savedThirst;stamina=savedStamina;exhausted=false;deprivationTimer=0;allyGear=(int[])savedAllyGear.Clone();allySupplies=(int[])savedAllySupplies.Clone();allyWeaponType=(int[])savedAllyWeaponType.Clone();allyWear=(int[])savedAllyWear.Clone();expansionWins=savedExpansionWins;expansionPuzzles=savedExpansionPuzzles;personalMask=savedPersonalMask;decisions=(int[])savedDecisions.Clone();campRestMask=savedCampRestMask;campTalkMask=savedCampTalkMask;departedMask=savedDepartedMask;allyTrust=(int[])savedAllyTrust.Clone();allyMask=savedAllyMask;allyHealth=(int[])savedAllyHealth.Clone();weapon=savedWeapon;armorMask=savedArmor;pipeWear=savedPipe;macheteWear=savedMachete;torchOn=false;chapter=savedChapter;xp=savedXp;skills=savedSkills;battery=savedBattery;sanity=savedSanity;rested=savedRested;drawerSearched=savedDrawer;villageDocument=savedDocument;tabletSolved=savedTablet;guardianDefeated=savedGuardian;guardianFight=false;villageKeyFound=savedVillageKey;churchOpened=savedChurchOpened;erranteDefeated=savedErranteDefeated;reportReward=savedReportReward;metMateo=savedMetMateo;helpedMateo=savedHelpedMateo;tradedMateo=savedTradedMateo;forestNote=savedForestNote;forestAltar=savedForestAltar;storyEncounter=false;hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;prologueStep=0;Show(chapter<2?ScreenId.Story:ScreenId.Hud);}
@@ -1330,7 +1330,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         UnityEditor.EditorApplication.isPlaying=false;
 #endif
     }
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
     bool developerSession, developerPanel;
     int developerZone=2;
     void DeveloperJump(int zone){
@@ -1364,7 +1364,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     void Update()
     {
         var k=Keyboard.current;if(k==null||root==null||turnBusy)return;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
         if(k.f10Key.wasPressedThisFrame&&(screen==ScreenId.Hud||screen==ScreenId.Main||developerPanel)){developerPanel=!developerPanel;return;}
         if(developerPanel)return;
 #endif
