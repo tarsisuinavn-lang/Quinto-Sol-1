@@ -7,7 +7,7 @@ using System.Collections.Generic;
 // Standalone UI preview. Attach to an empty GameObject in a dedicated scene.
 public class QuintoSolUI : MonoBehaviour
 {
-    enum ScreenId { Main, Hud, Pause, Equipment, Inventory, Notebook, Combat, Settings, Death }
+    enum ScreenId { Main, Hud, Pause, Equipment, Inventory, Notebook, Combat, Settings, Death, Story }
     ScreenId screen, settingsReturn;
     Canvas canvas;
     RectTransform root;
@@ -19,15 +19,22 @@ public class QuintoSolUI : MonoBehaviour
     float previousTimeScale = 1f;
     bool pausedByUI;
     const string SaveKey = "QuintoSol.Checkpoint.v1";
-    [Serializable] class Checkpoint { public int hp, medicine; public bool equipped, hard; }
+    [Serializable] class Checkpoint { public int hp, medicine, chapter, xp; public bool equipped, hard; }
     string T(string es, string en) => english ? en : es;
     void Refresh(){int index=selected;Show(screen);selected=Mathf.Clamp(index,0,Mathf.Max(0,choices.Count-1));Highlight();}
     void ToggleLanguage(){english=!english;PlayerPrefs.SetInt("QS.Language",english?1:0);PlayerPrefs.Save();Refresh();}
     void ChangeVolume(){AudioListener.volume=AudioListener.volume>=.99f?0:Mathf.Min(1,AudioListener.volume+.1f);PlayerPrefs.SetFloat("QS.Volume",AudioListener.volume);PlayerPrefs.Save();Refresh();}
     void SetPaused(bool pause){if(pause&&!pausedByUI){previousTimeScale=Time.timeScale;Time.timeScale=0;pausedByUI=true;}else if(!pause&&pausedByUI){Time.timeScale=previousTimeScale;pausedByUI=false;}}
     void OnDisable(){SetPaused(false);}
-    void ReadCheckpoint(){if(!PlayerPrefs.HasKey(SaveKey))return;try{var c=JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(SaveKey));if(c==null||c.hp<=0||c.hp>100||c.medicine<0||c.hard)return;savedHp=c.hp;savedMedicine=c.medicine;savedEquipped=c.equipped;savedHard=c.hard;hasCheckpoint=true;}catch(Exception){hasCheckpoint=false;}}
-    int savedHp, savedMedicine;
+    void ReadCheckpoint(){if(!PlayerPrefs.HasKey(SaveKey))return;try{var c=JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(SaveKey));if(c==null||c.hp<=0||c.hp>100||c.medicine<0||c.hard)return;savedHp=c.hp;savedMedicine=c.medicine;savedEquipped=c.equipped;savedHard=c.hard;savedChapter=Mathf.Clamp(c.chapter,0,5);savedXp=Mathf.Max(0,c.xp);hasCheckpoint=true;}catch(Exception){hasCheckpoint=false;}}
+    int savedHp, savedMedicine, chapter, savedChapter, xp, savedXp;
+    bool storyEncounter;
+    [SerializeField] Font officialFont;
+    [SerializeField] Sprite[] chapterArt;
+    readonly string[] chaptersES = {"El último viaje", "El despertar", "Aire Libre", "La primera criatura", "El símbolo", "Fin de la demo"};
+    readonly string[] chaptersEN = {"The last ride", "Awakening", "Aire Libre", "The first creature", "The symbol", "End of demo"};
+    readonly string[] storyES = {"Regresas de clases en la combi. Un pasajero murmura: ¿Sentiste eso? La tierra tiembla. El conductor pierde el control. Todo queda en silencio.", "Despiertas junto a la carretera, entre polvo y niebla. No recuerdas tu nombre. Debes encontrar ayuda.", "Las calles de Aire Libre están vacías. Encuentras una nota: El temblor no fue natural. Algo se mueve cerca.", "Una figura deformada bloquea el camino. Puedes luchar o intentar escapar.", "Encuentras un símbolo antiguo. Algo rompió el equilibrio. ¿Quién lo hizo y por qué sigues con vida?", "Has sobrevivido al primer recorrido. El misterio de Aire Libre apenas comienza."};
+    readonly string[] storyEN = {"You ride home from school. A passenger whispers: Did you feel that? The earth shakes. The driver loses control. Silence.", "You wake beside the road in dust and fog. You cannot remember your name. Find help.", "The streets of Aire Libre are empty. A note reads: The quake was not natural. Something moves nearby.", "A twisted figure blocks the road. Fight or try to escape.", "You find an ancient symbol. Something broke the balance. Who did it, and why are you alive?", "You survived the first journey. The mystery of Aire Libre has only begun."};
     bool savedEquipped;
     string message = "";
     readonly Color dark = new Color32(53,67,45,255);
@@ -40,7 +47,7 @@ public class QuintoSolUI : MonoBehaviour
         english=PlayerPrefs.GetInt("QS.Language",0)==1;
         AudioListener.volume=Mathf.Clamp01(PlayerPrefs.GetFloat("QS.Volume",1));
         ReadCheckpoint();
-        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        font = officialFont != null ? officialFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var go = new GameObject("Quinto Sol Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
         go.transform.SetParent(transform, false);
         canvas = go.GetComponent<Canvas>();
@@ -76,7 +83,7 @@ public class QuintoSolUI : MonoBehaviour
     void Option(string name, Action action)
     {
         int i=choices.Count;
-        float y=.70f-i*.085f;
+        float y=(screen==ScreenId.Story?.12f:.70f)-i*.085f;
         var p=Panel(name,new Vector2(.31f,y),new Vector2(.69f,y+.065f),bone);
         choices.Add(Label(p,name,Vector2.zero,Vector2.one,32,dark));
         actions.Add(action);
@@ -104,6 +111,7 @@ public class QuintoSolUI : MonoBehaviour
             Label(p,"II  ESC",Vector2.zero,Vector2.one,24,bone);
             var b=Panel("Mochila",new Vector2(.025f,.69f),new Vector2(.16f,.77f),dark);
             Label(b,T("MOCHILA [TAB]","BAG [TAB]"),Vector2.zero,Vector2.one,22,bone);
+            Label(root,T("E: explorar / continuar historia","E: explore / continue story"),new Vector2(.25f,.04f),new Vector2(.75f,.12f),30,bone);
             return;
         }
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
@@ -112,6 +120,12 @@ public class QuintoSolUI : MonoBehaviour
         string title="";
         switch(next)
         {
+            case ScreenId.Story:
+                title=english?chaptersEN[chapter]:chaptersES[chapter];
+                if(chapterArt!=null && chapter<chapterArt.Length && chapterArt[chapter]!=null){var art=Panel("Story art",new Vector2(.19f,.35f),new Vector2(.81f,.76f),Color.white);var img=art.GetComponent<Image>();img.sprite=chapterArt[chapter];img.preserveAspect=true;}
+                Label(root,english?storyEN[chapter]:storyES[chapter],new Vector2(.19f,.19f),new Vector2(.81f,.35f),30,bone);
+                Option(chapter==5?T("Menú principal","Main menu"):T("Continuar","Continue"),AdvanceStory);
+                break;
             case ScreenId.Main:
                 title="QUINTO SOL";
                 Option(T("Nueva partida","New game"),NewGame);
@@ -128,7 +142,7 @@ public class QuintoSolUI : MonoBehaviour
                 Option(T("Menú principal","Main menu"),()=>Show(ScreenId.Main));
                 Label(root,message,new Vector2(.15f,.15f),new Vector2(.85f,.24f),24,bone);break;
             case ScreenId.Equipment:
-                title=T("EQUIPO","EQUIPMENT");
+                title=T("EQUIPO","EQUIPMENT")+" | XP "+xp;
                 Option(equipped?T("Desequipar arma","Unequip weapon"):T("Equipar arma de prueba","Equip test weapon"),()=>{equipped=!equipped;Show(ScreenId.Equipment);});
                 Option(T("Inventario","Inventory"),()=>Show(ScreenId.Inventory));
                 Option(T("Libreta","Notebook"),()=>Show(ScreenId.Notebook));
@@ -141,7 +155,7 @@ public class QuintoSolUI : MonoBehaviour
                 Option(T("Volver","Back"),()=>Show(ScreenId.Hud)); break;
             case ScreenId.Notebook:
                 title=T("LIBRETA","NOTEBOOK");
-                Label(root,T("No recuerdo mi nombre. Debo encontrar una salida.","I cannot remember my name. I must find a way out."),new Vector2(.18f,.36f),new Vector2(.82f,.60f),30,bone);
+                Label(root,NotebookText(),new Vector2(.18f,.36f),new Vector2(.82f,.60f),30,bone);
                 Option(T("Volver al inventario","Back to inventory"),()=>Show(ScreenId.Inventory)); break;
             case ScreenId.Combat:
                 title=T("COMBATE / ENEMIGO ","COMBAT / ENEMY ")+enemy+" HP";
@@ -163,22 +177,25 @@ public class QuintoSolUI : MonoBehaviour
                 Option(T("Menu principal","Main menu"),()=>Show(ScreenId.Main));break;
         }
         Label(root,title,new Vector2(.14f,.79f),new Vector2(.86f,.90f),54,bone);
-        Label(root,T("W/S o flechas: seleccionar   ENTER: confirmar   ESC: volver","W/S or arrows: select   ENTER: confirm   ESC: back"),new Vector2(.14f,.08f),new Vector2(.86f,.15f),23,bone);
+        Label(root,T("W/S o flechas: seleccionar   ENTER: confirmar   ESC: volver","W/S or arrows: select   ENTER: confirm   ESC: back"),new Vector2(.14f,.07f),new Vector2(.86f,.11f),23,bone);
         Highlight();
     }
     void OpenSettings(ScreenId from){settingsReturn=from;Show(ScreenId.Settings);}
-    void NewGame(){hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Hud);}
-    void Save(){if(hard||hp<=0)return;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{hp=hp,medicine=medicine,equipped=equipped,hard=hard}));PlayerPrefs.Save();}
-    void Restore(){hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
+    string NotebookText(){string notes=T("No recuerdo mi nombre.","I cannot remember my name.");if(chapter>=2)notes+="\n"+T("El temblor no fue natural.","The quake was not natural.");if(chapter>=4)notes+="\n"+T("Un símbolo antiguo está relacionado con el desastre.","An ancient symbol is linked to the disaster.");return notes;}
+    void AdvanceStory(){if(chapter==5){Show(ScreenId.Main);return;}if(chapter==3){storyEncounter=true;BeginCombat();return;}chapter++;if(chapter==2){medicine++;}Show(ScreenId.Hud);}
+    void EndEncounter(bool victory){if(victory){xp+=20;medicine++;}if(storyEncounter){chapter=4;storyEncounter=false;}Show(ScreenId.Hud);}
+    void NewGame(){chapter=0;xp=0;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
+    void Save(){if(hard||hp<=0)return;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;savedChapter=chapter;savedXp=xp;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{hp=hp,medicine=medicine,equipped=equipped,hard=hard,chapter=chapter,xp=xp}));PlayerPrefs.Save();}
+    void Restore(){chapter=savedChapter;xp=savedXp;storyEncounter=false;hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
     public void BeginCombat(){enemy=60;message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
     public void SetHealth(int value){hp=Mathf.Clamp(value,0,100);Show(hp==0?ScreenId.Death:screen);}
     void Turn(int action)
     {
         int damage=hard?24:16;
-        if(action==0){enemy=Mathf.Max(0,enemy-(equipped?30:15));if(enemy==0){Show(ScreenId.Hud);return;}message=T("Atacas.","You attack.");}
+        if(action==0){enemy=Mathf.Max(0,enemy-(equipped?30:15));if(enemy==0){EndEncounter(true);return;}message=T("Atacas.","You attack.");}
         if(action==1){damage/=3;message=T("Te cubres.","You defend.");}
         if(action==2){if(medicine==0){message=T("No quedan medicamentos.","No medicine left.");Show(ScreenId.Combat);return;}medicine--;hp=Mathf.Min(100,hp+25);message=T("Usas medicamento.","You use medicine.");}
-        if(action==3){if(UnityEngine.Random.value<.5f){Show(ScreenId.Hud);return;}message=T("No consigues huir.","You fail to escape.");}
+        if(action==3){if(UnityEngine.Random.value<.5f){EndEncounter(false);return;}message=T("No consigues huir.","You fail to escape.");}
         hp=Mathf.Max(0,hp-damage);Show(hp==0?ScreenId.Death:ScreenId.Combat);
     }
     void Quit(){Application.Quit();
@@ -193,7 +210,8 @@ public class QuintoSolUI : MonoBehaviour
         {
             if(k.escapeKey.wasPressedThisFrame){message="";Show(ScreenId.Pause);}
             else if(k.tabKey.wasPressedThisFrame)Show(ScreenId.Inventory);
-            else if(k.f6Key.wasPressedThisFrame)BeginCombat();
+            else if(k.eKey.wasPressedThisFrame)Show(ScreenId.Story);
+            else if(k.f6Key.wasPressedThisFrame){storyEncounter=false;BeginCombat();}
             else if(k.f7Key.wasPressedThisFrame)SetHealth(0);
             return;
         }
