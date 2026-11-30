@@ -166,10 +166,7 @@ public class QuintoSolUI : MonoBehaviour
                 Option(T("Libreta","Notebook"),()=>Show(ScreenId.Notebook));
                 Option(T("Volver","Back"),()=>Show(ScreenId.Hud)); break;
             case ScreenId.Inventory:
-                title=T("INVENTARIO","INVENTORY")+" "+CountItems()+"/12";
-                for(int id=0;id<5;id++){int item=id;Option(ItemName(item)+" x"+Quantity(item),()=>{UseItem(item);Refresh();});}
-                Option(T("Volver","Back"),()=>Show(ScreenId.Hud));
-                Label(root,T("1/2/3: asignar objeto seleccionado","1/2/3: assign selected item"),new Vector2(.15f,.14f),new Vector2(.85f,.20f),24,bone);break;
+                BuildInventory();return;
             case ScreenId.Notebook:
                 title=T("LIBRETA","NOTEBOOK");
                 Label(root,NotebookText(),new Vector2(.18f,.36f),new Vector2(.82f,.60f),30,bone);
@@ -196,6 +193,48 @@ public class QuintoSolUI : MonoBehaviour
         Label(root,title,new Vector2(.14f,.79f),new Vector2(.86f,.90f),54,bone);
         Label(root,T("W/S o flechas: seleccionar   ENTER: confirmar   ESC: volver","W/S or arrows: select   ENTER: confirm   ESC: back"),new Vector2(.14f,.07f),new Vector2(.86f,.11f),23,bone);
         Highlight();
+    }
+    int inventoryCursor;
+    int InventoryItem(int index){for(int id=0;id<5;id++){int n=Quantity(id);if(index<n)return id;index-=n;}return -1;}
+    string ItemDescription(int id)=>id==0?T("Venda limpia. Recupera 15 HP.","Clean bandage. Restores 15 HP."):id==1?T("Material médico. Recupera 25 HP.","Medical supplies. Restores 25 HP."):id==2?T("Arma improvisada. Daño: 25.","Improvised weapon. Damage: 25."):id==3?T("Arma de filo. Daño: 35.","Bladed weapon. Damage: 35."):id==4?T("Ilumina el camino. ENTER para alternar.","Lights the road. ENTER to toggle."):T("Espacio disponible.","Empty space.");
+    void IconShape(Transform parent,Vector2 center,Vector2 size,float angle,Color color)
+    {
+        var g=new GameObject("Icon shape",typeof(RectTransform),typeof(Image));g.transform.SetParent(parent,false);var rt=g.GetComponent<RectTransform>();rt.anchorMin=center-size*.5f;rt.anchorMax=center+size*.5f;rt.offsetMin=rt.offsetMax=Vector2.zero;rt.localRotation=Quaternion.Euler(0,0,angle);g.GetComponent<Image>().color=color;
+    }
+    void ItemIcon(Transform parent,int id)
+    {
+        if(id<0)return;
+        if(id==0){IconShape(parent,new Vector2(.5f,.58f),new Vector2(.54f,.23f),25,bone);IconShape(parent,new Vector2(.5f,.58f),new Vector2(.18f,.23f),25,moss);}
+        if(id==1){IconShape(parent,new Vector2(.5f,.58f),new Vector2(.55f,.38f),0,bone);var red=new Color32(145,52,42,255);IconShape(parent,new Vector2(.5f,.58f),new Vector2(.12f,.27f),0,red);IconShape(parent,new Vector2(.5f,.58f),new Vector2(.29f,.10f),0,red);}
+        if(id==2||id==3){IconShape(parent,new Vector2(.5f,.60f),new Vector2(id==2?.12f:.21f,.53f),-35,new Color32(167,170,157,255));IconShape(parent,new Vector2(.32f,.39f),new Vector2(.13f,.19f),-35,brown);}
+        if(id==4){IconShape(parent,new Vector2(.5f,.54f),new Vector2(.20f,.35f),0,moss);IconShape(parent,new Vector2(.5f,.73f),new Vector2(.35f,.14f),0,bone);}
+    }
+    void BuildInventory()
+    {
+        Label(root,T("MOCHILA","BACKPACK")+"   "+CountItems()+"/12",new Vector2(.15f,.80f),new Vector2(.85f,.91f),48,bone);
+        for(int i=0;i<12;i++){float x=.16f+(i%4)*.105f,y=.62f-(i/4)*.155f;int id=InventoryItem(i);var cell=Panel("Inventory cell "+i,new Vector2(x,y),new Vector2(x+.095f,y+.14f),i==inventoryCursor?moss:new Color32(35,40,31,255));ItemIcon(cell,id);Label(cell,ItemName(id),new Vector2(0,.02f),new Vector2(1,.25f),21,bone);}
+        int current=InventoryItem(inventoryCursor);
+        var detail=Panel("Item detail",new Vector2(.60f,.31f),new Vector2(.84f,.76f),brown);
+        Label(detail,ItemName(current),new Vector2(.04f,.77f),new Vector2(.96f,.96f),34,bone);
+        Label(detail,ItemDescription(current),new Vector2(.06f,.40f),new Vector2(.94f,.75f),26,bone);
+        Label(detail,"HP "+hp+" / 100",new Vector2(.05f,.06f),new Vector2(.95f,.24f),26,bone);
+        for(int i=0;i<3;i++){float x=.20f+i*.12f;var cell=Panel("Assigned slot",new Vector2(x,.15f),new Vector2(x+.11f,.28f),brown);ItemIcon(cell,Quantity(slots[i])>0?slots[i]:-1);Label(cell,(i+1)+"  "+ItemName(slots[i]),Vector2.zero,new Vector2(1,.25f),20,bone);}
+        Label(root,T("WASD / Flechas: mover   ENTER: usar   1-3: asignar   ESC/TAB: cerrar","WASD / Arrows: move   ENTER: use   1-3: assign   ESC/TAB: close"),new Vector2(.13f,.07f),new Vector2(.87f,.12f),22,bone);
+        Label(root,T("L: Libreta","L: Notebook"),new Vector2(.60f,.15f),new Vector2(.84f,.25f),24,bone);
+    }
+    void InventoryInput(Keyboard k)
+    {
+        if(k.escapeKey.wasPressedThisFrame||k.tabKey.wasPressedThisFrame){Show(ScreenId.Hud);return;}
+        if(k.lKey.wasPressedThisFrame){Show(ScreenId.Notebook);return;}
+        int next=inventoryCursor;
+        if(k.aKey.wasPressedThisFrame||k.leftArrowKey.wasPressedThisFrame)next=(next+11)%12;
+        else if(k.dKey.wasPressedThisFrame||k.rightArrowKey.wasPressedThisFrame)next=(next+1)%12;
+        else if(k.wKey.wasPressedThisFrame||k.upArrowKey.wasPressedThisFrame)next=(next+8)%12;
+        else if(k.sKey.wasPressedThisFrame||k.downArrowKey.wasPressedThisFrame)next=(next+4)%12;
+        else if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){int id=InventoryItem(next);if(id>=0)UseItem(id);}
+        else if(k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame)slots[k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:2]=InventoryItem(next);
+        else return;
+        inventoryCursor=next;Show(ScreenId.Inventory);
     }
     int quickSlot, weapon=-1;
     bool torchOn;
@@ -247,7 +286,7 @@ public class QuintoSolUI : MonoBehaviour
     string NotebookText(){string notes=T("No recuerdo mi nombre.","I cannot remember my name.");if(chapter>=2)notes+="\n"+T("El temblor no fue natural.","The quake was not natural.");if(chapter>=4)notes+="\n"+T("Un símbolo antiguo está relacionado con el desastre.","An ancient symbol is linked to the disaster.");return notes;}
     void AdvanceStory(){if(chapter==5){Show(ScreenId.Main);return;}if(chapter==3){storyEncounter=true;BeginCombat();return;}chapter++;if(chapter==2&&CountItems()<12){medicine++;}Show(ScreenId.Hud);}
     void EndEncounter(bool victory){if(road!=null)road.ResolveEncounter(victory);if(victory){xp+=20;if(CountItems()<12)medicine++;}if(storyEncounter){chapter=4;storyEncounter=false;}Show(ScreenId.Hud);}
-    void NewGame(){bag.Clear();slots=new[]{1,-1,-1};weapon=-1;torchOn=false;quickSlot=0;prologueStep=0;chapter=0;xp=0;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
+    void NewGame(){inventoryCursor=0;bag.Clear();slots=new[]{1,-1,-1};weapon=-1;torchOn=false;quickSlot=0;prologueStep=0;chapter=0;xp=0;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
     void Save(){if(hard||hp<=0)return;savedBag=bag.ToArray();savedSlots=(int[])slots.Clone();savedWeapon=weapon;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;savedChapter=chapter;savedXp=xp;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{bag=savedBag,slots=savedSlots,weapon=weapon,hp=hp,medicine=medicine,equipped=equipped,hard=hard,chapter=chapter,xp=xp}));PlayerPrefs.Save();}
     void Restore(){if(road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}bag=new List<int>(savedBag);slots=(int[])savedSlots.Clone();weapon=savedWeapon;torchOn=false;chapter=savedChapter;xp=savedXp;storyEncounter=false;hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
     public void BeginCombat(){enemy=60;message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
@@ -283,6 +322,7 @@ public class QuintoSolUI : MonoBehaviour
             else if(k.f7Key.wasPressedThisFrame)SetHealth(0);
             return;
         }
+        if(screen==ScreenId.Inventory){InventoryInput(k);return;}
         if(k.escapeKey.wasPressedThisFrame)
         {
             switch(screen){
@@ -290,7 +330,6 @@ public class QuintoSolUI : MonoBehaviour
                 case ScreenId.Settings:Show(settingsReturn);break;
             }return;
         }
-        if(screen==ScreenId.Inventory&&selected<5&&(k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame)){slots[k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:2]=selected;return;}
         if(choices.Count==0)return;
         if(k.upArrowKey.wasPressedThisFrame||k.wKey.wasPressedThisFrame){selected=(selected+choices.Count-1)%choices.Count;Highlight();}
         else if(k.downArrowKey.wasPressedThisFrame||k.sKey.wasPressedThisFrame){selected=(selected+1)%choices.Count;Highlight();}
