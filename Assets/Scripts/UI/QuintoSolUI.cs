@@ -90,6 +90,7 @@ public class QuintoSolUI : MonoBehaviour
     {
         english=PlayerPrefs.GetInt("QS.Language",0)==1;
         AudioListener.volume=Mathf.Clamp01(PlayerPrefs.GetFloat("QS.Volume",1));
+        ApplyVideoSettings();
         ReadCheckpoint();
         prologueAudio=gameObject.AddComponent<AudioSource>();prologueAudio.playOnAwake=false;prologueAudio.spatialBlend=0;
         font = officialFont != null ? officialFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -153,7 +154,7 @@ public class QuintoSolUI : MonoBehaviour
                 choices[i].color=i==selected?new Color32(230,207,155,255):bone;
                 continue;
             }
-            if(screen==ScreenId.Notebook||screen==ScreenId.Progress||screen==ScreenId.Equipment||screen==ScreenId.Camp||screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party||screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)
+            if(screen==ScreenId.Settings||screen==ScreenId.Notebook||screen==ScreenId.Progress||screen==ScreenId.Equipment||screen==ScreenId.Camp||screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party||screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)
             {
                 choices[i].transform.parent.GetComponent<Image>().color=i==selected?new Color32(88,94,64,255):new Color32(35,42,32,255);
                 choices[i].color=i==selected?bone:new Color32(178,178,153,255);
@@ -573,13 +574,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
                 for(int i=0;i<4;i++){int j=i;string state=(allyMask&(1<<i))==0?T("No reclutado","Not recruited"):(departedMask&(1<<i))!=0?T("Se marchó","Departed"):allyHealth[i]==0?T("Fallecido","Dead"):T("Confianza ","Trust ")+allyTrust[i]+"/100 | HP "+allyHealth[i]+"/"+allyMax[i];Option(AllyName(i)+" — "+state,()=>{if(AllyAlive(j)){talkingAlly=j;message="";Show(ScreenId.AllyDialogue);}});}
                 Option(T("Volver","Back"),()=>Show(ScreenId.Hud));break;
             case ScreenId.Notebook:BuildNotebook();return;
-            case ScreenId.Settings:
-                title=T("AJUSTES","SETTINGS");
-                Option(T("Volumen: ","Volume: ")+Mathf.RoundToInt(AudioListener.volume*100)+"%",ChangeVolume);
-                Option(T("Idioma: Español","Language: English"),ToggleLanguage);
-                Option(T("Pantalla: ","Display: ")+(Screen.fullScreen?T("Completa","Fullscreen"):T("Ventana","Window")),()=>{Screen.fullScreen=!Screen.fullScreen;Show(ScreenId.Settings);});
-                Option(T("Dificultad: ","Difficulty: ")+(hard?T("Alta","Hard"):T("Normal","Normal")),()=>{if(settingsReturn==ScreenId.Main)hard=!hard;Show(ScreenId.Settings);});
-                Option(T("Volver","Back"),()=>Show(settingsReturn));break;
+            case ScreenId.Settings:BuildSettings();return;
             case ScreenId.Death:
                 title=T("HAS MUERTO","YOU DIED");
                 Option(T("Cargar partida","Load game")+(!hard&&hasCheckpoint?"":T(" (no disponible)"," (unavailable)")),()=>{if(!hard&&hasCheckpoint)Restore();});
@@ -882,6 +877,56 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             Panel("Objective accent",new Vector2(.20f,.91f),new Vector2(.80f,.913f),gold);
             Panel("Survival strip",new Vector2(.64f,.69f),new Vector2(.975f,.89f),panel);
         }
+    }
+    int videoPreset=>Mathf.Clamp(PlayerPrefs.GetInt("QS.RenderQuality",2),0,2);
+    int fpsIndex=>Mathf.Clamp(PlayerPrefs.GetInt("QS.FPS",1),0,3);
+    int shadowIndex=>Mathf.Clamp(PlayerPrefs.GetInt("QS.Shadows",1),0,2);
+    readonly int[] fpsOptions={30,60,120,-1};
+    void ApplyVideoSettings()
+    {
+        QualitySettings.vSyncCount=0;
+        Application.targetFrameRate=fpsOptions[fpsIndex];
+        var urp=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+        if(urp!=null){urp.renderScale=new[]{.65f,.8f,1f}[videoPreset];urp.shadowDistance=new[]{0f,25f,50f}[shadowIndex];}
+    }
+    void VideoOption(string key,int value){PlayerPrefs.SetInt(key,value);PlayerPrefs.Save();ApplyVideoSettings();Refresh();}
+    void CycleResolution()
+    {
+        int[] widths={1280,1600,1920,2560},heights={720,900,1080,1440};
+        int index=PlayerPrefs.GetInt("QS.Resolution",2);
+        index=(Mathf.Clamp(index,0,3)+1)%4;
+        PlayerPrefs.SetInt("QS.Resolution",index);PlayerPrefs.Save();
+        Screen.SetResolution(widths[index],heights[index],Screen.fullScreenMode);
+        Refresh();
+    }
+    void BuildSettings()
+    {
+        Color gold=new Color32(174,145,91,255),panel=new Color32(35,42,32,255);
+        Panel("Settings background",Vector2.zero,Vector2.one,new Color32(22,23,21,255));
+        Label(root,T("A J U S T E S","S E T T I N G S"),new Vector2(.06f,.86f),new Vector2(.94f,.96f),48,bone).alignment=TextAnchor.MiddleLeft;
+        Label(root,T("CONFIGURACIÓN DEL JUEGO","GAME CONFIGURATION"),new Vector2(.06f,.80f),new Vector2(.94f,.86f),23,gold).alignment=TextAnchor.MiddleLeft;
+        Panel("Rule",new Vector2(.06f,.79f),new Vector2(.94f,.794f),gold);
+        Label(root,T("GRÁFICOS Y PANTALLA","GRAPHICS AND DISPLAY"),new Vector2(.06f,.72f),new Vector2(.49f,.78f),26,gold);
+        Label(root,T("AUDIO Y JUGABILIDAD","AUDIO AND GAMEPLAY"),new Vector2(.52f,.72f),new Vector2(.94f,.78f),26,gold);
+        string[] resolutions={"1280 x 720","1600 x 900","1920 x 1080","2560 x 1440"};
+        string resolution=PlayerPrefs.HasKey("QS.Resolution")?resolutions[Mathf.Clamp(PlayerPrefs.GetInt("QS.Resolution"),0,3)]:Screen.width+" x "+Screen.height;
+        string[] qualities={T("Baja","Low"),T("Media","Medium"),T("Alta","High")};
+        string[] shadows={T("Desactivadas","Off"),T("Medias","Medium"),T("Altas","High")};
+        string[] names={T("Resolución: ","Resolution: ")+resolution,T("Pantalla: ","Display: ")+(Screen.fullScreen?T("Completa","Fullscreen"):T("Ventana","Window")),T("Calidad de render: ","Render quality: ")+qualities[videoPreset],T("Sombras: ","Shadows: ")+shadows[shadowIndex],T("Límite FPS: ","FPS limit: ")+(fpsIndex==3?T("Sin límite","Unlimited"):fpsOptions[fpsIndex].ToString()),T("Volumen general: ","Master volume: ")+Mathf.RoundToInt(AudioListener.volume*100)+"%",T("Idioma: Español","Language: English"),T("Dificultad: ","Difficulty: ")+(hard?T("Alta","Hard"):T("Normal","Normal"))+(settingsReturn==ScreenId.Main?"":T(" (bloqueada)"," (locked)"))};
+        Action[] callbacks={CycleResolution,()=>{Screen.fullScreen=!Screen.fullScreen;Refresh();},()=>VideoOption("QS.RenderQuality",(videoPreset+1)%3),()=>VideoOption("QS.Shadows",(shadowIndex+1)%3),()=>VideoOption("QS.FPS",(fpsIndex+1)%4),ChangeVolume,ToggleLanguage,()=>{if(settingsReturn==ScreenId.Main)hard=!hard;Refresh();}};
+        for(int i=0;i<names.Length;i++){
+            float x=i<5?.06f:.52f,y=.64f-(i<5?i:i-5)*.085f;
+            var row=Panel("Setting",new Vector2(x,y),new Vector2(x+.42f,y+.073f),panel);
+            var t=Label(row,names[i],new Vector2(.04f,0),new Vector2(.97f,1),27,bone);t.alignment=TextAnchor.MiddleLeft;
+            choices.Add(t);actions.Add(callbacks[i]);
+        }
+        Panel("Controls",new Vector2(.52f,.17f),new Vector2(.94f,.43f),panel);
+        Label(root,T("CONTROLES","CONTROLS"),new Vector2(.53f,.37f),new Vector2(.93f,.42f),24,gold);
+        Label(root,T("WASD  Mover  |  SHIFT  Correr\nCTRL  Sigilo  |  E  Interactuar\nTAB  Mochila  |  F  Usar  |  Q  Soltar\nJ  Misiones  |  G  Compañeros  |  P  Habilidades","WASD  Move  |  SHIFT  Sprint\nCTRL  Stealth  |  E  Interact\nTAB  Backpack  |  F  Use  |  Q  Drop\nJ  Quests  |  G  Party  |  P  Skills"),new Vector2(.53f,.18f),new Vector2(.93f,.37f),22,bone);
+        var back=Panel("Back",new Vector2(.06f,.12f),new Vector2(.48f,.19f),panel);
+        choices.Add(Label(back,T("Volver","Back"),Vector2.zero,Vector2.one,27,bone));actions.Add(()=>Show(settingsReturn));
+        Label(root,T("W/S o flechas: seleccionar  |  ENTER: cambiar  |  ESC: volver","W/S or arrows: select  |  ENTER: change  |  ESC: back"),new Vector2(.06f,.03f),new Vector2(.94f,.09f),22,bone);
+        Highlight();
     }
     void OpenSettings(ScreenId from){settingsReturn=from;Show(ScreenId.Settings);}
     int notebookPage;
