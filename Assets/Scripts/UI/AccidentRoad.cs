@@ -39,7 +39,7 @@ public class AccidentRoad : MonoBehaviour
     Vector3 CampSpot=>Village?new Vector3(0,0,-13):Forest?new Vector3(-4,0,2.5f):new Vector3(0,0,-13);
     public bool NearShelter=>player!=null&&Vector3.Distance(player.position,CampSpot)<1.6f;
     public void TickAtmosphere(float battery,float sanity)
-    {
+    {scoreSanity=Mathf.Clamp(sanity,0,100);
         if(combatView||player==null)return;
         float dt=Time.deltaTime;
         if(flashlight!=null){flashlight.intensity=(Forest?.85f:.35f)*Mathf.Lerp(.45f,1,Mathf.Clamp01(battery/20f));if(battery<15)flashlight.intensity*=.65f+.35f*Mathf.Abs(Mathf.Sin(Time.time*31));}
@@ -209,11 +209,29 @@ public class AccidentRoad : MonoBehaviour
     {
         var a=host.AddComponent<AudioSource>();a.clip=clip;a.volume=volume;a.loop=loop;a.spatialBlend=spatial;a.minDistance=1;a.maxDistance=12;a.rolloffMode=AudioRolloffMode.Linear;a.playOnAwake=false;return a;
     }
+    AudioSource zoneScore;
+    float scoreSanity=100;
+    AudioClip MakeZoneScore(){
+        const int rate=22050,seconds=16;int count=rate*seconds;var samples=new float[count];
+        int style=EnemyStyle;float root=style==2?55:style==3?49:style==4?65.406f:style==5?58.27f:style==6?41.203f:style==7?73.416f:55;
+        // Integer cycle counts keep the synthesized ambience seamless.
+        float f=Mathf.Round(root*seconds)/seconds;
+        for(int i=0;i<count;i++){
+            float t=(float)i/rate,p=2*Mathf.PI*t;
+            float swell=.55f+.25f*Mathf.Sin(p/seconds);
+            float interval=style==5||style==8?1.4142f:style==7?1.5f:1.125f;
+            float second=Mathf.Round(f*interval*seconds)/seconds;
+            float pulse=.5f+.5f*Mathf.Cos(p*(style>=7?.5f:.25f));
+            samples[i]=swell*(.16f*Mathf.Sin(p*f)+.075f*Mathf.Sin(p*second)+.035f*pulse*Mathf.Sin(p*f*2));
+        }
+        var clip=AudioClip.Create("Zone score "+style,count,1,rate,false);clip.SetData(samples,0);generatedAudio.Add(clip);return clip;
+    }
     void SetupAudio()
     {
         windAudio=Sound(gameObject,NoiseClip("Road wind",8,0),.24f,true,0);windAudio.Play();
         breathAudio=Sound(creature,NoiseClip("Creature breath",2.4f,1),.65f,true,1);breathAudio.Play();
-        stepAudio=Sound(player.gameObject,NoiseClip("Asphalt step",.22f,2),.45f,false,0);
+        stepAudio=Sound(player.gameObject,NoiseClip("Surface step "+EnemyStyle,.22f,2),.45f,false,0);stepAudio.pitch=EnemyStyle==3?.75f:EnemyStyle==5?1.25f:EnemyStyle==6?.85f:1f;
+        zoneScore=Sound(gameObject,MakeZoneScore(),.25f,true,0);zoneScore.Play();
     }
     Camera cam;
     readonly List<Material> materials = new List<Material>();
@@ -715,8 +733,8 @@ public class AccidentRoad : MonoBehaviour
         if(windAudio!=null)windAudio.volume=.23f+.07f*Mathf.Sin(t*.42f);
         if(!combatView){nextRoadMetal-=dt;if(nextRoadMetal<=0){nextRoadMetal=Random.Range(14f,29f);if(roadMetal!=null)roadMetal.Play();}}
     }
-    void OnEnable(){if(roadRumble!=null)roadRumble.Play();if(windAudio!=null)windAudio.Play();if(breathAudio!=null&&!defeated)breathAudio.Play();oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.30f,.24f,.20f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
-    void OnDisable(){ClearPsychologicalEvents();if(zoneAccent!=null)zoneAccent.Stop();if(roadRumble!=null)roadRumble.Stop();if(roadMetal!=null)roadMetal.Stop();if(whisperAudio!=null)whisperAudio.Stop();if(branchAudio!=null)branchAudio.Stop();if(apparition!=null)apparition.SetActive(false);apparitionTime=0;if(combatAudio!=null)combatAudio.Stop();if(hitAudio!=null)hitAudio.Stop();if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
+    void OnEnable(){if(zoneScore!=null)zoneScore.Play();if(roadRumble!=null)roadRumble.Play();if(windAudio!=null)windAudio.Play();if(breathAudio!=null&&!defeated)breathAudio.Play();oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.30f,.24f,.20f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
+    void OnDisable(){if(zoneScore!=null)zoneScore.Stop();if(fxSource!=null)fxSource.Stop();ClearPsychologicalEvents();if(zoneAccent!=null)zoneAccent.Stop();if(roadRumble!=null)roadRumble.Stop();if(roadMetal!=null)roadMetal.Stop();if(whisperAudio!=null)whisperAudio.Stop();if(branchAudio!=null)branchAudio.Stop();if(apparition!=null)apparition.SetActive(false);apparitionTime=0;if(combatAudio!=null)combatAudio.Stop();if(hitAudio!=null)hitAudio.Stop();if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
     void OnDestroy(){foreach(var tex in wearTextures)if(tex!=null)Destroy(tex);foreach(var m in materials)if(m!=null)Destroy(m);foreach(var c in generatedAudio)if(c!=null)Destroy(c);}
     bool Free(Vector3 p){foreach(var b in obstacles)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z)return false;return true;}
     bool combatView;
@@ -790,6 +808,7 @@ public class AccidentRoad : MonoBehaviour
     public void CombatDeath(){if(!combatView)return;combatDying=true;deathTime=0;if(creature!=null)Burst(creature.transform.position+Vector3.up*.8f,EnemyStyle>=7?1:0);}
     void LateUpdate()
     {
+        if(zoneScore!=null){float target=combatView?.12f:NearShelter?.13f:.25f+(100-scoreSanity)*.0015f;zoneScore.volume=Mathf.MoveTowards(zoneScore.volume,target,Time.unscaledDeltaTime*.25f);}
         TickRoadAtmosphere();
         TickForestAtmosphere();
         TickZoneAtmosphere();
