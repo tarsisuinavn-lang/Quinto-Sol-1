@@ -128,7 +128,7 @@ public class QuintoSolUI : MonoBehaviour
         if(next==ScreenId.Hud)
         {
             BuildGameplayHud();
-            if(chapter==2)Label(root,T("Objetivo: avanza por la carretera y pulsa E al final","Objective: follow the road and press E at the end"),new Vector2(.30f,.90f),new Vector2(.95f,.98f),25,bone);
+            if(chapter==2)Label(root,T("Objetivo: recoge suministros con E y busca la salida","Objective: collect supplies with E and find the exit"),new Vector2(.30f,.90f),new Vector2(.95f,.98f),25,bone);
             return;
         }
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
@@ -263,11 +263,11 @@ public class QuintoSolUI : MonoBehaviour
         if(screen==ScreenId.Story&&chapter==0){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)NextPrologue();return;}
         if(screen==ScreenId.Hud)
         {
-            if(chapter==2&&road!=null)road.Move(k);
+            if(chapter==2&&road!=null){road.Move(k);if(road.Encounter()){storyEncounter=false;BeginCombat();return;}}
             if(k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame){quickSlot=k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:2;Show(ScreenId.Hud);}
             else if(k.escapeKey.wasPressedThisFrame){message="";Show(ScreenId.Pause);}
             else if(k.tabKey.wasPressedThisFrame)Show(ScreenId.Inventory);
-            else if(k.eKey.wasPressedThisFrame&&(chapter!=2||road==null||road.CanExit))Show(ScreenId.Story);
+            else if(k.eKey.wasPressedThisFrame){if(chapter==2&&road!=null&&road.TakeSupply()){medicine++;Show(ScreenId.Hud);}else if(chapter!=2||road==null||road.CanExit)Show(ScreenId.Story);}
             else if(k.f6Key.wasPressedThisFrame){storyEncounter=false;BeginCombat();}
             else if(k.f7Key.wasPressedThisFrame)SetHealth(0);
             return;
