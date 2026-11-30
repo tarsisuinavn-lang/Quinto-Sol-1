@@ -26,7 +26,9 @@ public class QuintoSolUI : MonoBehaviour
     void ToggleLanguage(){english=!english;PlayerPrefs.SetInt("QS.Language",english?1:0);PlayerPrefs.Save();Refresh();}
     void ChangeVolume(){AudioListener.volume=AudioListener.volume>=.99f?0:Mathf.Min(1,AudioListener.volume+.1f);PlayerPrefs.SetFloat("QS.Volume",AudioListener.volume);PlayerPrefs.Save();Refresh();}
     void SetPaused(bool pause){if(pause&&!pausedByUI){previousTimeScale=Time.timeScale;Time.timeScale=0;pausedByUI=true;}else if(!pause&&pausedByUI){Time.timeScale=previousTimeScale;pausedByUI=false;}}
-    void OnDisable(){StopPrologue();SetPaused(false);}
+    void OnDisable(){StopPrologue();SetPaused(false);if(road!=null)road.gameObject.SetActive(false);}
+    AccidentRoad road;
+    void SyncRoad(ScreenId next){if(next==ScreenId.Main&&road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}bool visible=chapter==2&&(next==ScreenId.Hud||next==ScreenId.Pause||next==ScreenId.Inventory||next==ScreenId.Equipment||next==ScreenId.Notebook||next==ScreenId.Settings);if(visible&&road==null){road=new GameObject("Accident Road Prototype").AddComponent<AccidentRoad>();road.Build();}if(road!=null)road.gameObject.SetActive(visible);}
     void ReadCheckpoint(){if(!PlayerPrefs.HasKey(SaveKey))return;try{var c=JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(SaveKey));if(c==null||c.hp<=0||c.hp>100||c.medicine<0||c.hard)return;savedHp=c.hp;savedMedicine=c.medicine;savedEquipped=c.equipped;savedHard=c.hard;savedChapter=Mathf.Clamp(c.chapter,0,5);savedXp=Mathf.Max(0,c.xp);hasCheckpoint=true;}catch(Exception){hasCheckpoint=false;}}
     int savedHp, savedMedicine, chapter, savedChapter, xp, savedXp;
     bool storyEncounter;
@@ -119,12 +121,14 @@ public class QuintoSolUI : MonoBehaviour
     {
         StopPrologue();
         SetPaused(next==ScreenId.Pause||(next==ScreenId.Settings&&settingsReturn==ScreenId.Pause));
+        SyncRoad(next);
         screen=next; selected=0; choices.Clear(); actions.Clear();
         for(int i=root.childCount-1;i>=0;i--){var child=root.GetChild(i);child.gameObject.SetActive(false);Destroy(child.gameObject);}
         if(next==ScreenId.Story&&chapter==0){BuildPrologue();return;}
         if(next==ScreenId.Hud)
         {
             BuildGameplayHud();
+            if(chapter==2)Label(root,T("Objetivo: avanza por la carretera y pulsa E al final","Objective: follow the road and press E at the end"),new Vector2(.30f,.90f),new Vector2(.95f,.98f),25,bone);
             return;
         }
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
@@ -259,10 +263,11 @@ public class QuintoSolUI : MonoBehaviour
         if(screen==ScreenId.Story&&chapter==0){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)NextPrologue();return;}
         if(screen==ScreenId.Hud)
         {
+            if(chapter==2&&road!=null)road.Move(k);
             if(k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame){quickSlot=k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:2;Show(ScreenId.Hud);}
             else if(k.escapeKey.wasPressedThisFrame){message="";Show(ScreenId.Pause);}
             else if(k.tabKey.wasPressedThisFrame)Show(ScreenId.Inventory);
-            else if(k.eKey.wasPressedThisFrame)Show(ScreenId.Story);
+            else if(k.eKey.wasPressedThisFrame&&(chapter!=2||road==null||road.CanExit))Show(ScreenId.Story);
             else if(k.f6Key.wasPressedThisFrame){storyEncounter=false;BeginCombat();}
             else if(k.f7Key.wasPressedThisFrame)SetHealth(0);
             return;
