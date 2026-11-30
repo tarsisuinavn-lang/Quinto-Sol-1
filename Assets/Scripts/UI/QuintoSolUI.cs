@@ -1038,11 +1038,14 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     readonly float[] combatShown=new float[7],combatGoal=new float[7];
     float combatIntro,criticalUntil; Image combatFlash;
     int victoryXP,victoryMedicine;string victoryEnemy;
-    void CombatBar(Vector2 min,Vector2 max,float fraction,Color fill,string label,int id)
+    void CombatBar(Vector2 min,Vector2 max,float fraction,Color fill,string label,int id=-1)
     {
         var bar=Panel("Health bar",min,max,brown);
+        if(id<0||id>=combatFills.Length){fraction=Mathf.Clamp01(fraction);IconShape(bar,new Vector2(fraction*.5f,.5f),new Vector2(fraction,1),0,fill);}
+        else{
         combatGoal[id]=Mathf.Clamp01(fraction);
         combatFills[id]=Panel("Animated fill",Vector2.zero,new Vector2(combatShown[id],1),fill);combatFills[id].SetParent(bar,false);combatFills[id].offsetMin=Vector2.zero;combatFills[id].offsetMax=Vector2.zero;
+        }
         Label(bar,label,Vector2.zero,Vector2.one,23,bone);
     }
     void BuildCombatView()
