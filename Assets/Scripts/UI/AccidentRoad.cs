@@ -424,7 +424,9 @@ public class AccidentRoad : MonoBehaviour
     void OnDestroy(){foreach(var m in materials)if(m!=null)Destroy(m);foreach(var c in generatedAudio)if(c!=null)Destroy(c);}
     bool Free(Vector3 p){foreach(var b in obstacles)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z)return false;return true;}
     bool combatView;
-    Vector3 combatPosition, cameraBase;
+    Vector3 combatPosition, cameraBase, explorationPlayerPosition;
+    Quaternion explorationPlayerRotation;
+    public void PlayerAction(string state){if(combatView)PlayModel(playerAnimator,state,true);}
     Quaternion combatRotation;
     float impactTime, impactStrength, attackTime, deathTime;
     bool combatDying, combatGuard;
@@ -452,16 +454,17 @@ public class AccidentRoad : MonoBehaviour
         if(active){
             for(int i=0;i<4;i++){allyFallen[i]=false;allyMotion[i]=0;allyPose[i]=0;}
             combatPosition=creature.transform.position;combatRotation=creature.transform.rotation;
-            creature.transform.rotation=Quaternion.identity;player.gameObject.SetActive(false);
+            creature.transform.rotation=Quaternion.identity;explorationPlayerPosition=player.position;explorationPlayerRotation=player.rotation;
+            player.gameObject.SetActive(playerAnimator!=null);if(playerAnimator!=null){player.position=combatPosition+new Vector3(-.85f,0,2.1f);player.rotation=Quaternion.LookRotation(combatPosition-player.position);PlayModel(playerAnimator,"Idle",true);}
             cam.orthographic=false;cam.fieldOfView=50;
             cameraBase=combatPosition+new Vector3(0,regularCreature!=null?1.55f:1.15f,regularCreature!=null?6.5f:4.8f);
             cam.transform.position=cameraBase;cam.transform.LookAt(combatPosition+Vector3.up*.95f);
             if(combatAudio==null){combatAudio=Sound(gameObject,NoiseClip("Combat drone",5,0),.35f,true,0);hitAudio=Sound(gameObject,NoiseClip("Impact",.24f,2),.75f,false,0);}
             combatAudio.Play();
         }else{
-            for(int i=0;i<4;i++)if(allies[i]!=null){allies[i].transform.position=player.position;allies[i].transform.rotation=Quaternion.identity;foreach(Transform part in allies[i].transform)if(part.name=="Arm")part.localRotation=Quaternion.identity;}
+            for(int i=0;i<4;i++)if(allies[i]!=null){allies[i].transform.position=explorationPlayerPosition;allies[i].transform.rotation=Quaternion.identity;foreach(Transform part in allies[i].transform)if(part.name=="Arm")part.localRotation=Quaternion.identity;}
             creature.transform.position=combatPosition;creature.transform.rotation=combatRotation;creature.transform.localScale=Vector3.one;
-            player.gameObject.SetActive(true);cam.orthographic=true;cam.orthographicSize=9;impactTime=0;
+            player.position=explorationPlayerPosition;player.rotation=explorationPlayerRotation;player.gameObject.SetActive(true);PlayModel(playerAnimator,"Idle",true);cam.orthographic=true;cam.orthographicSize=9;impactTime=0;
             if(combatAudio!=null)combatAudio.Stop();Follow();
         }
     }
