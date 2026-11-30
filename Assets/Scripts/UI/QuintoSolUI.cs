@@ -153,7 +153,7 @@ public class QuintoSolUI : MonoBehaviour
                 choices[i].color=i==selected?new Color32(230,207,155,255):bone;
                 continue;
             }
-            if(screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party||screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)
+            if(screen==ScreenId.Equipment||screen==ScreenId.Camp||screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party||screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)
             {
                 choices[i].transform.parent.GetComponent<Image>().color=i==selected?new Color32(88,94,64,255):new Color32(35,42,32,255);
                 choices[i].color=i==selected?bone:new Color32(178,178,153,255);
@@ -356,6 +356,42 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         Highlight();
     }
 
+    void BuildEquipment()
+    {
+        Color gold=new Color32(174,145,91,255),panel=new Color32(35,42,32,255);
+        Panel("Equipment background",Vector2.zero,Vector2.one,new Color32(22,23,21,255));
+        Label(root,T("E Q U I P O","E Q U I P M E N T"),new Vector2(.06f,.86f),new Vector2(.94f,.96f),48,bone).alignment=TextAnchor.MiddleLeft;
+        Label(root,T("PROTECCIÓN Y ARMAMENTO","PROTECTION AND WEAPONS"),new Vector2(.06f,.81f),new Vector2(.94f,.86f),23,gold).alignment=TextAnchor.MiddleLeft;
+        Panel("Equipment rule",new Vector2(.06f,.80f),new Vector2(.94f,.804f),gold);
+        for(int i=0;i<5;i++){
+            int id=i+7;float y=.69f-i*.105f;
+            var p=Panel("Armor slot",new Vector2(.06f,y),new Vector2(.46f,y+.092f),panel);
+            var t=Label(p,ItemName(id)+"  |  "+(Armor(id)?T("Equipado","Equipped"):Quantity(id)>0?T("Disponible","Available"):T("Vacío","Empty")),new Vector2(.04f,.48f),new Vector2(.98f,.98f),27,bone);
+            t.alignment=TextAnchor.MiddleLeft;choices.Add(t);
+            Label(p,ItemDescription(id),new Vector2(.04f,.04f),new Vector2(.98f,.48f),22,gold).alignment=TextAnchor.MiddleLeft;
+            actions.Add(()=>{if(Quantity(id)>0){UseItem(id);message=ItemName(id)+" | "+(Armor(id)?T("Equipado","Equipped"):T("Desequipado","Unequipped"));}else message=T("No tienes este objeto.","You do not own this item.");Refresh();});
+        }
+        Panel("Survivor stats",new Vector2(.49f,.27f),new Vector2(.94f,.78f),panel);
+        var portrait=Panel("Player portrait",new Vector2(.52f,.54f),new Vector2(.66f,.75f),new Color32(48,57,43,255));
+        CharacterPortrait(portrait,"Protagonista",64);
+        Label(root,T("SUPERVIVIENTE","SURVIVOR"),new Vector2(.68f,.68f),new Vector2(.92f,.75f),30,gold);
+        Label(root,T("Nivel ","Level ")+Level+" | XP "+xp,new Vector2(.68f,.62f),new Vector2(.92f,.68f),25,bone);
+        Label(root,T("Fuerza ","Strength ")+Strength+T("   Resistencia ","   Resistance ")+Resistance,new Vector2(.51f,.48f),new Vector2(.92f,.54f),27,bone);
+        Label(root,T("Agilidad ","Agility ")+Agility+T("   Suerte ","   Luck ")+Luck,new Vector2(.51f,.42f),new Vector2(.92f,.48f),27,bone);
+        Label(root,T("Ataque base: ","Base attack: ")+((Armed?(weapon==2?25:35):15)+Strength-10),new Vector2(.51f,.36f),new Vector2(.92f,.42f),27,gold);
+        CombatBar(new Vector2(.53f,.30f),new Vector2(.90f,.34f),hp/100f,new Color32(145,52,42,255),hp+" / 100 HP");
+        var w=Panel("Weapon option",new Vector2(.49f,.17f),new Vector2(.94f,.25f),panel);
+        choices.Add(Label(w,Armed?ItemName(weapon)+T(" | Desequipar"," | Unequip"):T("Puños | Abrir mochila","Fists | Open backpack"),new Vector2(.03f,.42f),new Vector2(.97f,1),27,bone));
+        actions.Add(()=>{if(Armed){weapon=-1;equipped=false;Refresh();}else Show(ScreenId.Inventory);});
+        if(Armed)CombatBar(new Vector2(.52f,.18f),new Vector2(.91f,.20f),Durability(weapon)/(weapon==2?30f:45f),gold,Durability(weapon)+" / "+(weapon==2?30:45));
+        string[] names={T("Mochila","Backpack"),T("Libreta","Notebook"),T("Volver","Back")};
+        ScreenId[] destinations={ScreenId.Inventory,ScreenId.Notebook,ScreenId.Hud};
+        for(int i=0;i<3;i++){int index=i;float x=.06f+i*.30f;var p=Panel("Equipment navigation",new Vector2(x,.09f),new Vector2(x+.28f,.15f),panel);choices.Add(Label(p,names[i],Vector2.zero,Vector2.one,27,bone));actions.Add(()=>Show(destinations[index]));}
+        Label(root,message,new Vector2(.06f,.205f),new Vector2(.46f,.265f),22,gold);
+        Label(root,T("W/S o flechas: seleccionar   |   ENTER: confirmar   |   ESC: cerrar","W/S or arrows: select   |   ENTER: confirm   |   ESC: close"),new Vector2(.06f,.025f),new Vector2(.94f,.075f),22,bone);
+        Highlight();
+    }
+
     void BuildPauseMenu()
     {
         Color gold=new Color32(174,145,91,255),night=new Color32(22,23,21,255),panelColor=new Color32(35,42,32,255);
@@ -435,6 +471,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         if(next==ScreenId.Combat){BuildCombatView();return;}
         if(next==ScreenId.Main){BuildMainMenu();return;}
         if(next==ScreenId.Pause){BuildPauseMenu();return;}
+        if(next==ScreenId.Equipment){BuildEquipment();return;}
         if(next==ScreenId.Quests){BuildQuests();return;}
         if(next==ScreenId.Party){BuildParty();return;}
         dialogueText=null;
