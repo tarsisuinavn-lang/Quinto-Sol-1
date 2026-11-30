@@ -281,7 +281,7 @@ public class AccidentRoad : MonoBehaviour
         if(roadVisual!=null){
             var visual=Instantiate(roadVisual,transform,false);visual.transform.localPosition=Vector3.zero;
             foreach(var l in visual.GetComponentsInChildren<Light>(true))l.enabled=false;
-            foreach(var c in visual.GetComponentsInChildren<Camera>(true))c.enabled=false;
+            foreach(var importedCamera in visual.GetComponentsInChildren<Camera>(true))importedCamera.enabled=false;
             foreach(var col in visual.GetComponentsInChildren<Collider>(true))col.enabled=false;
             Block("Van collision",new Vector3(-2,.8f,-8),new Vector3(2.6f,1.6f,4.8f),white,true).GetComponent<Renderer>().enabled=false;
             Block("Car collision",new Vector3(2.7f,.6f,6),new Vector3(2.5f,1.2f,4f),white,true).GetComponent<Renderer>().enabled=false;
