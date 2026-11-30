@@ -15,7 +15,18 @@ public class QuintoSolUI : MonoBehaviour
     readonly List<Text> choices = new List<Text>();
     readonly List<Action> actions = new List<Action>();
     int selected, hp = 100, enemy = 60, medicine = 2;
-    bool equipped, hard, hasCheckpoint;
+    bool equipped, hard, hasCheckpoint, english, savedHard;
+    float previousTimeScale = 1f;
+    bool pausedByUI;
+    const string SaveKey = "QuintoSol.Checkpoint.v1";
+    [Serializable] class Checkpoint { public int hp, medicine; public bool equipped, hard; }
+    string T(string es, string en) => english ? en : es;
+    void Refresh(){int index=selected;Show(screen);selected=Mathf.Clamp(index,0,Mathf.Max(0,choices.Count-1));Highlight();}
+    void ToggleLanguage(){english=!english;PlayerPrefs.SetInt("QS.Language",english?1:0);PlayerPrefs.Save();Refresh();}
+    void ChangeVolume(){AudioListener.volume=AudioListener.volume>=.99f?0:Mathf.Min(1,AudioListener.volume+.1f);PlayerPrefs.SetFloat("QS.Volume",AudioListener.volume);PlayerPrefs.Save();Refresh();}
+    void SetPaused(bool pause){if(pause&&!pausedByUI){previousTimeScale=Time.timeScale;Time.timeScale=0;pausedByUI=true;}else if(!pause&&pausedByUI){Time.timeScale=previousTimeScale;pausedByUI=false;}}
+    void OnDisable(){SetPaused(false);}
+    void ReadCheckpoint(){if(!PlayerPrefs.HasKey(SaveKey))return;try{var c=JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(SaveKey));if(c==null||c.hp<=0||c.hp>100||c.medicine<0||c.hard)return;savedHp=c.hp;savedMedicine=c.medicine;savedEquipped=c.equipped;savedHard=c.hard;hasCheckpoint=true;}catch(Exception){hasCheckpoint=false;}}
     int savedHp, savedMedicine;
     bool savedEquipped;
     string message = "";
@@ -26,6 +37,9 @@ public class QuintoSolUI : MonoBehaviour
 
     void Start()
     {
+        english=PlayerPrefs.GetInt("QS.Language",0)==1;
+        AudioListener.volume=Mathf.Clamp01(PlayerPrefs.GetFloat("QS.Volume",1));
+        ReadCheckpoint();
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var go = new GameObject("Quinto Sol Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
         go.transform.SetParent(transform, false);
@@ -79,6 +93,7 @@ public class QuintoSolUI : MonoBehaviour
 
     void Show(ScreenId next)
     {
+        SetPaused(next==ScreenId.Pause||(next==ScreenId.Settings&&settingsReturn==ScreenId.Pause));
         screen=next; selected=0; choices.Clear(); actions.Clear();
         for(int i=root.childCount-1;i>=0;i--){var child=root.GetChild(i);child.gameObject.SetActive(false);Destroy(child.gameObject);}
         if(next==ScreenId.Hud)
@@ -88,7 +103,7 @@ public class QuintoSolUI : MonoBehaviour
             var p=Panel("Pausa",new Vector2(.025f,.79f),new Vector2(.09f,.86f),dark);
             Label(p,"II  ESC",Vector2.zero,Vector2.one,24,bone);
             var b=Panel("Mochila",new Vector2(.025f,.69f),new Vector2(.16f,.77f),dark);
-            Label(b,"MOCHILA [TAB]",Vector2.zero,Vector2.one,22,bone);
+            Label(b,T("MOCHILA [TAB]","BAG [TAB]"),Vector2.zero,Vector2.one,22,bone);
             return;
         }
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
@@ -99,67 +114,71 @@ public class QuintoSolUI : MonoBehaviour
         {
             case ScreenId.Main:
                 title="QUINTO SOL";
-                Option("Nueva partida",NewGame);
-                Option("Continuar"+(hasCheckpoint?"":" (sin partida)"),()=>{if(hasCheckpoint)Restore();});
-                Option("Ajustes",()=>OpenSettings(ScreenId.Main));
-                Option("Salir",Quit); break;
+                Option(T("Nueva partida","New game"),NewGame);
+                Option(T("Continuar","Continue")+(hasCheckpoint?"":T(" (sin partida)"," (no save)")),()=>{if(hasCheckpoint)Restore();});
+                Option(T("Ajustes","Settings"),()=>OpenSettings(ScreenId.Main));
+                Option(T("Salir","Quit"),Quit); break;
             case ScreenId.Pause:
-                title="PAUSA";
-                Option("Reanudar",()=>Show(ScreenId.Hud));
-                Option("Ajustes",()=>OpenSettings(ScreenId.Pause));
-                Option(hard?"Guardar (no disponible)":"Guardar demo",()=>{if(!hard){Save();Show(ScreenId.Pause);}});
-                Option("Menu principal",()=>Show(ScreenId.Main)); break;
+                title=T("PAUSA","PAUSED");
+                Option(T("Reanudar","Resume"),()=>Show(ScreenId.Hud));
+                Option(hard?T("Guardar (no disponible)","Save (unavailable)"):T("Guardar partida","Save game"),()=>{if(!hard){Save();message=T("Partida guardada.","Game saved.");Refresh();}});
+                Option(T("Idioma: Español","Language: English"),ToggleLanguage);
+                Option(T("Volumen: ","Volume: ")+Mathf.RoundToInt(AudioListener.volume*100)+"%",ChangeVolume);
+                Option(T("Ajustes","Settings"),()=>OpenSettings(ScreenId.Pause));
+                Option(T("Menú principal","Main menu"),()=>Show(ScreenId.Main));
+                Label(root,message,new Vector2(.15f,.15f),new Vector2(.85f,.24f),24,bone);break;
             case ScreenId.Equipment:
-                title="EQUIPO";
-                Option(equipped?"Desequipar arma":"Equipar arma de prueba",()=>{equipped=!equipped;Show(ScreenId.Equipment);});
-                Option("Inventario",()=>Show(ScreenId.Inventory));
-                Option("Libreta",()=>Show(ScreenId.Notebook));
-                Option("Volver",()=>Show(ScreenId.Hud)); break;
+                title=T("EQUIPO","EQUIPMENT");
+                Option(equipped?T("Desequipar arma","Unequip weapon"):T("Equipar arma de prueba","Equip test weapon"),()=>{equipped=!equipped;Show(ScreenId.Equipment);});
+                Option(T("Inventario","Inventory"),()=>Show(ScreenId.Inventory));
+                Option(T("Libreta","Notebook"),()=>Show(ScreenId.Notebook));
+                Option(T("Volver","Back"),()=>Show(ScreenId.Hud)); break;
             case ScreenId.Inventory:
-                title="INVENTARIO";
-                Option("Medicamento x"+medicine+" / usar",()=>{if(medicine>0&&hp<100){medicine--;hp=Mathf.Min(100,hp+25);}Show(ScreenId.Inventory);});
-                Option("Equipo",()=>Show(ScreenId.Equipment));
-                Option("Libreta",()=>Show(ScreenId.Notebook));
-                Option("Volver",()=>Show(ScreenId.Hud)); break;
+                title=T("INVENTARIO","INVENTORY");
+                Option(T("Medicamento x","Medicine x")+medicine+T(" / usar"," / use"),()=>{if(medicine>0&&hp<100){medicine--;hp=Mathf.Min(100,hp+25);}Show(ScreenId.Inventory);});
+                Option(T("Equipo","Equipment"),()=>Show(ScreenId.Equipment));
+                Option(T("Libreta","Notebook"),()=>Show(ScreenId.Notebook));
+                Option(T("Volver","Back"),()=>Show(ScreenId.Hud)); break;
             case ScreenId.Notebook:
-                title="LIBRETA";
-                Label(root,"No recuerdo mi nombre. Debo encontrar una salida.",new Vector2(.18f,.36f),new Vector2(.82f,.60f),30,bone);
-                Option("Volver al inventario",()=>Show(ScreenId.Inventory)); break;
+                title=T("LIBRETA","NOTEBOOK");
+                Label(root,T("No recuerdo mi nombre. Debo encontrar una salida.","I cannot remember my name. I must find a way out."),new Vector2(.18f,.36f),new Vector2(.82f,.60f),30,bone);
+                Option(T("Volver al inventario","Back to inventory"),()=>Show(ScreenId.Inventory)); break;
             case ScreenId.Combat:
-                title="COMBATE / ENEMIGO "+enemy+" HP";
-                Option("Atacar",()=>Turn(0));
-                Option("Cubrirse",()=>Turn(1));
-                Option("Medicamento x"+medicine,()=>Turn(2));
-                Option("Huir",()=>Turn(3));
+                title=T("COMBATE / ENEMIGO ","COMBAT / ENEMY ")+enemy+" HP";
+                Option(T("Atacar","Attack"),()=>Turn(0));
+                Option(T("Cubrirse","Defend"),()=>Turn(1));
+                Option(T("Medicamento x","Medicine x")+medicine,()=>Turn(2));
+                Option(T("Huir","Flee"),()=>Turn(3));
                 Label(root,"HP "+hp+" | "+message,new Vector2(.15f,.18f),new Vector2(.85f,.32f),26,bone);break;
             case ScreenId.Settings:
-                title="AJUSTES";
-                Option("Volumen: "+Mathf.RoundToInt(AudioListener.volume*100)+"%",()=>{AudioListener.volume=AudioListener.volume>=.99f?0:Mathf.Min(1,AudioListener.volume+.1f);Show(ScreenId.Settings);});
-                Option("Pantalla: "+(Screen.fullScreen?"Completa":"Ventana"),()=>{Screen.fullScreen=!Screen.fullScreen;Show(ScreenId.Settings);});
-                Option("Dificultad: "+(hard?"Alta":"Normal"),()=>{if(settingsReturn==ScreenId.Main)hard=!hard;Show(ScreenId.Settings);});
-                Option("Volver",()=>Show(settingsReturn));break;
+                title=T("AJUSTES","SETTINGS");
+                Option(T("Volumen: ","Volume: ")+Mathf.RoundToInt(AudioListener.volume*100)+"%",ChangeVolume);
+                Option(T("Idioma: Español","Language: English"),ToggleLanguage);
+                Option(T("Pantalla: ","Display: ")+(Screen.fullScreen?T("Completa","Fullscreen"):T("Ventana","Window")),()=>{Screen.fullScreen=!Screen.fullScreen;Show(ScreenId.Settings);});
+                Option(T("Dificultad: ","Difficulty: ")+(hard?T("Alta","Hard"):T("Normal","Normal")),()=>{if(settingsReturn==ScreenId.Main)hard=!hard;Show(ScreenId.Settings);});
+                Option(T("Volver","Back"),()=>Show(settingsReturn));break;
             case ScreenId.Death:
-                title="HAS MUERTO";
-                Option("Cargar partida"+(!hard&&hasCheckpoint?"":" (no disponible)"),()=>{if(!hard&&hasCheckpoint)Restore();});
-                Option("Menu principal",()=>Show(ScreenId.Main));break;
+                title=T("HAS MUERTO","YOU DIED");
+                Option(T("Cargar partida","Load game")+(!hard&&hasCheckpoint?"":T(" (no disponible)"," (unavailable)")),()=>{if(!hard&&hasCheckpoint)Restore();});
+                Option(T("Menu principal","Main menu"),()=>Show(ScreenId.Main));break;
         }
         Label(root,title,new Vector2(.14f,.79f),new Vector2(.86f,.90f),54,bone);
-        Label(root,"W/S o flechas: seleccionar   ENTER: confirmar   ESC: volver",new Vector2(.14f,.08f),new Vector2(.86f,.15f),23,bone);
+        Label(root,T("W/S o flechas: seleccionar   ENTER: confirmar   ESC: volver","W/S or arrows: select   ENTER: confirm   ESC: back"),new Vector2(.14f,.08f),new Vector2(.86f,.15f),23,bone);
         Highlight();
     }
     void OpenSettings(ScreenId from){settingsReturn=from;Show(ScreenId.Settings);}
-    void NewGame(){hp=100;medicine=2;equipped=false;hasCheckpoint=false;Show(ScreenId.Hud);}
-    void Save(){savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;hasCheckpoint=true;}
-    void Restore(){hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
-    public void BeginCombat(){enemy=60;message="Una criatura aparece.";Show(ScreenId.Combat);}
+    void NewGame(){hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Hud);}
+    void Save(){if(hard||hp<=0)return;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{hp=hp,medicine=medicine,equipped=equipped,hard=hard}));PlayerPrefs.Save();}
+    void Restore(){hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
+    public void BeginCombat(){enemy=60;message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
     public void SetHealth(int value){hp=Mathf.Clamp(value,0,100);Show(hp==0?ScreenId.Death:screen);}
     void Turn(int action)
     {
         int damage=hard?24:16;
-        if(action==0){enemy=Mathf.Max(0,enemy-(equipped?30:15));if(enemy==0){Show(ScreenId.Hud);return;}message="Atacas.";}
-        if(action==1){damage/=3;message="Te cubres.";}
-        if(action==2){if(medicine==0){message="No quedan medicamentos.";Show(ScreenId.Combat);return;}medicine--;hp=Mathf.Min(100,hp+25);message="Usas medicamento.";}
-        if(action==3){if(UnityEngine.Random.value<.5f){Show(ScreenId.Hud);return;}message="No consigues huir.";}
+        if(action==0){enemy=Mathf.Max(0,enemy-(equipped?30:15));if(enemy==0){Show(ScreenId.Hud);return;}message=T("Atacas.","You attack.");}
+        if(action==1){damage/=3;message=T("Te cubres.","You defend.");}
+        if(action==2){if(medicine==0){message=T("No quedan medicamentos.","No medicine left.");Show(ScreenId.Combat);return;}medicine--;hp=Mathf.Min(100,hp+25);message=T("Usas medicamento.","You use medicine.");}
+        if(action==3){if(UnityEngine.Random.value<.5f){Show(ScreenId.Hud);return;}message=T("No consigues huir.","You fail to escape.");}
         hp=Mathf.Max(0,hp-damage);Show(hp==0?ScreenId.Death:ScreenId.Combat);
     }
     void Quit(){Application.Quit();
@@ -172,7 +191,7 @@ public class QuintoSolUI : MonoBehaviour
         var k=Keyboard.current;if(k==null||root==null)return;
         if(screen==ScreenId.Hud)
         {
-            if(k.escapeKey.wasPressedThisFrame)Show(ScreenId.Pause);
+            if(k.escapeKey.wasPressedThisFrame){message="";Show(ScreenId.Pause);}
             else if(k.tabKey.wasPressedThisFrame)Show(ScreenId.Inventory);
             else if(k.f6Key.wasPressedThisFrame)BeginCombat();
             else if(k.f7Key.wasPressedThisFrame)SetHealth(0);
