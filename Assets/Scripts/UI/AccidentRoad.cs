@@ -419,6 +419,7 @@ public class AccidentRoad : MonoBehaviour
         if(IsAccidentRoad)BuildRoadAtmosphere(campLight,light);
         if(forest)BuildForestAtmosphere(campLight,light);
         if(village||expansion>=5)BuildZoneAtmosphere(campLight,light);
+        BuildEnvironmentalDetails();
         if(forest){whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);branchAudio=Sound(gameObject,NoiseClip("Branch snap",.32f,2),.55f,false,0);apparition=new GameObject("Forest apparition");apparition.transform.SetParent(transform,false);var shadow=Make(new Color(.045f,.05f,.045f));Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);apparition.SetActive(false);}
         Follow();
     }
@@ -496,6 +497,55 @@ public class AccidentRoad : MonoBehaviour
             if(p.z>14)p.z=-14;if(p.y>3.5f)p.y=.25f;if(p.y<.2f)p.y=3.5f;a.localPosition=p;
         }
         if(!combatView){zoneNoise-=dt;if(zoneNoise<=0){zoneNoise=Random.Range(15f,32f);if(zoneAccent!=null)zoneAccent.Play();}}
+    }
+    readonly List<Transform> ritualFragments=new List<Transform>();
+    GameObject Detail(string name,Vector3 p,Vector3 size,Material mat,float yaw=0,PrimitiveType shape=PrimitiveType.Cube){
+        var o=Block(name,p,size,mat,false,shape);o.transform.localRotation=Quaternion.Euler(0,yaw,0);
+        var c=o.GetComponent<Collider>();if(c!=null){c.enabled=false;Destroy(c);}return o;
+    }
+    void BuildEnvironmentalDetails(){
+        var wood=Make(new Color(.25f,.18f,.12f));var metal=Make(new Color(.32f,.34f,.33f));
+        var stone=Make(new Color(.39f,.36f,.30f));var cloth=Make(new Color(.57f,.53f,.42f));
+        var rust=Make(new Color(.36f,.17f,.10f));var dark=Make(new Color(.10f,.12f,.12f));
+        var gold=Make(new Color(.68f,.46f,.19f));var red=Make(new Color(.34f,.10f,.08f));
+        var rng=new System.Random(245+Expansion+(Forest?20:Village?40:0));
+        for(int i=0;i<12;i++){
+            float side=i%2==0?-1:1,x=side*(4.6f+(float)rng.NextDouble()*.6f),z=-12+i*2.1f;
+            var p=new Vector3(x,.12f,z);float yaw=(float)rng.NextDouble()*180;
+            if(IsAccidentRoad){
+                Detail("Abandoned luggage",p+Vector3.up*.12f,new Vector3(.48f,.38f,.28f),i%2==0?cloth:wood,yaw);
+                Detail("Luggage handle",p+Vector3.up*.34f,new Vector3(.18f,.06f,.08f),metal,yaw);
+                Detail("Scattered paper",p-Vector3.up*.09f+Vector3.right*side*.45f,new Vector3(.25f,.015f,.18f),cloth,yaw);
+                if(i%3==0){var post=Detail("Bent road sign",p+Vector3.up*.55f,new Vector3(.07f,1.3f,.07f),metal);post.transform.Rotate(0,0,25);Detail("Damaged sign plate",p+Vector3.up*1.1f,new Vector3(.38f,.30f,.05f),gold,yaw);}
+            }else if(Forest){
+                var log=Detail("Fallen trunk",p+Vector3.up*.12f,new Vector3(.28f,1.1f,.28f),wood,yaw,PrimitiveType.Cylinder);log.transform.localRotation=Quaternion.Euler(90,yaw,0);
+                Detail("Exposed root",p,new Vector3(.8f,.13f,.15f),wood,yaw);
+                Detail("Forest stone",p,new Vector3(.45f,.3f,.38f),stone,yaw,PrimitiveType.Sphere);
+                if(i%3==0){Detail("Ritual marker",p+Vector3.up*.42f,new Vector3(.3f,.85f,.25f),stone,yaw);Detail("Ochre inscription",p+new Vector3(0,.55f,-.14f),new Vector3(.13f,.22f,.025f),red);}
+            }else if(Village){
+                Detail("Discarded crate",p+Vector3.up*.14f,new Vector3(.55f,.5f,.45f),wood,yaw);
+                for(int j=0;j<2;j++){var plank=Detail("Broken barricade plank",p+new Vector3(0,.18f+j*.25f,0),new Vector3(.85f,.12f,.09f),wood,yaw);plank.transform.Rotate(0,0,j==0?20:-20);}
+                Detail("Broken glass",p-Vector3.up*.09f+Vector3.right*side*.35f,new Vector3(.18f,.02f,.12f),metal,yaw);
+            }else if(Expansion==5){
+                Detail("Medical trolley tray",p+Vector3.up*.55f,new Vector3(.65f,.08f,.4f),metal);
+                for(int j=-1;j<=1;j+=2){Detail("Trolley leg",p+new Vector3(j*.24f,.25f,0),new Vector3(.05f,.65f,.05f),metal);Detail("Trolley wheel",p+new Vector3(j*.24f,-.04f,0),Vector3.one*.13f,dark,0,PrimitiveType.Sphere);}
+                Detail("Discarded medical cloth",p-Vector3.up*.09f,new Vector3(.35f,.02f,.27f),cloth,yaw);
+                Detail("Old floor stain",p-Vector3.up*.095f+Vector3.right*side*.4f,new Vector3(.5f,.012f,.35f),red,yaw);
+            }else if(Expansion==6){
+                var pipe=Detail("Rusty pipe",p+Vector3.up*.45f,new Vector3(.17f,1.05f,.17f),rust,0,PrimitiveType.Cylinder);pipe.transform.localRotation=Quaternion.Euler(90,0,0);
+                Detail("Loose cable",p-Vector3.up*.07f,new Vector3(.05f,.05f,1.2f),dark,yaw);
+                Detail("Damp patch",p-Vector3.up*.09f,new Vector3(.8f,.015f,.55f),dark,yaw);
+            }else{
+                Detail("Ritual pedestal",p+Vector3.up*.25f,new Vector3(.65f,.65f,.65f),stone);
+                Detail("Carved stone head",p+Vector3.up*.78f,new Vector3(.36f,.45f,.32f),stone,yaw);
+                Detail("Offering bowl",p+new Vector3(-side*.45f,.02f,0),new Vector3(.28f,.12f,.28f),gold,0,PrimitiveType.Cylinder);
+                if(Expansion==8){var f=Detail("Floating ritual fragment",p+Vector3.up*1.6f,new Vector3(.18f,.32f,.18f),red,yaw);ritualFragments.Add(f.transform);}
+            }
+        }
+        if(Expansion>=7)for(int i=0;i<24;i++){float a=i*Mathf.PI/12;Detail("Solar floor inlay",new Vector3(Mathf.Cos(a)*2.3f,.025f,10+Mathf.Sin(a)*2.3f),new Vector3(.22f,.025f,.12f),gold,-a*Mathf.Rad2Deg);}
+    }
+    void TickEnvironmentalDetails(){
+        for(int i=0;i<ritualFragments.Count;i++){var f=ritualFragments[i];if(f==null)continue;var p=f.localPosition;p.y=1.72f+.22f*Mathf.Sin(Time.time*1.4f+i);f.localPosition=p;f.Rotate(12*Time.deltaTime,30*Time.deltaTime,0);}
     }
     bool IsAccidentRoad=>!Forest&&!Village&&Expansion==0;
     readonly List<Transform> roadAsh=new List<Transform>();
@@ -616,6 +666,7 @@ public class AccidentRoad : MonoBehaviour
         TickRoadAtmosphere();
         TickForestAtmosphere();
         TickZoneAtmosphere();
+        TickEnvironmentalDetails();
         if(!combatView||creature==null)return;
         AnimateCreature(false);
         AnimateAllies();
