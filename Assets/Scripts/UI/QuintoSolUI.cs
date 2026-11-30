@@ -730,6 +730,9 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     IEnumerator AllyTurns(){allyStagger=false;for(int j=0;j<4;j++)allyCooldown[j]=Mathf.Max(0,allyCooldown[j]-1);for(int i=0;i<4;i++){if(!AllyAlive(i))continue;if(enemy==0&&companionHP==0)break;if(allyHealth[i]<allyMax[i]*.4f&&(allySupplies[i*2+1]>0||allySupplies[i*2]>0)){int id=allySupplies[i*2+1]>0?1:0;allySupplies[i*2+id]--;allyHealth[i]=Mathf.Min(allyMax[i],allyHealth[i]+(id==1?25:15));message+=" | "+AllyName(i)+T(" se cura"," heals");if(road!=null)road.AllyAction(i,1);Show(ScreenId.Combat);yield return new WaitForSecondsRealtime(.55f);continue;}if(i==1&&allyCooldown[i]==0&&Quantity(0)>0){int weakest=-1;float ratio=hp/100f;for(int j=0;j<4;j++)if(AllyAlive(j)&&allyHealth[j]/(float)allyMax[j]<ratio){weakest=j;ratio=allyHealth[j]/(float)allyMax[j];}if(ratio<.55f){allyCooldown[i]=3;bag.Remove(0);if(weakest<0)hp=Mathf.Min(100,hp+(PersonalDone(1)?25:15));else allyHealth[weakest]=Mathf.Min(allyMax[weakest],allyHealth[weakest]+(PersonalDone(1)?25:15));message+=T(" | Valeria cura"," | Valeria heals");if(road!=null)road.AllyAction(i,1);Show(ScreenId.Combat);yield return new WaitForSecondsRealtime(.55f);continue;}}bool armed=allyWear[i]>0;int type=allyWeaponType[i];int hit=armed?(type==0?12:type==1?7:type==2?16:10):5;if(armed)allyWear[i]--;bool special=armed&&allyCooldown[i]==0&&(i==2||i==3);if(special){allyCooldown[i]=3;if(i==2){hit+=PersonalDone(2)?16:10;message+=T(" | Golpe brutal"," | Brutal strike");}}if(allyTrust[i]>=80)hit+=2;if(road!=null)road.AllyAction(i,0);yield return new WaitForSecondsRealtime(.25f);if(UnityEngine.Random.value>(allyTrust[i]<30?.6f:allyTrust[i]>=80?.9f:.8f)){message+=" | "+AllyName(i)+T(" falla"," misses");Show(ScreenId.Combat);yield return new WaitForSecondsRealtime(.3f);continue;}if(special&&i==3&&UnityEngine.Random.value<(PersonalDone(3)?.65f:.45f)){allyStagger=true;message+=T(" | Golpe táctico"," | Tactical strike");}if(companionHP>0&&(enemy==0||companionHP<enemy))companionHP=Mathf.Max(0,companionHP-hit);else enemy=Mathf.Max(0,enemy-hit);message+=" | "+AllyName(i)+" -"+hit;if(road!=null)road.CombatImpact(false);Show(ScreenId.Combat);yield return new WaitForSecondsRealtime(.3f);}if(enemy==0&&companionHP>0)targetIndex=1;else if(companionHP==0)targetIndex=0;}
     int companionHP, targetIndex; bool groupFight;
     int EnemyMax=>guardianFight?120:chapter>=5?90+(chapter-5)*25:chapter==4?85:60;
+    int enemyRound;
+    bool SpecialAttack=>!guardianFight&&chapter>=2&&chapter<=7&&enemyRound%3==2;
+    string SpecialName=>chapter==2?T("Desgarro","Rend"):chapter==3?T("Aullido","Howl"):chapter==4?T("Embestida","Charge"):chapter==5?T("Toque infeccioso","Infectious touch"):chapter==6?T("Acecho feroz","Fierce ambush"):T("Golpe de piedra","Stone strike");
     bool GuardianHeavy=>guardianFight&&guardianTurn%3==2;
     void BeginGuardian(){guardianFight=true;guardianTurn=0;road.PrepareGuardian();BeginCombat();}
     void SolveTablet(bool correct){if(!correct){ChangeSanity(-3);message=T("La piedra permanece inmóvil.","The stone remains still.");Show(ScreenId.Puzzle);return;}if(!tabletSolved){tabletSolved=true;GainXP(50);}Show(ScreenId.Notebook);}
@@ -1123,6 +1126,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             Panel("Boss phase",new Vector2(.22f,.795f),new Vector2(.78f,.855f),night);
             Label(root,chapter==8?T("FASE ","PHASE ")+FinalPhase+(heavy?T(" | ATAQUE DEVASTADOR INMINENTE"," | DEVASTATING ATTACK INCOMING"):""):(enemy<=60?T("FASE II","PHASE II"):T("FASE I","PHASE I"))+(heavy?T(" | GOLPE SOLAR INMINENTE"," | SOLAR STRIKE INCOMING"):""),new Vector2(.22f,.795f),new Vector2(.78f,.855f),25,heavy?new Color32(240,125,95,255):gold);
         }
+        if(SpecialAttack&&!groupFight)Label(root,T("INMINENTE: ","INCOMING: ")+SpecialName,new Vector2(.22f,.795f),new Vector2(.78f,.855f),25,new Color32(240,125,95,255));
+        if(SpecialAttack&&groupFight)Label(root,SpecialName,new Vector2(.25f,.755f),new Vector2(.75f,.81f),24,gold);
         for(int i=0;i<4;i++){
             if((allyMask&(1<<i))==0)continue;
             float x=.04f+i*.23f;bool alive=AllyAlive(i);
@@ -1152,7 +1157,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     float CritChance=>.05f+Luck*.002f+(Skill(4)?.05f:0);
     string StatusText()=>T("Suerte: ","Luck: ")+Luck+" | "+(bleeding>0?T("Sangrado ","Bleeding ")+bleeding+"  ":"")+(infection>0?T("Infección ","Infection ")+infection+"  ":"")+(stun>0?T("Aturdido  ","Stunned  "):"")+(fear>0?T("Miedo ","Fear ")+fear:"");
     void ClearStatus(){bleeding=infection=stun=fear=0;}
-    public void BeginCombat(){finalTurn=0;allyCooldown=new int[4];allyStagger=false;groupFight=!guardianFight&&chapter==4&&road!=null&&road.ActiveEncounter;companionHP=groupFight?35:0;targetIndex=0;ChangeSanity(hard?-12:-8);enemy=EnemyMax;combatShown[0]=combatShown[1]=1;for(int i=0;i<4;i++)combatShown[i+2]=AllyAlive(i)?allyHealth[i]/(float)allyMax[i]:0;combatShown[6]=hp/100f;combatIntro=Time.unscaledTime+.55f;criticalUntil=0;ClearStatus();message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
+    public void BeginCombat(){enemyRound=0;finalTurn=0;allyCooldown=new int[4];allyStagger=false;groupFight=!guardianFight&&chapter==4&&road!=null&&road.ActiveEncounter;companionHP=groupFight?35:0;targetIndex=0;ChangeSanity(hard?-12:-8);enemy=EnemyMax;combatShown[0]=combatShown[1]=1;for(int i=0;i<4;i++)combatShown[i+2]=AllyAlive(i)?allyHealth[i]/(float)allyMax[i]:0;combatShown[6]=hp/100f;combatIntro=Time.unscaledTime+.55f;criticalUntil=0;ClearStatus();message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
     public void SetHealth(int value){hp=Mathf.Clamp(value,0,100);Show(hp==0?ScreenId.Death:screen);}
     bool turnBusy;
     void Turn(int action){if(!turnBusy&&Time.unscaledTime>=combatIntro)StartCoroutine(AnimateTurn(action));}
@@ -1196,6 +1201,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         yield return StartCoroutine(AllyTurns());if(enemy==0&&companionHP==0){Show(ScreenId.Combat);if(road!=null)road.CombatDeath();yield return new WaitForSecondsRealtime(.75f);EndEncounter(true);yield break;}
         if(chapter==8){damage=Mathf.Max(1,(hard?24:16)+(FinalPhase-1)*6+(FinalHeavy?12:0)-(Resistance-5)-(Armor(8)?3:0));if(guarded)damage=Mathf.Max(1,damage/3-(Skill(1)?2:0));}
         if(groupFight){int mainDamage=enemy>0?Mathf.Max(1,(hard?24:16)-(Resistance-5)-(Armor(8)?3:0)):0;int sideDamage=companionHP>0?Mathf.Max(1,(hard?12:8)-(Resistance-5)-(Armor(8)?3:0)):0;damage=guarded?(mainDamage>0?Mathf.Max(1,mainDamage/3-(Skill(1)?2:0)):0)+(sideDamage>0?Mathf.Max(1,sideDamage/3-(Skill(1)?2:0)):0):mainDamage+sideDamage;}
+        bool special=SpecialAttack&&enemy>0;
+        if(special){damage+=guarded?2:chapter>=5?7:4;message+=" | "+SpecialName;}
         Show(ScreenId.Combat);
         if(guarded){var shield=Panel("Guard flash",new Vector2(.38f,.36f),new Vector2(.62f,.46f),moss);Label(shield,T("DEFENSA","GUARD"),Vector2.zero,Vector2.one,30,bone);}
         yield return new WaitForSecondsRealtime(.20f);
@@ -1204,7 +1211,17 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         if(fear>0)fear--;
         if(allyStagger)damage=Mathf.Max(1,damage/2);int victim=-1;var living=new List<int>();for(int i=0;i<4;i++)if(AllyAlive(i))living.Add(i);bool intercept=AllyAlive(0)&&allyCooldown[0]==0&&hp<55;if(intercept||living.Count>0&&UnityEngine.Random.value<.55f){victim=intercept?0:AllyAlive(0)&&UnityEngine.Random.value<.5f?0:living[UnityEngine.Random.Range(0,living.Count)];if(intercept){allyCooldown[0]=3;damage=Mathf.Max(1,PersonalDone(0)?damage/2:damage*2/3);message+=T(" | Diego intercepta"," | Diego intercepts");}if(allyGear[victim]!=0)damage=Mathf.Max(1,damage-3);allyHealth[victim]=Mathf.Max(0,allyHealth[victim]-damage);if(road!=null)road.AllyAction(victim,allyHealth[victim]==0?4:2);if(allyHealth[victim]==0){ChangeSanity(-15);for(int j=0;j<4;j++)if(AllyAlive(j))ChangeTrust(j,-15);message+=T(" | Ha muerto "," | Fallen: ")+AllyName(victim);}message+=" | "+AllyName(victim)+" -"+damage;}else {hp=Mathf.Max(0,hp-damage);if(road!=null)road.PlayerAction(hp==0?"Death":guarded?"Guard":"Hit");}if(guarded&&AllyAlive(0)&&road!=null&&victim!=0)road.AllyAction(0,3);if(guardianFight){if(GuardianHeavy&&!guarded){ChangeSanity(-8);message+=T(" | Golpe solar"," | Solar strike");}guardianTurn++;}
         if(chapter==8){if(FinalPhase>=2&&!guarded)ChangeSanity(FinalHeavy?-10:-3);if(FinalPhase==3&&FinalHeavy&&!guarded&&victim<0)fear=Mathf.Max(fear,3);finalTurn++;}
-        if(victim<0&&!guarded&&hp>0){float roll=UnityEngine.Random.value;float risk=hard?1.3f:1f;
+        if(special&&!guarded){
+            if(chapter==3)ChangeSanity(-6);
+            if(victim<0&&hp>0){
+                if(chapter==2){bleeding=Mathf.Max(bleeding,3);message+=T(" | Sangrado"," | Bleeding");}
+                else if(chapter==3||chapter==6){fear=Mathf.Max(fear,3);message+=T(" | Miedo"," | Fear");}
+                else if(chapter==5){infection=Mathf.Max(infection,4);message+=T(" | Infección"," | Infection");}
+                else if((chapter==4||chapter==7)&&(!Armor(7)||UnityEngine.Random.value<.5f)){stun=1;message+=T(" | Aturdimiento"," | Stunned");}
+            }
+        }
+        enemyRound++;
+        if(victim<0&&!guarded&&hp>0&&!special){float roll=UnityEngine.Random.value;float risk=hard?1.3f:1f;
             if(roll<.16f*risk){bleeding=3;message+=T(" | Sangrado"," | Bleeding");}
             else if(roll<.24f*risk){infection=4;message+=T(" | Infección"," | Infection");}
             else if(roll<.32f*risk&&(!Armor(7)||UnityEngine.Random.value<.5f)){stun=1;message+=T(" | Aturdimiento"," | Stunned");}
