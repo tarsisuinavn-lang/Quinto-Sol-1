@@ -217,9 +217,10 @@ public class AccidentRoad : MonoBehaviour
     public bool NearChurch=>Village&&player!=null&&Vector3.Distance(player.position,new Vector3(0,0,10))<2f;
     public void TakeVillageKey(){if(villageKey!=null){Destroy(villageKey);villageKey=null;}}
     public void OpenChurch(){if(churchDoor!=null)churchDoor.SetActive(false);}
-    public void Build(bool forest=false,bool village=false)
+    public int Expansion {get;private set;}
+    public void Build(bool forest=false,bool village=false,int expansion=0)
     {
-        Forest=forest;Village=village;
+        Forest=forest;Village=village;Expansion=expansion;
         var earth=Make(new Color(.48f,.32f,.17f));var asphalt=Make(new Color(.25f,.23f,.20f));
         var cream=Make(new Color(.60f,.49f,.32f));var bark=Make(new Color(.13f,.105f,.08f));
         var ochre=Make(new Color(.65f,.40f,.12f));var white=Make(new Color(.76f,.73f,.63f));
@@ -227,7 +228,18 @@ public class AccidentRoad : MonoBehaviour
         var glass=Make(new Color(.10f,.17f,.17f));var green=Make(new Color(.30f,.36f,.17f));
         var skin=Make(new Color(.70f,.45f,.28f));var denim=Make(new Color(.18f,.24f,.30f));
         var yellow=Make(new Color(.94f,.65f,.19f));
-        if(village){
+        if(expansion>=5){
+            var wall=Make(expansion==5?new Color(.48f,.53f,.49f):expansion==6?new Color(.19f,.22f,.24f):new Color(.38f,.29f,.18f));
+            Block("Expansion floor",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),wall);
+            for(int side=-1;side<=1;side+=2){
+                Block("Outer wall",new Vector3(side*5.8f,1.5f,0),new Vector3(.3f,3,30),wall,true);
+                for(int z=-9;z<=9;z+=6){
+                    Block(expansion==5?"Hospital bed":expansion==6?"Tunnel support":"Stone pillar",new Vector3(side*3.7f,expansion==5?.45f:1.4f,z),new Vector3(expansion==5?1.4f:.8f,expansion==5?.8f:2.8f,expansion==5?2f:.8f),wall,true);
+                    Block("Broken partition",new Vector3(side*4.5f,1,z+2),new Vector3(2,2,.25f),wall,true);
+                }
+            }
+            Block("Exit shrine",new Vector3(0,.5f,14),new Vector3(2,1,.7f),ochre);
+        }else if(village){
             Block("Village ground",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),earth);
             Block("Workbench top",new Vector3(0,.85f,-8),new Vector3(1.2f,.15f,.65f),bark);
             for(int side=-1;side<=1;side+=2)Block("Workbench leg",new Vector3(side*.45f,.4f,-8),new Vector3(.15f,.8f,.5f),bark);
@@ -330,6 +342,7 @@ public class AccidentRoad : MonoBehaviour
             Part(creature.transform,"Eye",new Vector3(side*.105f,1.65f,.569f),new Vector3(.035f,.035f,.015f),red);
             for(int j=0;j<3;j++){var rag=Part(creature.transform,"Torn cloth",new Vector3(side*(.08f+j*.065f),.55f-j*.04f,.18f),new Vector3(.09f,.30f+j*.05f,.035f),cloth);rag.transform.localRotation=Quaternion.Euler(0,0,side*(j*8+5));}
         }
+        if(expansion>=5){creature.name=expansion==5?"Hospital shade":expansion==6?"Tunnel crawler":expansion==7?"Temple sentinel":"Last god";creature.transform.position=new Vector3(0,0,7);foreach(Transform limb in creature.transform)if(limb.name=="Ritual mask")limb.localScale*=expansion==8?1.8f:1.2f;}
         if(village){foreach(Transform limb in creature.transform){if(limb.name=="Ritual mask")limb.localScale*=1.3f;}creature.transform.position=new Vector3(1,0,6);}
         if(forest){creature.transform.localScale=new Vector3(1.25f,.72f,1.5f);foreach(Transform limb in creature.transform){if(limb.name=="Ritual mask")limb.localRotation=Quaternion.Euler(0,0,35);if(limb.name=="Long forearm")limb.localScale*=1.3f;}}
         var lamp=new GameObject("Warm roadside light");lamp.transform.SetParent(transform,false);lamp.transform.position=new Vector3(-6,8,-5);var light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.68f,.35f);light.intensity=5;light.range=28;light.spotAngle=105;light.shadows=LightShadows.Soft;lamp.transform.rotation=Quaternion.LookRotation(new Vector3(5,-8,7));
@@ -430,7 +443,7 @@ public class AccidentRoad : MonoBehaviour
         }
     }
     Vector3 AllySpot(int i)=>i==0?new Vector3(2,0,-6):i==1?new Vector3(-2,0,-7):i==2?new Vector3(2,0,-10):new Vector3(-2,0,-2);
-    bool AllyLocal(int i)=>i==0?!Forest&&!Village:i==1?Forest:Village;
+    bool AllyLocal(int i)=>Expansion==0&&(i==0?!Forest&&!Village:i==1?Forest:Village);
     public int NearbyAlly(int mask){
         if(player==null)return -1;
         for(int i=0;i<4;i++)if((mask&(1<<i))==0&&AllyLocal(i)&&Vector3.Distance(player.position,AllySpot(i))<1.6f)return i;
