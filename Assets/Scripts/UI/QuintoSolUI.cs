@@ -319,7 +319,7 @@ public class QuintoSolUI : MonoBehaviour
             var image=go.GetComponent<RawImage>();image.texture=texture;image.raycastTarget=false;
         }else Label(target,name.Substring(0,1),Vector2.zero,Vector2.one,size,bone);
     }
-    void OnDestroy(){if(victoryTone!=null)Destroy(victoryTone);if(defeatTone!=null)Destroy(defeatTone);if(uiMove!=null)Destroy(uiMove);if(uiConfirm!=null)Destroy(uiConfirm);foreach(var texture in portraitCache.Values)if(texture!=null)Destroy(texture);}
+    void OnDestroy(){if(endingScore!=null)Destroy(endingScore);if(endingPixelSprite!=null)Destroy(endingPixelSprite);if(endingPixelTexture!=null)Destroy(endingPixelTexture);if(victoryTone!=null)Destroy(victoryTone);if(defeatTone!=null)Destroy(defeatTone);if(uiMove!=null)Destroy(uiMove);if(uiConfirm!=null)Destroy(uiConfirm);foreach(var texture in portraitCache.Values)if(texture!=null)Destroy(texture);}
 
     void BuildDialogue(bool mateo)
     {
@@ -539,6 +539,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     Text lootPrompt;
     void Show(ScreenId next)
     {
+        if(next==ScreenId.Ending&&screen!=ScreenId.Ending)endingStep=0;
+        if(next!=ScreenId.Ending&&endingMusic!=null)endingMusic.Stop();
         CinematicScreen(next);
         if(uiFade!=null&&(!uiShown||screen!=next)){uiShown=true;uiFadeStart=Time.unscaledTime;uiFade.alpha=.35f;}
         Array.Clear(combatFills,0,combatFills.Length);combatFlash=null;healthFill=null;sanityFill=null;injuryEdges.Clear();noticeText=null;noticeBack=null;
@@ -562,6 +564,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             BuildFeedback();return;
         }
         if(next==ScreenId.Combat){BuildCombatView();BuildFeedback();combatFlash=Panel("Combat transition",Vector2.zero,Vector2.one,Color.clear).GetComponent<Image>();combatFlash.raycastTarget=false;return;}
+        if(next==ScreenId.Ending){BuildEndingCinematic();return;}
         if(next==ScreenId.Victory){BuildVictory();return;}
         if(next==ScreenId.Main){BuildMainMenu();return;}
         if(next==ScreenId.Pause){BuildPauseMenu();return;}
@@ -718,6 +721,51 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         if(sanity<25||HarmfulDecisions()>=3)return EndingKind.Ruin;
         if(living>=2&&help>=3&&sanity>=50)return EndingKind.Hope;
         return EndingKind.Neutral;
+    }
+    int endingStep;
+    AudioSource endingMusic;
+    AudioClip endingScore;
+    Texture2D endingPixelTexture;
+    Sprite endingPixelSprite;
+    void BuildEndingCinematic(){
+        var kind=ResolveEnding();
+        Color sky=kind==EndingKind.Ruin?new Color(.36f,.09f,.08f):kind==EndingKind.SixthSun?new Color(.25f,.17f,.38f):kind==EndingKind.Hope?new Color(.46f,.30f,.15f):new Color(.19f,.24f,.24f);
+        Color sun=kind==EndingKind.Ruin?new Color(.72f,.15f,.09f):new Color(.94f,.68f,.32f);
+        Panel("Ending background",Vector2.zero,Vector2.one,new Color32(15,18,17,255));
+        if(endingPixelSprite!=null)Destroy(endingPixelSprite);if(endingPixelTexture!=null)Destroy(endingPixelTexture);
+        const int w=160,h=90;endingPixelTexture=new Texture2D(w,h,TextureFormat.RGBA32,false);endingPixelTexture.filterMode=FilterMode.Point;
+        var pixels=new Color32[w*h];int figures=kind==EndingKind.Alone?1:LivingParty()+1;
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            float horizon=32+Mathf.Sin(x*.075f)*7+Mathf.Sin(x*.19f)*3;
+            Color c=Color.Lerp(sky*.55f,sky, y/(float)h);c.a=1;
+            int sx=endingStep==0?80:112,sy=endingStep==0?55:62;
+            if((x-sx)*(x-sx)+(y-sy)*(y-sy)<(kind==EndingKind.SixthSun?225:121))c=sun;
+            if(y<horizon)c=new Color(.12f,.15f,.13f);
+            if(y<18+Mathf.Sin(x*.11f)*3)c=new Color(.065f,.08f,.075f);
+            if(endingStep==0&&x>48&&x<112&&y<43&&y>22&&Mathf.Abs(x-80)<(44-y)*1.6f)c=new Color(.19f,.18f,.15f);
+            if(endingStep==1)for(int j=0;j<figures;j++){int fx=80+(j-(figures-1)/2)*9;if((Mathf.Abs(x-fx)<=2&&y>=15&&y<=25)||(Mathf.Abs(x-fx)<=1&&y>=26&&y<=29))c=new Color(.035f,.045f,.04f);}
+            pixels[y*w+x]=c;
+        }
+        endingPixelTexture.SetPixels32(pixels);endingPixelTexture.Apply();
+        endingPixelSprite=Sprite.Create(endingPixelTexture,new Rect(0,0,w,h),new Vector2(.5f,.5f));
+        if(endingStep<2){
+            var art=Panel("Pixel epilogue",new Vector2(.08f,.31f),new Vector2(.92f,.90f),Color.white).GetComponent<Image>();art.sprite=endingPixelSprite;art.preserveAspect=true;
+            Label(root,EndingTitle(),new Vector2(.06f,.90f),new Vector2(.94f,.99f),36,bone);
+            string line=endingStep==0?T("El último dios ha caído. El destino del mundo está decidido.","The last god has fallen. The fate of the world is sealed."):EndingText().Split('\n')[0];
+            Label(root,line,new Vector2(.10f,.12f),new Vector2(.90f,.29f),29,bone);
+        }else{
+            Label(root,EndingTitle(),new Vector2(.08f,.82f),new Vector2(.92f,.95f),40,bone);
+            Label(root,EndingText(),new Vector2(.12f,.39f),new Vector2(.88f,.79f),28,bone);
+            Label(root,T("QUINTO SOL — CRÉDITOS","QUINTO SOL — CREDITS")+"\n"+T("Desarrollo, arte y narrativa: equipo Quinto Sol","Development, art and narrative: Quinto Sol team"),new Vector2(.12f,.14f),new Vector2(.88f,.36f),26,bone);
+        }
+        Label(root,endingStep<2?T("ENTER — Continuar","ENTER — Continue"):T("ENTER — Menú principal","ENTER — Main menu"),new Vector2(.1f,.025f),new Vector2(.9f,.10f),24,bone);
+        if(endingStep==0){
+            if(endingMusic==null){endingMusic=gameObject.AddComponent<AudioSource>();endingMusic.playOnAwake=false;endingMusic.loop=true;endingMusic.volume=.22f;}
+            if(endingScore!=null)Destroy(endingScore);
+            const int rate=22050;var samples=new float[rate*8];float baseHz=kind==EndingKind.Ruin?110:kind==EndingKind.SixthSun?196:kind==EndingKind.Hope?146.83f:130.81f;
+            for(int i=0;i<samples.Length;i++){float t=i/(float)rate;float envelope=Mathf.Pow(Mathf.Sin(Mathf.PI*t/8),2);samples[i]=envelope*(Mathf.Sin(2*Mathf.PI*baseHz*t)*.22f+Mathf.Sin(2*Mathf.PI*baseHz*(kind==EndingKind.Ruin?1.4142f:1.5f)*t)*.12f);}
+            endingScore=AudioClip.Create("Ending original ambient score",samples.Length,1,rate,false);endingScore.SetData(samples,0);endingMusic.clip=endingScore;endingMusic.Play();
+        }
     }
     string EndingTitle(){
         switch(ResolveEnding()){
@@ -1269,6 +1317,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     void Update()
     {
         var k=Keyboard.current;if(k==null||root==null||turnBusy)return;
+        if(screen==ScreenId.Ending){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){if(endingStep<2){endingStep++;Show(ScreenId.Ending);uiFadeStart=Time.unscaledTime;cinematicStart=Time.unscaledTime;}else Show(ScreenId.Main);}return;}
         if((screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)&&dialogueText!=null){int n=Mathf.Min(dialogueFull.Length,Mathf.FloorToInt((Time.unscaledTime-dialogueStart)*45));if(dialogueText.text.Length<dialogueFull.Length){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){dialogueText.text=dialogueFull;return;}dialogueText.text=dialogueFull.Substring(0,n);}}
         if(screen==ScreenId.Story&&chapter==0){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)NextPrologue();return;}
         if(screen==ScreenId.Combat&&groupFight&&k.tabKey.wasPressedThisFrame){if(enemy>0&&companionHP>0)targetIndex=1-targetIndex;Show(ScreenId.Combat);return;}
