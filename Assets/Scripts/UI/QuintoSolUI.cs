@@ -314,6 +314,7 @@ public class QuintoSolUI : MonoBehaviour
         for(int i=0;i<5;i++){int action=ids[i];float x=.055f+i*.18f;var panel=Panel("Combat action",new Vector2(x,.21f),new Vector2(x+.17f,.28f),bone);choices.Add(Label(panel,names[i],Vector2.zero,Vector2.one,27,dark));actions.Add(()=>Turn(action));}
         CombatBar(new Vector2(.06f,.12f),new Vector2(.40f,.16f),hp/100f,moss,hp+" / 100 HP");
         Label(root,StatusText(),new Vector2(.42f,.11f),new Vector2(.94f,.18f),25,bone);
+        int[] states={bleeding,infection,stun,fear};string[] marks={"S","I","A","M"};Color32[] colors={new Color32(145,52,42,255),new Color32(90,110,60,255),new Color32(155,120,45,255),new Color32(100,75,125,255)};for(int i=0;i<4;i++){if(states[i]<=0)continue;float x=.76f+i*.048f;var badge=Panel("Status badge",new Vector2(x,.36f),new Vector2(x+.043f,.415f),colors[i]);Label(badge,marks[i]+states[i],Vector2.zero,Vector2.one,24,bone);}
         Label(root,message,new Vector2(.06f,.035f),new Vector2(.94f,.105f),26,bone);
         Label(root,T("A/D o flechas: elegir | ENTER: actuar","A/D or arrows: select | ENTER: act"),new Vector2(.06f,.285f),new Vector2(.94f,.33f),22,bone);
         Highlight();
@@ -326,15 +327,27 @@ public class QuintoSolUI : MonoBehaviour
     void ClearStatus(){bleeding=infection=stun=fear=0;}
     public void BeginCombat(){enemy=60;ClearStatus();message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
     public void SetHealth(int value){hp=Mathf.Clamp(value,0,100);Show(hp==0?ScreenId.Death:screen);}
-    void Turn(int action)
+    bool turnBusy;
+    void Turn(int action){if(!turnBusy)StartCoroutine(AnimateTurn(action));}
+    IEnumerator FloatDamage(string value,bool critical,bool playerHit)
     {
-        if(stun==0&&action==2&&medicine==0){message=T("No quedan medicamentos.","No medicine left.");Show(ScreenId.Combat);return;}
-        if(stun==0&&action==4&&Quantity(0)==0){message=T("No quedan vendas.","No bandages left.");Show(ScreenId.Combat);return;}
+        var t=Label(root,value,new Vector2(.40f,.52f),new Vector2(.60f,.64f),critical?58:42,playerHit?new Color32(220,80,65,255):bone);
+        t.raycastTarget=false;var rt=t.rectTransform;float elapsed=0;
+        while(elapsed<.55f&&t!=null){elapsed+=Time.unscaledDeltaTime;rt.anchoredPosition=Vector2.up*elapsed*90;var color=t.color;color.a=1-Mathf.Clamp01(elapsed/.55f);t.color=color;yield return null;}
+        if(t!=null)Destroy(t.gameObject);
+    }
+    IEnumerator AnimateTurn(int action)
+    {
+        turnBusy=true;
+        try{
+        if(stun==0&&action==2&&medicine==0){message=T("No quedan medicamentos.","No medicine left.");Show(ScreenId.Combat);yield break;}
+        if(stun==0&&action==4&&Quantity(0)==0){message=T("No quedan vendas.","No bandages left.");Show(ScreenId.Combat);yield break;}
         int damage=hard?24:16;
         int ongoing=(bleeding>0?4:0)+(infection>0?3:0);
         if(bleeding>0)bleeding--;if(infection>0)infection--;
         hp=Mathf.Max(0,hp-ongoing);
-        if(hp==0){Show(ScreenId.Death);return;}
+        if(hp==0){Show(ScreenId.Death);yield break;}
+        bool guarded=stun==0&&action==1;
         if(stun>0){stun--;message=T("Estás aturdido. Pierdes el turno.","Stunned. You lose your turn.");}
         else if(action==0){
             if(UnityEngine.Random.value<HitChance){
@@ -343,23 +356,31 @@ public class QuintoSolUI : MonoBehaviour
                 if(critical)hit=Mathf.RoundToInt(hit*1.5f);
                 enemy=Mathf.Max(0,enemy-hit);if(road!=null)road.CombatImpact(critical);
                 message=(critical?T("¡Crítico! ","Critical! "):T("Impacto: ","Hit: "))+hit;
-                if(enemy==0){EndEncounter(true);return;}
+                Show(ScreenId.Combat);yield return StartCoroutine(FloatDamage((critical?T("CRÍTICO ","CRITICAL "):"")+"-"+hit,critical,false));
+                if(enemy==0){if(road!=null)road.CombatDeath();yield return new WaitForSecondsRealtime(.75f);EndEncounter(true);yield break;}
             }else message=T("Fallas el ataque.","You miss.");
         }
         else if(action==1){damage/=3;message=T("Te cubres.","You defend.");}
         else if(action==2){medicine--;hp=Mathf.Min(100,hp+25);infection=0;message=T("Usas botiquín. Infección eliminada.","Medkit used. Infection cleared.");}
         else if(action==4){bag.Remove(0);hp=Mathf.Min(100,hp+15);bleeding=0;message=T("Usas venda. Sangrado detenido.","Bandage used. Bleeding stopped.");}
-        else if(action==3){if(UnityEngine.Random.value<Mathf.Clamp(.35f+Luck*.003f,.25f,.65f)){EndEncounter(false);return;}message=T("No consigues huir.","You fail to escape.");}
+        else if(action==3){if(UnityEngine.Random.value<Mathf.Clamp(.35f+Luck*.003f,.25f,.65f)){EndEncounter(false);yield break;}message=T("No consigues huir.","You fail to escape.");}
+        Show(ScreenId.Combat);
+        if(guarded){var shield=Panel("Guard flash",new Vector2(.38f,.36f),new Vector2(.62f,.46f),moss);Label(shield,T("DEFENSA","GUARD"),Vector2.zero,Vector2.one,30,bone);}
+        yield return new WaitForSecondsRealtime(.20f);
+        if(road!=null)road.CombatAttack(guarded);
+        yield return new WaitForSecondsRealtime(.33f);
         if(fear>0)fear--;
         hp=Mathf.Max(0,hp-damage);
-        if(action!=1&&hp>0){float roll=UnityEngine.Random.value;float risk=hard?1.3f:1f;
+        if(!guarded&&hp>0){float roll=UnityEngine.Random.value;float risk=hard?1.3f:1f;
             if(roll<.16f*risk){bleeding=3;message+=T(" | Sangrado"," | Bleeding");}
             else if(roll<.24f*risk){infection=4;message+=T(" | Infección"," | Infection");}
             else if(roll<.32f*risk){stun=1;message+=T(" | Aturdimiento"," | Stunned");}
             else if(roll<.45f*risk){fear=3;message+=T(" | Miedo"," | Fear");}
         }
         if(ongoing>0)message+=" | -"+ongoing+" HP";
+        Show(ScreenId.Combat);yield return StartCoroutine(FloatDamage("-"+damage,false,true));
         Show(hp==0?ScreenId.Death:ScreenId.Combat);
+        }finally{turnBusy=false;}
     }
     void Quit(){Application.Quit();
 #if UNITY_EDITOR
@@ -368,7 +389,7 @@ public class QuintoSolUI : MonoBehaviour
     }
     void Update()
     {
-        var k=Keyboard.current;if(k==null||root==null)return;
+        var k=Keyboard.current;if(k==null||root==null||turnBusy)return;
         if(screen==ScreenId.Story&&chapter==0){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)NextPrologue();return;}
         if(screen==ScreenId.Hud)
         {
