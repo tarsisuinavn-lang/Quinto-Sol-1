@@ -188,9 +188,14 @@ public class AccidentRoad : MonoBehaviour
         obstacles.Add(new Bounds(p,new Vector3(2.8f,3,length+.65f)));
     }
     Transform leftLeg,rightLeg;
+    Animator playerAnimator; readonly Animator[] allyAnimators=new Animator[4];
+    Animator AttachModel(Transform parent,string name){var prefab=Resources.Load<GameObject>("QuintoSolCharacters/"+name);if(prefab==null)return null;var model=Instantiate(prefab,parent,false);model.transform.localPosition=Vector3.zero;return model.GetComponent<Animator>();}
+    void PlayModel(Animator a,string state,bool restart=false){if(a==null||!a.isActiveAndEnabled||a.runtimeAnimatorController==null)return;int hash=Animator.StringToHash(state);if(a.HasState(0,hash)&&(restart||a.GetCurrentAnimatorStateInfo(0).shortNameHash!=hash))a.Play(hash,0,0);}
+
     void BuildPlayer(Vector3 p,Material blue,Material green,Material denim,Material skin,Material black)
     {
         player=new GameObject("Low poly protagonist").transform;player.SetParent(transform,false);player.localPosition=p;
+        playerAnimator=AttachModel(player,"Protagonista");if(playerAnimator!=null)return;
         Part(player,"Jacket",new Vector3(0,.94f,0),new Vector3(.48f,.58f,.29f),blue);
         Part(player,"Green shirt",new Vector3(0,.94f,.155f),new Vector3(.22f,.43f,.035f),green);
         Part(player,"Head",new Vector3(0,1.42f,0),new Vector3(.34f,.37f,.32f),skin);
@@ -426,7 +431,7 @@ public class AccidentRoad : MonoBehaviour
     readonly int[] allyPose=new int[4];
     readonly bool[] allyFallen=new bool[4];
     Vector3 CombatAllySpot(int i)=>combatPosition+new Vector3(i%2==0?-1.25f:1.25f,0,i<2?.85f:2.05f);
-    public void AllyAction(int i,int pose){if(!combatView||i<0||i>=4||allies[i]==null)return;allyPose[i]=pose;allyMotion[i]=.55f;if(pose==4)allyFallen[i]=true;}
+    public void AllyAction(int i,int pose){if(!combatView||i<0||i>=4||allies[i]==null)return;allyPose[i]=pose;allyMotion[i]=.55f;PlayModel(allyAnimators[i],pose==0?"Attack":pose==1?"Heal":pose==2?"Hit":pose==3?"Guard":"Death",true);if(pose==4)allyFallen[i]=true;}
     void AnimateAllies(){
         for(int i=0;i<4;i++){
             if(allies[i]==null||!allies[i].activeSelf)continue;
@@ -438,6 +443,7 @@ public class AccidentRoad : MonoBehaviour
             if(pose==2)pos+=Vector3.forward*.22f*wave;
             g.position=pos;
             var face=Quaternion.LookRotation(combatPosition-pos);
+            if(allyAnimators[i]!=null){g.rotation=face;if(allyMotion[i]<=0&&!allyFallen[i]){var a=allyAnimators[i];if(a.GetCurrentAnimatorStateInfo(0).normalizedTime>=1)PlayModel(a,"Idle");}continue;}
             g.rotation=face*Quaternion.Euler(pose==2?-20*wave:pose==3?20*wave:0,0,allyFallen[i]?Mathf.Lerp(90,0,allyMotion[i]/.55f):0);
             foreach(Transform part in g)if(part.name=="Arm")part.localRotation=Quaternion.Euler((pose==0?-95:pose==1?-65:pose==3?-50:0)*wave,0,0);
         }
@@ -456,23 +462,25 @@ public class AccidentRoad : MonoBehaviour
             if(!visible){if(allies[i]!=null)allies[i].SetActive(false);continue;}
             if(allies[i]==null){
                 var g=new GameObject("Survivor "+i);g.transform.SetParent(transform,false);allies[i]=g;
-                var shirt=Make(i==0?new Color(.27f,.52f,.12f):i==1?new Color(.42f,.09f,.55f):i==2?new Color(.15f,.17f,.20f):new Color(.56f,.45f,.45f));
+                allyAnimators[i]=AttachModel(g.transform,i==0?"Diego":i==1?"Valeria":i==2?"Alex":"Daniel");
+                if(allyAnimators[i]==null){var shirt=Make(i==0?new Color(.27f,.52f,.12f):i==1?new Color(.42f,.09f,.55f):i==2?new Color(.15f,.17f,.20f):new Color(.56f,.45f,.45f));
                 var face=Make(new Color(.78f,.56f,.40f));var hair=Make(new Color(.12f,.14f,.15f));var trousers=Make(i==3?new Color(.23f,.34f,.23f):new Color(.23f,.32f,.48f));
                 Part(g.transform,"Torso",new Vector3(0,.95f,0),new Vector3(.48f,.55f,.28f),shirt);
                 Part(g.transform,"Head",new Vector3(0,1.43f,0),new Vector3(.34f,.36f,.31f),face);
                 Part(g.transform,"Hair",new Vector3(0,1.62f,0),new Vector3(.38f,.16f,.34f),hair);
                 for(int side=-1;side<=1;side+=2){Part(g.transform,"Arm",new Vector3(side*.32f,.93f,0),new Vector3(.15f,.52f,.18f),shirt);Part(g.transform,"Leg",new Vector3(side*.13f,.36f,0),new Vector3(.21f,.65f,.22f),trousers);}
+                }
                 g.transform.position=joined?player.position:AllySpot(i);
             }
             allies[i].SetActive(true);
             if(combat){allies[i].transform.position=CombatAllySpot(i);continue;}
             allyMotion[i]=0;allyPose[i]=0;allyFallen[i]=false;allies[i].transform.rotation=Quaternion.identity;
-            if(!joined)allies[i].transform.position=AllySpot(i);
+            if(!joined){allies[i].transform.position=AllySpot(i);PlayModel(allyAnimators[i],"Idle");}
             else{
                 var g=allies[i].transform;var goal=player.position+new Vector3(i%2==0?-.7f:.7f,0,-.8f-(i/2)*.8f);
                 var p=g.position;var q=Vector3.MoveTowards(p,goal,5.6f*Time.deltaTime);
                 if(Free(q))g.position=q;else if(Free(new Vector3(q.x,p.y,p.z)))g.position=new Vector3(q.x,p.y,p.z);else if(Free(new Vector3(p.x,p.y,q.z)))g.position=new Vector3(p.x,p.y,q.z);
-                if((g.position-p).sqrMagnitude>.00001f)g.rotation=Quaternion.LookRotation(g.position-p);
+                if((g.position-p).sqrMagnitude>.00001f)g.rotation=Quaternion.LookRotation(g.position-p);PlayModel(allyAnimators[i],(g.position-p).sqrMagnitude>.00001f?"Walk":"Idle");
             }
         }
     }
@@ -483,6 +491,6 @@ public class AccidentRoad : MonoBehaviour
         var input=new Vector2((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
         var delta=(new Vector3(1,0,1)*input.x+new Vector3(-1,0,1)*input.y).normalized*Mathf.Min(1,input.magnitude)*3.5f*speedMultiplier*Time.deltaTime;
         var p=player.position;var q=p+new Vector3(delta.x,0,0);q.x=Mathf.Clamp(q.x,-5.5f,5.5f);if(Free(q))p=q;
-        q=p+new Vector3(0,0,delta.z);q.z=Mathf.Clamp(q.z,-15,15);if(Free(q))p=q;if((p-player.position).sqrMagnitude>.000001f&&stepAudio!=null&&Time.time>=nextStep){stepAudio.Play();nextStep=Time.time+.38f;}sneaking=stealth;noiseRadius=(p-player.position).sqrMagnitude>.000001f?(stealth?1.2f:sprinting?9f:3.5f):0;player.position=p;if(delta.sqrMagnitude>.00001f){player.rotation=Quaternion.LookRotation(delta);float swing=Mathf.Sin(Time.time*12)*22;leftLeg.localRotation=Quaternion.Euler(swing,0,0);rightLeg.localRotation=Quaternion.Euler(-swing,0,0);}else{leftLeg.localRotation=Quaternion.identity;rightLeg.localRotation=Quaternion.identity;}Follow();
+        q=p+new Vector3(0,0,delta.z);q.z=Mathf.Clamp(q.z,-15,15);if(Free(q))p=q;if((p-player.position).sqrMagnitude>.000001f&&stepAudio!=null&&Time.time>=nextStep){stepAudio.Play();nextStep=Time.time+.38f;}sneaking=stealth;noiseRadius=(p-player.position).sqrMagnitude>.000001f?(stealth?1.2f:sprinting?9f:3.5f):0;bool moved=(p-player.position).sqrMagnitude>.000001f;player.position=p;if(playerAnimator!=null){if(delta.sqrMagnitude>.00001f)player.rotation=Quaternion.LookRotation(delta);PlayModel(playerAnimator,moved?(stealth?"Sneak":sprinting?"Run":"Walk"):"Idle");Follow();return;}if(delta.sqrMagnitude>.00001f){player.rotation=Quaternion.LookRotation(delta);float swing=Mathf.Sin(Time.time*12)*22;leftLeg.localRotation=Quaternion.Euler(swing,0,0);rightLeg.localRotation=Quaternion.Euler(-swing,0,0);}else{leftLeg.localRotation=Quaternion.identity;rightLeg.localRotation=Quaternion.identity;}Follow();
     }
 }
