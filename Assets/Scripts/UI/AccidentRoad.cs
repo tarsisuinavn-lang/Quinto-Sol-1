@@ -226,12 +226,13 @@ public class AccidentRoad : MonoBehaviour
     bool combatView;
     Vector3 combatPosition, cameraBase;
     Quaternion combatRotation;
-    float impactTime, impactStrength;
+    float impactTime, impactStrength, attackTime, deathTime;
+    bool combatDying, combatGuard;
     AudioSource combatAudio, hitAudio;
     public void SetCombatView(bool active)
     {
         if(combatView==active||creature==null||cam==null)return;
-        combatView=active;
+        combatView=active;attackTime=deathTime=0;combatDying=false;
         if(active){
             combatPosition=creature.transform.position;combatRotation=creature.transform.rotation;
             creature.transform.rotation=Quaternion.identity;player.gameObject.SetActive(false);
@@ -247,6 +248,8 @@ public class AccidentRoad : MonoBehaviour
         }
     }
     public void CombatImpact(bool strong){if(!combatView)return;impactTime=.32f;impactStrength=strong?.16f:.07f;if(hitAudio!=null)hitAudio.Play();}
+    public void CombatAttack(bool guard){if(!combatView)return;attackTime=.65f;combatGuard=guard;}
+    public void CombatDeath(){if(!combatView)return;combatDying=true;deathTime=0;}
     void LateUpdate()
     {
         if(!combatView||creature==null)return;
@@ -255,6 +258,8 @@ public class AccidentRoad : MonoBehaviour
         float pulse=impactTime/.32f;
         creature.transform.position=combatPosition+Vector3.back*Mathf.Sin(pulse*Mathf.PI)*impactStrength*2;
         cam.transform.position=cameraBase+Vector3.right*Mathf.Sin(impactTime*95)*pulse*impactStrength;
+        if(attackTime>0){attackTime=Mathf.Max(0,attackTime-Time.unscaledDeltaTime);float lunge=Mathf.Sin(attackTime/.65f*Mathf.PI);creature.transform.position+=Vector3.forward*lunge*1.65f;creature.transform.rotation=Quaternion.Euler(-lunge*18,0,0);foreach(Transform part in creature.transform)if(part.name=="Long upper arm")part.localRotation=Quaternion.Euler(-15-lunge*85,0,0);cam.transform.position+=Vector3.right*Mathf.Sin(attackTime*90)*lunge*(combatGuard?.025f:.10f);if(attackTime==0)creature.transform.rotation=Quaternion.identity;}
+        if(combatDying){deathTime=Mathf.Min(1,deathTime+Time.unscaledDeltaTime*1.6f);creature.transform.rotation=Quaternion.Euler(0,0,Mathf.SmoothStep(0,90,deathTime));}
     }
     void Follow(){if(cam==null||player==null)return;cam.transform.position=player.position+new Vector3(9,13,-9);cam.transform.LookAt(player.position);}
     public void Move(Keyboard k)
