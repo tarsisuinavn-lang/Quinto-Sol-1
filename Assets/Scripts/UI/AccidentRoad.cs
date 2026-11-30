@@ -8,7 +8,50 @@ public class AccidentRoad : MonoBehaviour
     GameObject supply, creature;
     public bool NearSupply => supply != null && player != null && Vector3.Distance(player.position,supply.transform.position)<1.8f;
     public bool TakeSupply(){if(!NearSupply)return false;Destroy(supply);supply=null;return true;}
-    public bool Encounter(){if(creature==null||player==null)return false;var p=creature.transform.position;var target=player.position;if(Vector3.Distance(p,target)>7f)return false;var q=Vector3.MoveTowards(p,target,1.25f*Time.deltaTime);if(Free(q))creature.transform.position=q;var facing=target-p;facing.y=0;if(facing.sqrMagnitude>.001f)creature.transform.rotation=Quaternion.LookRotation(facing);if(Vector3.Distance(creature.transform.position,target)>1.2f)return false;Destroy(creature);creature=null;return true;}
+    bool lunging, defeated, engaged;
+    float lungeTime, fallTime;
+    Vector3 lungeStart;
+    public bool Encounter()
+    {
+        if(creature==null||player==null)return false;
+        if(defeated){fallTime=Mathf.Min(1,fallTime+Time.deltaTime*2);creature.transform.rotation=Quaternion.Euler(0,creature.transform.eulerAngles.y,fallTime*90);return false;}
+        if(engaged)return false;
+        var p=creature.transform.position;var target=player.position;
+        float distance=Vector3.Distance(p,target);
+        if(lunging)
+        {
+            lungeTime+=Time.deltaTime;
+            creature.transform.position=Vector3.Lerp(lungeStart,target,Mathf.Clamp01(lungeTime/.35f)*.7f);
+            AnimateCreature(true);
+            if(lungeTime>=.35f){lunging=false;engaged=true;return true;}
+            return false;
+        }
+        AnimateCreature(distance<=7f);
+        if(distance>7f)return false;
+        var q=Vector3.MoveTowards(p,target,1.25f*Time.deltaTime);
+        if(Free(q))creature.transform.position=q;
+        var facing=target-p;facing.y=0;
+        if(facing.sqrMagnitude>.001f)creature.transform.rotation=Quaternion.LookRotation(facing);
+        if(distance<=1.2f){lunging=true;lungeTime=0;lungeStart=p;}
+        return false;
+    }
+    void AnimateCreature(bool walking)
+    {
+        float t=Time.time;
+        creature.transform.localScale=new Vector3(1,1+Mathf.Sin(t*(walking?8:2.4f))*(walking?.035f:.018f),1);
+        int arm=0,leg=0;
+        foreach(Transform part in creature.transform)
+        {
+            if(part.name=="Long upper arm"){int side=arm++==0?-1:1;part.localRotation=Quaternion.Euler(-15+(walking?Mathf.Sin(t*8)*20*side:Mathf.Sin(t*2)*4),0,side*12);}
+            if(part.name=="Bent leg"){int side=leg++==0?-1:1;part.localRotation=Quaternion.Euler(walking?Mathf.Sin(t*8)*22*side:0,0,0);}
+        }
+    }
+    public void ResolveEncounter(bool victory)
+    {
+        if(!engaged||creature==null)return;
+        engaged=false;defeated=victory;fallTime=0;
+        if(!victory&&player!=null){var p=player.position;p.z=Mathf.Clamp(p.z-4,-15,15);p.x=0;if(Free(p))player.position=p;}
+    }
     Camera cam;
     readonly List<Material> materials = new List<Material>();
     readonly List<Bounds> obstacles = new List<Bounds>();
