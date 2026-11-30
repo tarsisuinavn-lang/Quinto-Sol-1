@@ -1335,7 +1335,6 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     }
 #if UNITY_EDITOR
     bool developerSession, developerPanel;
-    int developerZone=2;
     void DeveloperJump(int zone){
         developerSession=true;developerPanel=false;
         if(road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}
