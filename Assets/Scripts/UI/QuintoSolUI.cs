@@ -124,13 +124,7 @@ public class QuintoSolUI : MonoBehaviour
         if(next==ScreenId.Story&&chapter==0){BuildPrologue();return;}
         if(next==ScreenId.Hud)
         {
-            var h=Panel("Vida",new Vector2(.025f,.88f),new Vector2(.16f,.96f),dark);
-            Label(h,"HP  "+hp,Vector2.zero,Vector2.one,34,bone);
-            var p=Panel("Pausa",new Vector2(.025f,.79f),new Vector2(.09f,.86f),dark);
-            Label(p,"II  ESC",Vector2.zero,Vector2.one,24,bone);
-            var b=Panel("Mochila",new Vector2(.025f,.69f),new Vector2(.16f,.77f),dark);
-            Label(b,T("MOCHILA [TAB]","BAG [TAB]"),Vector2.zero,Vector2.one,22,bone);
-            Label(root,T("E: explorar / continuar historia","E: explore / continue story"),new Vector2(.25f,.04f),new Vector2(.75f,.12f),30,bone);
+            BuildGameplayHud();
             return;
         }
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
@@ -199,11 +193,48 @@ public class QuintoSolUI : MonoBehaviour
         Label(root,T("W/S o flechas: seleccionar   ENTER: confirmar   ESC: volver","W/S or arrows: select   ENTER: confirm   ESC: back"),new Vector2(.14f,.07f),new Vector2(.86f,.11f),23,bone);
         Highlight();
     }
+    int quickSlot;
+    RectTransform HudBox(string name, float x, float y, float w, float h, string value, int size, bool active=false)
+    {
+        var p=Panel(name,new Vector2(x,y),new Vector2(x+w,y+h),new Color32(25,24,20,235));
+        var outline=p.gameObject.AddComponent<Outline>();
+        outline.effectColor=active?bone:new Color32(142,130,114,255);
+        outline.effectDistance=new Vector2(2,-2);
+        Label(p,value,Vector2.zero,Vector2.one,size,bone);
+        return p;
+    }
+    void HudKey(string key,string description,float y)
+    {
+        HudBox(key,.025f,y,.052f,.052f,key,23);
+        var t=Label(root,description,new Vector2(.09f,y),new Vector2(.29f,y+.052f),25,bone);
+        t.alignment=TextAnchor.MiddleLeft;
+    }
+    void BuildGameplayHud()
+    {
+        HudBox("Pause",.025f,.85f,.062f,.10f,"II",44);
+        Label(root,"ESC",new Vector2(.09f,.85f),new Vector2(.15f,.95f),25,bone);
+        HudKey("TAB",T("Inventario","Inventory"),.60f);
+        HudKey("E",T("Interactuar","Interact"),.53f);
+        HudKey("Q",T("Soltar*","Drop*"),.46f);
+        HudBox("W",.068f,.35f,.037f,.062f,"W",25);
+        HudBox("A",.025f,.28f,.037f,.062f,"A",25);
+        HudBox("S",.068f,.28f,.037f,.062f,"S",25);
+        HudBox("D",.111f,.28f,.037f,.062f,"D",25);
+        HudBox("Space",.16f,.28f,.10f,.062f,"SPACE",22);
+        HudBox("Health",.025f,.035f,.12f,.19f,T("VIDA","HEALTH")+"\\n"+hp,34);
+        for(int i=0;i<3;i++)
+        {
+            float x=.34f+i*.11f;
+            var slot=HudBox("Quick slot "+(i+1),x,.035f,.095f,.17f,"",28,i==quickSlot);
+            Label(slot,(i+1).ToString(),new Vector2(.72f,.02f),new Vector2(.98f,.28f),25,bone);
+        }
+        Label(root,T("* Controles en desarrollo","* Controls in development"),new Vector2(.025f,.225f),new Vector2(.29f,.27f),18,bone).alignment=TextAnchor.MiddleLeft;
+    }
     void OpenSettings(ScreenId from){settingsReturn=from;Show(ScreenId.Settings);}
     string NotebookText(){string notes=T("No recuerdo mi nombre.","I cannot remember my name.");if(chapter>=2)notes+="\n"+T("El temblor no fue natural.","The quake was not natural.");if(chapter>=4)notes+="\n"+T("Un símbolo antiguo está relacionado con el desastre.","An ancient symbol is linked to the disaster.");return notes;}
     void AdvanceStory(){if(chapter==5){Show(ScreenId.Main);return;}if(chapter==3){storyEncounter=true;BeginCombat();return;}chapter++;if(chapter==2){medicine++;}Show(ScreenId.Hud);}
     void EndEncounter(bool victory){if(victory){xp+=20;medicine++;}if(storyEncounter){chapter=4;storyEncounter=false;}Show(ScreenId.Hud);}
-    void NewGame(){prologueStep=0;chapter=0;xp=0;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
+    void NewGame(){quickSlot=0;prologueStep=0;chapter=0;xp=0;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
     void Save(){if(hard||hp<=0)return;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;savedChapter=chapter;savedXp=xp;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{hp=hp,medicine=medicine,equipped=equipped,hard=hard,chapter=chapter,xp=xp}));PlayerPrefs.Save();}
     void Restore(){chapter=savedChapter;xp=savedXp;storyEncounter=false;hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
     public void BeginCombat(){enemy=60;message=T("Una criatura aparece.","A creature appears.");Show(ScreenId.Combat);}
@@ -228,7 +259,8 @@ public class QuintoSolUI : MonoBehaviour
         if(screen==ScreenId.Story&&chapter==0){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)NextPrologue();return;}
         if(screen==ScreenId.Hud)
         {
-            if(k.escapeKey.wasPressedThisFrame){message="";Show(ScreenId.Pause);}
+            if(k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame){quickSlot=k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:2;Show(ScreenId.Hud);}
+            else if(k.escapeKey.wasPressedThisFrame){message="";Show(ScreenId.Pause);}
             else if(k.tabKey.wasPressedThisFrame)Show(ScreenId.Inventory);
             else if(k.eKey.wasPressedThisFrame)Show(ScreenId.Story);
             else if(k.f6Key.wasPressedThisFrame){storyEncounter=false;BeginCombat();}
