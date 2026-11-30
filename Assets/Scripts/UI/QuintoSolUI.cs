@@ -174,6 +174,63 @@ public class QuintoSolUI : MonoBehaviour
         var t=Label(p,name,new Vector2(.04f,0),new Vector2(.97f,1),26,bone);
         t.alignment=TextAnchor.MiddleLeft;choices.Add(t);actions.Add(action);
     }
+    readonly Dictionary<string,Texture2D> portraitCache=new Dictionary<string,Texture2D>();
+    void CharacterPortrait(Transform target,string name,int size)
+    {
+        var sprite=Resources.Load<Sprite>("QuintoSolPortraits/"+name);
+        if(sprite!=null){var img=target.GetComponent<Image>();img.sprite=sprite;img.color=Color.white;img.preserveAspect=true;return;}
+        if(!portraitCache.TryGetValue(name,out var texture))
+        {
+            var prefab=Resources.Load<GameObject>("QuintoSolCharacters/"+name);
+            if(prefab!=null)
+            {
+                var stage=new GameObject("Portrait capture");
+                stage.transform.position=new Vector3(0,-1000,0);
+                var model=Instantiate(prefab,stage.transform);
+                model.transform.localPosition=Vector3.zero;model.transform.localRotation=Quaternion.identity;
+                foreach(var tr in model.GetComponentsInChildren<Transform>(true))tr.gameObject.layer=31;
+                foreach(var b in model.GetComponentsInChildren<Behaviour>(true))b.enabled=false;
+                var renderers=model.GetComponentsInChildren<Renderer>();
+                if(renderers.Length>0)
+                {
+                    Bounds bounds=renderers[0].bounds;
+                    foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
+                    float h=Mathf.Max(.01f,bounds.size.y);
+                    Vector3 focus=bounds.center+Vector3.up*h*.29f;
+                    var cameraObject=new GameObject("Portrait camera",typeof(Camera));
+                    cameraObject.transform.SetParent(stage.transform,false);
+                    var cam=cameraObject.GetComponent<Camera>();cam.enabled=false;
+                    cam.transform.position=focus+new Vector3(.12f,0,1)*h*2;
+                    cam.transform.LookAt(focus);cam.orthographic=true;cam.orthographicSize=h*.29f;
+                    cam.nearClipPlane=.01f;cam.farClipPlane=h*5+1;
+                    cam.cullingMask=1<<31;cam.clearFlags=CameraClearFlags.SolidColor;
+                    cam.backgroundColor=new Color32(48,57,43,255);
+                    var lightObject=new GameObject("Portrait light",typeof(Light));
+                    lightObject.transform.SetParent(stage.transform,false);
+                    lightObject.transform.rotation=Quaternion.Euler(25,165,0);
+                    var lamp=lightObject.GetComponent<Light>();lamp.type=LightType.Directional;lamp.intensity=1.5f;lamp.cullingMask=1<<31;lamp.shadows=LightShadows.None;
+                    var rt=RenderTexture.GetTemporary(256,256,24,RenderTextureFormat.ARGB32);
+                    var previous=RenderTexture.active;
+                    try{
+                        cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;
+                        texture=new Texture2D(256,256,TextureFormat.RGB24,false);
+                        texture.ReadPixels(new Rect(0,0,256,256),0,0);texture.Apply();
+                        portraitCache[name]=texture;
+                    }catch(Exception ex){Debug.LogWarning("Portrait "+name+": "+ex.Message);}
+                    finally{cam.targetTexture=null;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(rt);}
+                }
+                stage.SetActive(false);Destroy(stage);
+            }
+        }
+        if(texture!=null){
+            var go=new GameObject("Character portrait",typeof(RectTransform),typeof(RawImage));
+            go.transform.SetParent(target,false);
+            var rect=go.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
+            var image=go.GetComponent<RawImage>();image.texture=texture;image.raycastTarget=false;
+        }else Label(target,name.Substring(0,1),Vector2.zero,Vector2.one,size,bone);
+    }
+    void OnDestroy(){foreach(var texture in portraitCache.Values)if(texture!=null)Destroy(texture);}
+
     void BuildDialogue(bool mateo)
     {
         int i=talkingAlly;
@@ -187,9 +244,7 @@ public class QuintoSolUI : MonoBehaviour
         Label(root,name.ToUpperInvariant(),new Vector2(.07f,.80f),new Vector2(.44f,.90f),44,bone);
         Label(root,mateo?T("Superviviente","Survivor"):AllyRole(i),new Vector2(.07f,.74f),new Vector2(.44f,.80f),26,gold);
         var portrait=Panel("Portrait",new Vector2(.19f,.52f),new Vector2(.32f,.73f),new Color32(65,77,57,255));
-        var sprite=Resources.Load<Sprite>("QuintoSolPortraits/"+name);
-        if(sprite!=null){var img=portrait.GetComponent<Image>();img.sprite=sprite;img.color=Color.white;img.preserveAspect=true;}
-        else Label(portrait,name.Substring(0,1),Vector2.zero,Vector2.one,76,bone);
+        CharacterPortrait(portrait,name,76);
         dialogueFull=mateo?dialogueLine:joined?AllyMood(i):AllyStory(i);
         dialogueText=Label(root,"",new Vector2(.075f,.28f),new Vector2(.435f,.51f),29,bone);
         dialogueText.alignment=TextAnchor.MiddleLeft;dialogueStart=Time.unscaledTime;
@@ -230,7 +285,7 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             int j=i;float x=.05f+i*.23f,w=.21f;bool joined=(allyMask&(1<<i))!=0,alive=AllyAlive(i);
             Panel("Companion card",new Vector2(x,.19f),new Vector2(x+w,.78f),panel);
             var portrait=Panel("Companion monogram",new Vector2(x+.065f,.65f),new Vector2(x+.145f,.76f),accents[i]);
-            Label(portrait,AllyName(i).Substring(0,1),Vector2.zero,Vector2.one,58,bone);
+            CharacterPortrait(portrait,AllyName(i),58);
             Label(root,AllyName(i),new Vector2(x,.59f),new Vector2(x+w,.65f),34,bone);
             Label(root,AllyRole(i),new Vector2(x,.55f),new Vector2(x+w,.59f),23,gold);
             string state=!joined?T("No reclutado","Not recruited"):(departedMask&(1<<i))!=0?T("Se marchó","Departed"):alive?T("Activo","Active"):T("Fallecido","Dead");
