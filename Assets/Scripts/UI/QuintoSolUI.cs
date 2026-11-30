@@ -1342,26 +1342,63 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         chapter=zone;guardianFight=false;storyEncounter=false;groupFight=false;companionHP=0;targetIndex=0;ClearStatus();
         hp=100;expansionWins&=~(1<<zone);Show(ScreenId.Hud);
     }
+    int developerTab,developerSelection;
+    float developerFrameTime;
+    readonly List<Action> developerActions=new List<Action>();
+    readonly List<string> developerLabels=new List<string>();
+    void DevAction(string label,Action action){developerLabels.Add(label);developerActions.Add(action);}
+    void BuildDevActions(){
+        developerActions.Clear();developerLabels.Clear();
+        if(developerTab==0){
+            string[] zones={"Carretera","Bosque","Pueblo","Hospital","Tuneles","Templo","Santuario"};
+            for(int i=0;i<zones.Length;i++){int zone=i+2;DevAction(zones[i],()=>DeveloperJump(zone));}
+        }else if(developerTab==1){
+            DevAction("Restaurar vida y necesidades",()=>{hp=100;hunger=thirst=stamina=100;exhausted=false;developerSession=true;});
+            foreach(int value in new[]{100,50,10}){int v=value;DevAction("Cordura: "+v+"%",()=>{sanity=v;developerSession=true;});}
+            DevAction("Armas y recursos",()=>{developerSession=true;bag.Clear();bag.AddRange(new[]{0,0,2,3,4,5,6,8,15,16});medicine=2;weapon=3;equipped=true;pipeWear=30;macheteWear=45;battery=100;});
+            DevAction("Reclutar a los cuatro",()=>{developerSession=true;allyMask=15;departedMask=0;for(int i=0;i<4;i++){allyHealth[i]=allyMax[i];allyTrust[i]=100;allyWear[i]=AllyCapacity(i);}});
+        }else if(developerTab==2){
+            string[] enemies={"Desollado","Errante","Vigia","Sombra","Rastreador","Centinela","Ultimo dios"};
+            for(int i=0;i<enemies.Length;i++){int zone=i+2;DevAction(enemies[i],()=>{DeveloperJump(zone);BeginCombat();});}
+            DevAction("Guardian del pueblo",()=>{DeveloperJump(4);BeginGuardian();});
+        }else{
+            string[] names={"Final bueno","Final neutral","Final malo","Final solitario","Final secreto"};
+            for(int i=0;i<names.Length;i++){EndingKind kind=(EndingKind)i;DevAction(names[i],()=>{developerSession=true;developerPanel=false;developerEnding=kind;Show(ScreenId.Ending);});}
+        }
+        DevAction("Cerrar panel",()=>developerPanel=false);
+        DevAction("Menu principal (sin guardar)",()=>{developerPanel=false;Show(ScreenId.Main);});
+        developerSelection=Mathf.Clamp(developerSelection,0,developerActions.Count-1);
+    }
+    void DeveloperInput(Keyboard k){
+        if(k.escapeKey.wasPressedThisFrame){developerPanel=false;return;}
+        if(k.leftArrowKey.wasPressedThisFrame||k.aKey.wasPressedThisFrame){developerTab=(developerTab+3)%4;developerSelection=0;}
+        if(k.rightArrowKey.wasPressedThisFrame||k.dKey.wasPressedThisFrame||k.tabKey.wasPressedThisFrame){developerTab=(developerTab+1)%4;developerSelection=0;}
+        BuildDevActions();
+        if(k.upArrowKey.wasPressedThisFrame||k.wKey.wasPressedThisFrame)developerSelection=(developerSelection+developerActions.Count-1)%developerActions.Count;
+        if(k.downArrowKey.wasPressedThisFrame||k.sKey.wasPressedThisFrame)developerSelection=(developerSelection+1)%developerActions.Count;
+        if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)developerActions[developerSelection]();
+    }
     void OnGUI(){
         if(!developerPanel)return;
-        GUILayout.BeginArea(new Rect(12,12,Mathf.Min(420,Screen.width-24),Mathf.Min(590,Screen.height-24)),GUI.skin.box);
-        GUILayout.Label("QUINTO SOL | DEV TOOLS — TEST ONLY");
-        GUILayout.Label("F9 / F10: close | Test sessions cannot save");
-        if(GUILayout.Button("Cerrar panel / Close"))developerPanel=false;
-        string[] zones={"Carretera","Bosque","Pueblo","Hospital","Tuneles","Templo","Santuario"};
-        developerZone=2+GUILayout.SelectionGrid(developerZone-2,zones,2);
-        if(GUILayout.Button("Ir al escenario / Jump"))DeveloperJump(developerZone);
-        GUILayout.Label("Vida / HP: "+hp+" | Cordura / Sanity: "+Mathf.RoundToInt(sanity));
-        if(GUILayout.Button("Restaurar vida y necesidades")){hp=100;hunger=thirst=stamina=100;exhausted=false;developerSession=true;}
-        if(GUILayout.Button("Cordura 100 / 50 / 10")){sanity=sanity>75?50:sanity>25?10:100;developerSession=true;}
-        if(GUILayout.Button("Armas y recursos")){developerSession=true;bag.Clear();bag.AddRange(new[]{0,0,2,3,4,5,6,8,15,16});medicine=2;weapon=3;equipped=true;pipeWear=30;macheteWear=45;battery=100;}
-        if(GUILayout.Button("Reclutar a los cuatro")){developerSession=true;allyMask=15;departedMask=0;for(int i=0;i<4;i++){allyHealth[i]=allyMax[i];allyTrust[i]=100;allyWear[i]=AllyCapacity(i);}}
-        if(GUILayout.Button("Probar combate del escenario")){DeveloperJump(developerZone);BeginCombat();}
-        if(GUILayout.Button("Probar guardian del pueblo")){DeveloperJump(4);BeginGuardian();}
-        GUILayout.Label("Finales / Endings");
-        foreach(EndingKind kind in Enum.GetValues(typeof(EndingKind)))if(GUILayout.Button(kind.ToString())){developerSession=true;developerPanel=false;developerEnding=kind;Show(ScreenId.Ending);}
-        if(GUILayout.Button("Salir al menu (sin guardar)")){developerPanel=false;Show(ScreenId.Main);}
-        GUILayout.EndArea();
+        BuildDevActions();
+        var oldMatrix=GUI.matrix;var oldColor=GUI.color;var oldBackground=GUI.backgroundColor;var oldContent=GUI.contentColor;
+        float scale=Mathf.Min(Screen.width/1000f,Screen.height/720f);
+        GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-900*scale)*.5f,(Screen.height-650*scale)*.5f,0),Quaternion.identity,new Vector3(scale,scale,1));
+        GUI.color=new Color(.075f,.095f,.075f,.98f);GUI.DrawTexture(new Rect(0,0,900,650),Texture2D.whiteTexture);GUI.color=Color.white;
+        var heading=new GUIStyle(GUI.skin.label){fontSize=28,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter};heading.normal.textColor=new Color(.82f,.70f,.44f);
+        var info=new GUIStyle(GUI.skin.label){fontSize=17,alignment=TextAnchor.MiddleCenter};info.normal.textColor=new Color(.9f,.87f,.77f);
+        var button=new GUIStyle(GUI.skin.button){fontSize=19,alignment=TextAnchor.MiddleCenter};
+        GUI.Label(new Rect(20,12,860,48),"QUINTO SOL  |  DEV TOOLS",heading);
+        GUI.Label(new Rect(20,60,860,30),"FPS "+(1f/Mathf.Max(.0001f,developerFrameTime)).ToString("F0")+"   |   HP "+hp+"   |   Cordura "+Mathf.RoundToInt(sanity)+"%   |   Zona "+chapter,info);
+        string[] tabs={"Escenarios","Estadisticas","Combate","Finales"};
+        for(int i=0;i<4;i++){GUI.backgroundColor=i==developerTab?new Color(.75f,.65f,.32f):new Color(.40f,.48f,.32f);if(GUI.Button(new Rect(24+i*215,104,207,44),tabs[i],button)){developerTab=i;developerSelection=0;}}
+        for(int i=0;i<developerLabels.Count;i++){
+            GUI.backgroundColor=i==developerSelection?new Color(.78f,.68f,.35f):new Color(.43f,.52f,.35f);
+            if(GUI.Button(new Rect(36+(i%2)*420,170+(i/2)*72,408,58),developerLabels[i],button)){developerSelection=i;developerActions[i]();break;}
+        }
+        GUI.Label(new Rect(20,550,860,35),"W/S: seleccionar   A/D: categoria   ENTER: confirmar   ESC: cerrar",info);
+        GUI.Label(new Rect(20,590,860,35),"SOLO EDITOR  |  Las sesiones modificadas no se guardan",info);
+        GUI.matrix=oldMatrix;GUI.color=oldColor;GUI.backgroundColor=oldBackground;GUI.contentColor=oldContent;
     }
     EndingKind? developerEnding;
 #endif
@@ -1370,7 +1407,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
         var k=Keyboard.current;if(k==null||root==null||turnBusy)return;
 #if UNITY_EDITOR
         if((k.f10Key.wasPressedThisFrame||k.f9Key.wasPressedThisFrame)&&(screen==ScreenId.Hud||screen==ScreenId.Main||developerPanel)){developerPanel=!developerPanel;return;}
-        if(developerPanel)return;
+        developerFrameTime=Mathf.Lerp(developerFrameTime>0?developerFrameTime:Time.unscaledDeltaTime,Time.unscaledDeltaTime,.08f);
+        if(developerPanel){DeveloperInput(k);return;}
 #endif
         if(screen==ScreenId.Ending){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){if(endingStep<2){endingStep++;Show(ScreenId.Ending);uiFadeStart=Time.unscaledTime;cinematicStart=Time.unscaledTime;}else Show(ScreenId.Main);}return;}
         if((screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)&&dialogueText!=null){int n=Mathf.Min(dialogueFull.Length,Mathf.FloorToInt((Time.unscaledTime-dialogueStart)*45));if(dialogueText.text.Length<dialogueFull.Length){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame){dialogueText.text=dialogueFull;return;}dialogueText.text=dialogueFull.Substring(0,n);}}
