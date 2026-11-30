@@ -46,28 +46,59 @@ public class AccidentRoad : MonoBehaviour
     bool lunging, defeated, engaged;
     float lungeTime, fallTime;
     Vector3 lungeStart;
-    public bool Encounter()
-    {
+    enum EnemyState { Patrol, Investigate, Chase, Search }
+    EnemyState enemyState;
+    Vector3 patrolOrigin,lastKnown;
+    bool patrolReady, sneaking;
+    float noiseRadius, searchTime, escapeGrace;
+    int patrolIndex;
+    public string AlertState=>defeated?"":escapeGrace>0?"Patrol":enemyState.ToString();
+    bool ClearSight(Vector3 a,Vector3 b){
+        float d=Vector3.Distance(a,b);int steps=Mathf.Max(1,Mathf.CeilToInt(d/.15f));
+        for(int i=1;i<steps;i++)if(!Free(Vector3.Lerp(a,b,(float)i/steps)))return false;
+        return true;
+    }
+    bool StepEnemy(Vector3 target,float speed){
+        Vector3 p=creature.transform.position;target.y=p.y;
+        Vector3 dir=target-p;if(dir.sqrMagnitude<.04f)return false;
+        Vector3 step=dir.normalized*Mathf.Min(dir.magnitude,speed*Time.deltaTime);
+        for(int i=0;i<7;i++){
+            float angle=i==0?0:((i+1)/2)*45*(i%2==1?1:-1);
+            Vector3 q=p+Quaternion.Euler(0,angle,0)*step;
+            if(Mathf.Abs(q.x)>5.5f||Mathf.Abs(q.z)>14.5f||!Free(q))continue;
+            creature.transform.position=q;creature.transform.rotation=Quaternion.LookRotation(q-p);return true;
+        }
+        return false;
+    }
+    public bool Encounter(){
         if(creature==null||player==null)return false;
         if(defeated){fallTime=Mathf.Min(1,fallTime+Time.deltaTime*2);creature.transform.rotation=Quaternion.Euler(0,creature.transform.eulerAngles.y,fallTime*90);return false;}
         if(engaged)return false;
-        var p=creature.transform.position;var target=player.position;
+        Vector3 p=creature.transform.position,target=player.position;
+        if(!patrolReady){patrolOrigin=p;patrolReady=true;}
         float distance=Vector3.Distance(p,target);
-        if(lunging)
-        {
-            lungeTime+=Time.deltaTime;
-            creature.transform.position=Vector3.Lerp(lungeStart,target,Mathf.Clamp01(lungeTime/.35f)*.7f);
-            AnimateCreature(true);
-            if(lungeTime>=.35f){lunging=false;engaged=true;return true;}
-            return false;
+        if(lunging){
+            lungeTime+=Time.deltaTime;AnimateCreature(true);
+            if(distance>1.8f||!ClearSight(p,target)){lunging=false;return false;}
+            if(lungeTime>=.35f){lunging=false;engaged=true;return true;}return false;
         }
-        AnimateCreature(distance<=7f);if(breathAudio!=null)breathAudio.pitch=distance<=7f?1.2f:.85f;
-        if(distance>7f)return false;
-        var q=Vector3.MoveTowards(p,target,1.25f*Time.deltaTime);
-        if(Free(q))creature.transform.position=q;
-        var facing=target-p;facing.y=0;
-        if(facing.sqrMagnitude>.001f)creature.transform.rotation=Quaternion.LookRotation(facing);
-        if(distance<=1.2f){if(breathAudio!=null)breathAudio.pitch=1.5f;lunging=true;lungeTime=0;lungeStart=p;}
+        escapeGrace=Mathf.Max(0,escapeGrace-Time.deltaTime);
+        bool visible=escapeGrace<=0&&distance<=(sneaking?3.5f:7f)&&(distance<1.3f||Vector3.Angle(creature.transform.forward,target-p)<55)&&ClearSight(p,target);
+        bool heard=escapeGrace<=0&&distance<=noiseRadius&&noiseRadius>0;
+        if(visible){enemyState=EnemyState.Chase;lastKnown=target;searchTime=4;}
+        else if(heard){lastKnown=target;searchTime=4;if(enemyState!=EnemyState.Chase)enemyState=EnemyState.Investigate;}
+        else if(enemyState==EnemyState.Chase){enemyState=EnemyState.Search;searchTime=4;}
+        bool walking=false;
+        if(enemyState==EnemyState.Patrol){
+            Vector3 waypoint=patrolOrigin+new Vector3(patrolIndex%2==0?1.5f:-1.5f,0,patrolIndex<2?-2:2);
+            if(!Free(waypoint)||Vector3.Distance(p,waypoint)<.35f)patrolIndex=(patrolIndex+1)%4;
+            else walking=StepEnemy(waypoint,.8f);
+        }else{
+            walking=StepEnemy(lastKnown,enemyState==EnemyState.Chase?2.4f:1.2f);
+            if(!visible&&!heard){searchTime-=Time.deltaTime;if(Vector3.Distance(p,lastKnown)<.4f)creature.transform.Rotate(0,90*Time.deltaTime,0);if(searchTime<=0)enemyState=EnemyState.Patrol;}
+        }
+        AnimateCreature(walking);if(breathAudio!=null)breathAudio.pitch=enemyState==EnemyState.Chase?1.3f:.85f;
+        if(escapeGrace<=0&&distance<=1.2f&&ClearSight(p,target)){lunging=true;lungeTime=0;lungeStart=p;}
         return false;
     }
     void AnimateCreature(bool walking)
@@ -85,7 +116,7 @@ public class AccidentRoad : MonoBehaviour
     {
         if(!engaged||creature==null)return;
         engaged=false;defeated=victory;fallTime=0;if(victory&&breathAudio!=null)breathAudio.Stop();
-        if(!victory&&player!=null){var p=player.position;p.z=Mathf.Clamp(p.z-4,-15,15);p.x=0;if(Free(p))player.position=p;}
+        if(!victory&&player!=null){escapeGrace=5;enemyState=EnemyState.Patrol;lunging=false;var p=player.position;p.z=Mathf.Clamp(p.z-4,-15,15);p.x=0;if(Free(p))player.position=p;}
     }
     AudioSource windAudio, breathAudio, stepAudio;
     readonly List<AudioClip> generatedAudio=new List<AudioClip>();
@@ -368,12 +399,12 @@ public class AccidentRoad : MonoBehaviour
         if(combatDying){deathTime=Mathf.Min(1,deathTime+Time.unscaledDeltaTime*1.6f);creature.transform.rotation=Quaternion.Euler(0,0,Mathf.SmoothStep(0,90,deathTime));}
     }
     void Follow(){if(cam==null||player==null)return;cam.transform.position=player.position+new Vector3(9,13,-9);cam.transform.LookAt(player.position);}
-    public void Move(Keyboard k,float speedMultiplier=1f)
+    public void Move(Keyboard k,float speedMultiplier=1f,bool stealth=false,bool sprinting=false)
     {
         if(player==null)return;
         var input=new Vector2((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
         var delta=(new Vector3(1,0,1)*input.x+new Vector3(-1,0,1)*input.y).normalized*Mathf.Min(1,input.magnitude)*3.5f*speedMultiplier*Time.deltaTime;
         var p=player.position;var q=p+new Vector3(delta.x,0,0);q.x=Mathf.Clamp(q.x,-5.5f,5.5f);if(Free(q))p=q;
-        q=p+new Vector3(0,0,delta.z);q.z=Mathf.Clamp(q.z,-15,15);if(Free(q))p=q;if((p-player.position).sqrMagnitude>.000001f&&stepAudio!=null&&Time.time>=nextStep){stepAudio.Play();nextStep=Time.time+.38f;}player.position=p;if(delta.sqrMagnitude>.00001f){player.rotation=Quaternion.LookRotation(delta);float swing=Mathf.Sin(Time.time*12)*22;leftLeg.localRotation=Quaternion.Euler(swing,0,0);rightLeg.localRotation=Quaternion.Euler(-swing,0,0);}else{leftLeg.localRotation=Quaternion.identity;rightLeg.localRotation=Quaternion.identity;}Follow();
+        q=p+new Vector3(0,0,delta.z);q.z=Mathf.Clamp(q.z,-15,15);if(Free(q))p=q;if((p-player.position).sqrMagnitude>.000001f&&stepAudio!=null&&Time.time>=nextStep){stepAudio.Play();nextStep=Time.time+.38f;}sneaking=stealth;noiseRadius=(p-player.position).sqrMagnitude>.000001f?(stealth?1.2f:sprinting?9f:3.5f):0;player.position=p;if(delta.sqrMagnitude>.00001f){player.rotation=Quaternion.LookRotation(delta);float swing=Mathf.Sin(Time.time*12)*22;leftLeg.localRotation=Quaternion.Euler(swing,0,0);rightLeg.localRotation=Quaternion.Euler(-swing,0,0);}else{leftLeg.localRotation=Quaternion.identity;rightLeg.localRotation=Quaternion.identity;}Follow();
     }
 }
