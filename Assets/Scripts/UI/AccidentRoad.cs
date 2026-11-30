@@ -151,8 +151,12 @@ public class AccidentRoad : MonoBehaviour
             if(i<0)leftLeg=leg;else rightLeg=leg;
         }
     }
-    public void Build()
+    public bool Forest {get;private set;}
+    public bool NearNote=>Forest&&player!=null&&Vector3.Distance(player.position,new Vector3(-3,0,2))<2f;
+    public bool NearAltar=>Forest&&player!=null&&Vector3.Distance(player.position,new Vector3(3,0,9))<2f;
+    public void Build(bool forest=false)
     {
+        Forest=forest;
         var earth=Make(new Color(.48f,.32f,.17f));var asphalt=Make(new Color(.25f,.23f,.20f));
         var cream=Make(new Color(.60f,.49f,.32f));var bark=Make(new Color(.13f,.105f,.08f));
         var ochre=Make(new Color(.65f,.40f,.12f));var white=Make(new Color(.76f,.73f,.63f));
@@ -160,6 +164,7 @@ public class AccidentRoad : MonoBehaviour
         var glass=Make(new Color(.10f,.17f,.17f));var green=Make(new Color(.30f,.36f,.17f));
         var skin=Make(new Color(.70f,.45f,.28f));var denim=Make(new Color(.18f,.24f,.30f));
         var yellow=Make(new Color(.94f,.65f,.19f));
+        if(!forest){
         Block("Ground",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),earth);
         Block("Road",new Vector3(0,-.04f,0),new Vector3(8,.12f,36),asphalt);
         for(int i=-16;i<=16;i+=4)Block("Road marking",new Vector3(0,.035f,i),new Vector3(.12f,.025f,2.5f),yellow);
@@ -187,12 +192,31 @@ public class AccidentRoad : MonoBehaviour
         }
         Block("Exit marker",new Vector3(3,.9f,13),new Vector3(.3f,1.8f,.3f),bark);
         Block("Aire Libre sign",new Vector3(3,1.9f,13),new Vector3(1.6f,.55f,.15f),cream);
+        }else{
+            var soil=Make(new Color(.22f,.20f,.12f));var path=Make(new Color(.39f,.29f,.17f));var leaves=Make(new Color(.16f,.22f,.12f));
+            Block("Forest ground",new Vector3(0,-.25f,0),new Vector3(34,.4f,40),soil);
+            for(int i=-15;i<=15;i+=2){float x=Mathf.Sin(i*.3f)*2;Block("Winding trail",new Vector3(x,.01f,i),new Vector3(2.5f,.03f,2.2f),path);}
+            for(int side=-1;side<=1;side+=2)for(int i=-15;i<=15;i+=3)for(int j=0;j<3;j++){
+                float x=side*(6.4f+j*2.5f+Mathf.Sin(i*2+j)*.7f);float z=i+j*.7f;
+                Block("Pine trunk",new Vector3(x,1.8f,z),new Vector3(.35f,3.6f,.35f),bark);
+                for(int k=0;k<3;k++)Block("Pine canopy",new Vector3(x,2.4f+k*.8f,z),new Vector3(2.5f-k*.6f,1.2f,2.5f-k*.6f),leaves,false,PrimitiveType.Sphere);
+            }
+            Block("Cabin rear",new Vector3(-4,1.2f,4),new Vector3(3,2.4f,.25f),bark,true);
+            Block("Cabin side",new Vector3(-5.4f,1.2f,2.5f),new Vector3(.25f,2.4f,3),bark,true);
+            Block("Cabin side",new Vector3(-2.6f,1.2f,2.5f),new Vector3(.25f,2.4f,3),bark,true);
+            var roof=Block("Broken roof",new Vector3(-4,2.7f,2.5f),new Vector3(3.4f,.25f,3.5f),bark);roof.transform.rotation=Quaternion.Euler(0,0,12);
+            Block("Note",new Vector3(-3,.15f,2),new Vector3(.35f,.03f,.25f),cream);
+            Block("Altar base",new Vector3(3,.25f,9),new Vector3(1.7f,.5f,1.5f),cream,true);
+            Block("Altar stone",new Vector3(3,.75f,9),new Vector3(.85f,.5f,.85f),ochre);
+            Block("Altar symbol",new Vector3(3,1.05f,9),new Vector3(.35f,.15f,.35f),yellow);
+            for(int i=0;i<5;i++)Block("Trail rubble",new Vector3(Mathf.Sin(i*2)*1.4f,.25f,-7+i*3),new Vector3(.7f,.5f,.7f),bark,true);
+        }
         BuildPlayer(new Vector3(2,0,-11),blue,green,denim,skin,black);
         supply=Block("Medicine kit",new Vector3(2,.25f,-5),new Vector3(.65f,.45f,.55f),white);
         var red=Make(new Color(.55f,.08f,.07f));
         Part(supply.transform,"Cross",new Vector3(0,.51f,0),new Vector3(.18f,.03f,.65f),red);
         Part(supply.transform,"Cross",new Vector3(0,.52f,0),new Vector3(.65f,.03f,.18f),red);
-        creature=new GameObject("El Desollado");creature.transform.SetParent(transform,false);creature.transform.position=new Vector3(-1,0,8);
+        creature=new GameObject(forest?"El Errante":"El Desollado");creature.transform.SetParent(transform,false);creature.transform.position=new Vector3(-1,0,8);
         var hide=Make(new Color(.38f,.22f,.15f));var mask=Make(new Color(.67f,.53f,.35f));var cloth=Make(new Color(.29f,.12f,.08f));
         var torso=Part(creature.transform,"Hunched torso",new Vector3(0,1.12f,.08f),new Vector3(.62f,.85f,.40f),hide);
         torso.transform.localRotation=Quaternion.Euler(24,0,0);
@@ -211,10 +235,11 @@ public class AccidentRoad : MonoBehaviour
             Part(creature.transform,"Eye",new Vector3(side*.105f,1.65f,.569f),new Vector3(.035f,.035f,.015f),red);
             for(int j=0;j<3;j++){var rag=Part(creature.transform,"Torn cloth",new Vector3(side*(.08f+j*.065f),.55f-j*.04f,.18f),new Vector3(.09f,.30f+j*.05f,.035f),cloth);rag.transform.localRotation=Quaternion.Euler(0,0,side*(j*8+5));}
         }
+        if(forest){creature.transform.localScale=new Vector3(1.25f,.72f,1.5f);foreach(Transform limb in creature.transform){if(limb.name=="Ritual mask")limb.localRotation=Quaternion.Euler(0,0,35);if(limb.name=="Long forearm")limb.localScale*=1.3f;}}
         var lamp=new GameObject("Warm roadside light");lamp.transform.SetParent(transform,false);lamp.transform.position=new Vector3(-6,8,-5);var light=lamp.AddComponent<Light>();light.type=LightType.Spot;light.color=new Color(1,.68f,.35f);light.intensity=5;light.range=28;light.spotAngle=105;light.shadows=LightShadows.Soft;lamp.transform.rotation=Quaternion.LookRotation(new Vector3(5,-8,7));
         var c=new GameObject("Road camera");c.transform.SetParent(transform,false);cam=c.AddComponent<Camera>();
         cam.orthographic=true;cam.orthographicSize=9;cam.depth=10;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.24f,.18f,.15f);
-        SpawnLoot(0,new Vector3(3,.15f,-9));SpawnLoot(2,new Vector3(-3,.15f,-2));SpawnLoot(3,new Vector3(-3,.15f,10));SpawnLoot(4,new Vector3(3,.15f,1));
+        if(forest){SpawnLoot(0,new Vector3(-4,.15f,1));SpawnLoot(0,new Vector3(4,.15f,11));}else{SpawnLoot(0,new Vector3(3,.15f,-9));SpawnLoot(2,new Vector3(-3,.15f,-2));SpawnLoot(3,new Vector3(-3,.15f,10));SpawnLoot(4,new Vector3(3,.15f,1));}
         var torch=new GameObject("Flashlight");torch.transform.SetParent(player,false);torch.transform.localPosition=new Vector3(0,1.2f,.3f);flashlight=torch.AddComponent<Light>();flashlight.type=LightType.Spot;flashlight.range=12;flashlight.spotAngle=55;flashlight.intensity=5;flashlight.enabled=false;
         SetupAudio();
         Follow();
