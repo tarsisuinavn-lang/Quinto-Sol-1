@@ -416,11 +416,53 @@ public class AccidentRoad : MonoBehaviour
         }
         var lantern=new GameObject("Camp light");lantern.transform.SetParent(transform,false);lantern.transform.position=camp+Vector3.up*.65f;var campLight=lantern.AddComponent<Light>();campLight.type=LightType.Point;campLight.color=new Color(1f,.48f,.18f);campLight.range=5;campLight.intensity=.035f;campLight.shadows=LightShadows.None;
         SetupAudio();
+        if(IsAccidentRoad)BuildRoadAtmosphere(campLight,light);
         if(forest){whisperAudio=Sound(gameObject,NoiseClip("Distant whisper texture",2.2f,1),.30f,false,0);branchAudio=Sound(gameObject,NoiseClip("Branch snap",.32f,2),.55f,false,0);apparition=new GameObject("Forest apparition");apparition.transform.SetParent(transform,false);var shadow=Make(new Color(.045f,.05f,.045f));Part(apparition.transform,"Silhouette body",new Vector3(0,.9f,0),new Vector3(.35f,1.4f,.22f),shadow);Part(apparition.transform,"Silhouette head",new Vector3(0,1.75f,0),new Vector3(.28f,.35f,.25f),shadow);apparition.SetActive(false);}
         Follow();
     }
-    void OnEnable(){if(windAudio!=null)windAudio.Play();if(breathAudio!=null&&!defeated)breathAudio.Play();oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.30f,.24f,.20f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
-    void OnDisable(){if(whisperAudio!=null)whisperAudio.Stop();if(branchAudio!=null)branchAudio.Stop();if(apparition!=null)apparition.SetActive(false);apparitionTime=0;if(combatAudio!=null)combatAudio.Stop();if(hitAudio!=null)hitAudio.Stop();if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
+    bool IsAccidentRoad=>!Forest&&!Village&&Expansion==0;
+    readonly List<Transform> roadAsh=new List<Transform>();
+    Light roadFire,roadKey,roadBeacon;
+    AudioSource roadRumble,roadMetal;
+    float nextRoadMetal=9;
+    void BuildRoadAtmosphere(Light fire,Light key){
+        roadFire=fire;roadKey=key;
+        cam.backgroundColor=new Color(.27f,.235f,.20f);
+        roadKey.color=new Color(1,.57f,.30f);roadKey.intensity=.42f;
+        roadFire.intensity=.25f;
+        var ash=Make(new Color(.64f,.56f,.43f));
+        var rng=new System.Random(517);
+        for(int i=0;i<48;i++){
+            float x=(float)rng.NextDouble()*24-12,z=(float)rng.NextDouble()*32-16,y=.3f+(float)rng.NextDouble()*4;
+            float size=.025f+(float)rng.NextDouble()*.045f;
+            var piece=Block("Windborne ash",new Vector3(x,y,z),Vector3.one*size,ash);
+            var collider=piece.GetComponent<Collider>();if(collider!=null)Destroy(collider);
+            roadAsh.Add(piece.transform);
+        }
+        var beacon=new GameObject("Distant emergency glow");beacon.transform.SetParent(transform,false);beacon.transform.localPosition=new Vector3(-2,1.4f,-8);
+        roadBeacon=beacon.AddComponent<Light>();roadBeacon.type=LightType.Point;roadBeacon.color=new Color(1,.17f,.07f);roadBeacon.range=4;roadBeacon.shadows=LightShadows.None;
+        roadRumble=Sound(gameObject,NoiseClip("Distant earth rumble",8,0),.13f,true,0);roadRumble.pitch=.48f;roadRumble.Play();
+        roadMetal=Sound(gameObject,NoiseClip("Distant debris creak",1.3f,1),.15f,false,0);roadMetal.pitch=.65f;
+    }
+    void TickRoadAtmosphere(){
+        if(roadKey==null)return;
+        float t=Time.time,dt=Time.deltaTime;
+        RenderSettings.fogColor=new Color(.34f,.29f,.24f);
+        RenderSettings.fogDensity=combatView?.052f:.082f+.012f*Mathf.Sin(t*.19f);
+        if(cam!=null)cam.backgroundColor=RenderSettings.fogColor;
+        roadFire.intensity=.20f+.08f*Mathf.Sin(t*9)+.04f*Mathf.Sin(t*17);
+        roadBeacon.intensity=.10f+.25f*Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*2.8f)),8);
+        for(int i=0;i<roadAsh.Count;i++){
+            var a=roadAsh[i];if(a==null)continue;
+            var p=a.localPosition;p.x+=dt*(.65f+.2f*Mathf.Sin(i+t));p.z+=dt*.15f;p.y+=dt*.12f*Mathf.Sin(t+i);
+            if(p.x>12)p.x=-12;if(p.z>16)p.z=-16;
+            a.localPosition=p;a.Rotate(25*dt,40*dt,0);
+        }
+        if(windAudio!=null)windAudio.volume=.23f+.07f*Mathf.Sin(t*.42f);
+        if(!combatView){nextRoadMetal-=dt;if(nextRoadMetal<=0){nextRoadMetal=Random.Range(14f,29f);if(roadMetal!=null)roadMetal.Play();}}
+    }
+    void OnEnable(){if(roadRumble!=null)roadRumble.Play();if(windAudio!=null)windAudio.Play();if(breathAudio!=null&&!defeated)breathAudio.Play();oldFog=RenderSettings.fog;oldFogColor=RenderSettings.fogColor;oldFogMode=RenderSettings.fogMode;oldDensity=RenderSettings.fogDensity;RenderSettings.fog=true;RenderSettings.fogColor=new Color(.30f,.24f,.20f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.045f;fogApplied=true;}
+    void OnDisable(){if(roadRumble!=null)roadRumble.Stop();if(roadMetal!=null)roadMetal.Stop();if(whisperAudio!=null)whisperAudio.Stop();if(branchAudio!=null)branchAudio.Stop();if(apparition!=null)apparition.SetActive(false);apparitionTime=0;if(combatAudio!=null)combatAudio.Stop();if(hitAudio!=null)hitAudio.Stop();if(windAudio!=null)windAudio.Stop();if(breathAudio!=null)breathAudio.Stop();if(stepAudio!=null)stepAudio.Stop();if(!fogApplied)return;RenderSettings.fog=oldFog;RenderSettings.fogColor=oldFogColor;RenderSettings.fogMode=oldFogMode;RenderSettings.fogDensity=oldDensity;fogApplied=false;}
     void OnDestroy(){foreach(var m in materials)if(m!=null)Destroy(m);foreach(var c in generatedAudio)if(c!=null)Destroy(c);}
     bool Free(Vector3 p){foreach(var b in obstacles)if(p.x>b.min.x&&p.x<b.max.x&&p.z>b.min.z&&p.z<b.max.z)return false;return true;}
     bool combatView;
@@ -494,6 +536,7 @@ public class AccidentRoad : MonoBehaviour
     public void CombatDeath(){if(!combatView)return;combatDying=true;deathTime=0;}
     void LateUpdate()
     {
+        TickRoadAtmosphere();
         if(!combatView||creature==null)return;
         AnimateCreature(false);
         AnimateAllies();
