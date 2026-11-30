@@ -1342,10 +1342,10 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
 #if UNITY_EDITOR
     bool developerSession, developerPanel;
     void DeveloperJump(int zone){
-        developerSession=true;developerPanel=false;
+        developerSession=true;developerPanel=false;developerEnding=null;
         if(road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}
         chapter=zone;guardianFight=false;storyEncounter=false;groupFight=false;companionHP=0;targetIndex=0;ClearStatus();
-        hp=100;expansionWins&=~(1<<zone);Show(ScreenId.Hud);
+        hp=100;expansionWins&=~(1<<zone);if(zone==3)erranteDefeated=false;if(zone==4)guardianDefeated=false;Show(ScreenId.Hud);
     }
     int developerTab,developerSelection;
     float developerFrameTime;
@@ -1364,8 +1364,8 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
             DevAction("Reclutar a los cuatro",()=>{developerSession=true;allyMask=15;departedMask=0;for(int i=0;i<4;i++){allyHealth[i]=allyMax[i];allyTrust[i]=100;allyWear[i]=AllyCapacity(i);}});
         }else if(developerTab==2){
             string[] enemies={"Desollado","Errante","Vigia","Sombra","Rastreador","Centinela","Ultimo dios"};
-            for(int i=0;i<enemies.Length;i++){int zone=i+2;DevAction(enemies[i],()=>{DeveloperJump(zone);BeginCombat();});}
-            DevAction("Guardian del pueblo",()=>{DeveloperJump(4);BeginGuardian();});
+            for(int i=0;i<enemies.Length;i++){int zone=i+2;DevAction(enemies[i],()=>{DeveloperJump(zone);if(road!=null){road.StartDeveloperEncounter();BeginCombat();}});}
+            DevAction("Guardian del pueblo",()=>{DeveloperJump(4);if(road!=null)BeginGuardian();});
         }else{
             string[] names={"Final bueno","Final neutral","Final malo","Final solitario","Final secreto"};
             for(int i=0;i<names.Length;i++){EndingKind kind=(EndingKind)i;DevAction(names[i],()=>{developerSession=true;developerPanel=false;developerEnding=kind;Show(ScreenId.Ending);});}
