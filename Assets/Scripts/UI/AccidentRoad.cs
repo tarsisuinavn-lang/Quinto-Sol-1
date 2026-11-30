@@ -189,7 +189,7 @@ public class AccidentRoad : MonoBehaviour
     }
     Transform leftLeg,rightLeg;
     Animator playerAnimator; readonly Animator[] allyAnimators=new Animator[4];
-    Animator AttachModel(Transform parent,string name){var prefab=Resources.Load<GameObject>("QuintoSolCharacters/"+name);if(prefab==null)return null;var model=Instantiate(prefab,parent,false);model.transform.localPosition=Vector3.zero;return model.GetComponent<Animator>();}
+    Animator AttachModel(Transform parent,string name){var prefab=Resources.Load<GameObject>("QuintoSolCharacters/"+name);if(prefab==null)return null;var model=Instantiate(prefab,parent,false);model.transform.localPosition=Vector3.zero;foreach(var importedLight in model.GetComponentsInChildren<Light>(true))importedLight.enabled=false;foreach(var importedCamera in model.GetComponentsInChildren<Camera>(true))importedCamera.enabled=false;return model.GetComponent<Animator>();}
     void PlayModel(Animator a,string state,bool restart=false){if(a==null||!a.isActiveAndEnabled||a.runtimeAnimatorController==null)return;int hash=Animator.StringToHash(state);if(a.HasState(0,hash)&&(restart||a.GetCurrentAnimatorStateInfo(0).shortNameHash!=hash))a.Play(hash,0,0);}
 
     void BuildPlayer(Vector3 p,Material blue,Material green,Material denim,Material skin,Material black)
