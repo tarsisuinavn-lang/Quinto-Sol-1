@@ -189,6 +189,9 @@ public class AccidentRoad : MonoBehaviour
             if(part.name=="Loose shroud strip")part.localRotation=Quaternion.Euler(Mathf.Sin(t*3+part.localPosition.x*8)*14,0,0);
         }
     }
+#if UNITY_EDITOR
+    public void StartDeveloperEncounter(){if(creature==null)return;defeated=false;engaged=true;lunging=false;}
+#endif
     public void RestoreDefeatedEncounter(){if(creature==null)return;engaged=false;defeated=true;searched=true;corpseLoot.Clear();fallTime=1;creature.transform.rotation=Quaternion.Euler(0,creature.transform.eulerAngles.y,90);if(breathAudio!=null)breathAudio.Stop();}
     public void ResolveEncounter(bool victory)
     {
