@@ -8,7 +8,7 @@ using System.Collections;
 // Standalone UI preview. Attach to an empty GameObject in a dedicated scene.
 public class QuintoSolUI : MonoBehaviour
 {
-    enum ScreenId { Main, Hud, Pause, Equipment, Inventory, Notebook, Combat, Settings, Death, Story }
+    enum ScreenId { Main, Hud, Pause, Equipment, Inventory, Notebook, Combat, Settings, Death, Story, Loot }
     ScreenId screen, settingsReturn;
     Canvas canvas;
     RectTransform root;
@@ -28,7 +28,7 @@ public class QuintoSolUI : MonoBehaviour
     void SetPaused(bool pause){if(pause&&!pausedByUI){previousTimeScale=Time.timeScale;Time.timeScale=0;pausedByUI=true;}else if(!pause&&pausedByUI){Time.timeScale=previousTimeScale;pausedByUI=false;}}
     void OnDisable(){StopPrologue();SetPaused(false);if(road!=null)road.gameObject.SetActive(false);}
     AccidentRoad road;
-    void SyncRoad(ScreenId next){if(next==ScreenId.Main&&road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}bool visible=chapter==2&&(next==ScreenId.Hud||next==ScreenId.Pause||next==ScreenId.Inventory||next==ScreenId.Equipment||next==ScreenId.Notebook||next==ScreenId.Settings);if(visible&&road==null){road=new GameObject("Accident Road Prototype").AddComponent<AccidentRoad>();road.Build();}if(road!=null)road.gameObject.SetActive(visible);}
+    void SyncRoad(ScreenId next){if(next==ScreenId.Main&&road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}bool visible=chapter==2&&(next==ScreenId.Hud||next==ScreenId.Pause||next==ScreenId.Inventory||next==ScreenId.Equipment||next==ScreenId.Notebook||next==ScreenId.Loot||next==ScreenId.Settings);if(visible&&road==null){road=new GameObject("Accident Road Prototype").AddComponent<AccidentRoad>();road.Build();}if(road!=null)road.gameObject.SetActive(visible);}
     void ReadCheckpoint(){if(!PlayerPrefs.HasKey(SaveKey))return;try{var c=JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(SaveKey));if(c==null||c.hp<=0||c.hp>100||c.medicine<0||c.hard)return;savedBag=c.bag??new int[0];savedSlots=c.slots??new[]{1,-1,-1};savedWeapon=c.weapon;savedHp=c.hp;savedMedicine=c.medicine;savedEquipped=c.equipped;savedHard=c.hard;savedChapter=Mathf.Clamp(c.chapter,0,5);savedXp=Mathf.Max(0,c.xp);hasCheckpoint=true;}catch(Exception){hasCheckpoint=false;}}
     int[] savedBag=new int[0],savedSlots={1,-1,-1};int savedWeapon=-1;
     int savedHp, savedMedicine, chapter, savedChapter, xp, savedXp;
@@ -118,8 +118,10 @@ public class QuintoSolUI : MonoBehaviour
         }
     }
 
+    Text lootPrompt;
     void Show(ScreenId next)
     {
+        lootPrompt=null;
         StopPrologue();
         SetPaused(next==ScreenId.Pause||(next==ScreenId.Settings&&settingsReturn==ScreenId.Pause));
         SyncRoad(next);
@@ -129,6 +131,7 @@ public class QuintoSolUI : MonoBehaviour
         if(next==ScreenId.Hud)
         {
             BuildGameplayHud();
+            if(chapter==2)lootPrompt=Label(root,"",new Vector2(.30f,.22f),new Vector2(.80f,.30f),30,bone);
             if(chapter==2)Label(root,T("Objetivo: recoge suministros con E y busca la salida","Objective: collect supplies with E and find the exit"),new Vector2(.30f,.90f),new Vector2(.95f,.98f),25,bone);
             return;
         }
@@ -165,6 +168,11 @@ public class QuintoSolUI : MonoBehaviour
                 Option(T("Inventario","Inventory"),()=>Show(ScreenId.Inventory));
                 Option(T("Libreta","Notebook"),()=>Show(ScreenId.Notebook));
                 Option(T("Volver","Back"),()=>Show(ScreenId.Hud)); break;
+            case ScreenId.Loot:
+                title=T("SAQUEO — EL DESOLLADO","LOOT — EL DESOLLADO");
+                if(road!=null){for(int i=0;i<road.CorpseCount;i++){int index=i;Option(ItemName(road.CorpseItem(i)),()=>{if(CountItems()>=12){message=T("Mochila llena.","Backpack full.");Refresh();return;}int item=road.TakeCorpseItem(index);if(item==1)medicine++;else if(item>=0)bag.Add(item);message=T("Objeto recogido.","Item collected.");Refresh();});}if(road.CorpseCount==0)Label(root,T("No quedan objetos.","No items remain."),new Vector2(.2f,.42f),new Vector2(.8f,.52f),32,bone);}
+                Option(T("Cerrar","Close"),()=>Show(ScreenId.Hud));
+                Label(root,T("Mochila: ","Backpack: ")+CountItems()+"/12 | "+message,new Vector2(.15f,.15f),new Vector2(.85f,.24f),26,bone);break;
             case ScreenId.Inventory:
                 BuildInventory();return;
             case ScreenId.Notebook:
@@ -285,7 +293,7 @@ public class QuintoSolUI : MonoBehaviour
     void OpenSettings(ScreenId from){settingsReturn=from;Show(ScreenId.Settings);}
     string NotebookText(){string notes=T("No recuerdo mi nombre.","I cannot remember my name.");if(chapter>=2)notes+="\n"+T("El temblor no fue natural.","The quake was not natural.");if(chapter>=4)notes+="\n"+T("Un símbolo antiguo está relacionado con el desastre.","An ancient symbol is linked to the disaster.");return notes;}
     void AdvanceStory(){if(chapter==5){Show(ScreenId.Main);return;}if(chapter==3){storyEncounter=true;BeginCombat();return;}chapter++;if(chapter==2&&CountItems()<12){medicine++;}Show(ScreenId.Hud);}
-    void EndEncounter(bool victory){if(road!=null)road.ResolveEncounter(victory);if(victory){xp+=20;if(CountItems()<12)medicine++;}if(storyEncounter){chapter=4;storyEncounter=false;}Show(ScreenId.Hud);}
+    void EndEncounter(bool victory){bool roadFight=road!=null&&road.ActiveEncounter;if(road!=null)road.ResolveEncounter(victory);if(victory){xp+=20;if(!roadFight&&CountItems()<12)medicine++;}if(storyEncounter){chapter=4;storyEncounter=false;}Show(ScreenId.Hud);}
     void NewGame(){inventoryCursor=0;bag.Clear();slots=new[]{1,-1,-1};weapon=-1;torchOn=false;quickSlot=0;prologueStep=0;chapter=0;xp=0;storyEncounter=false;hp=100;medicine=hard?1:2;equipped=false;hasCheckpoint=false;PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.Save();Show(ScreenId.Story);}
     void Save(){if(hard||hp<=0)return;savedBag=bag.ToArray();savedSlots=(int[])slots.Clone();savedWeapon=weapon;savedHp=hp;savedMedicine=medicine;savedEquipped=equipped;savedHard=hard;savedChapter=chapter;savedXp=xp;hasCheckpoint=true;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(new Checkpoint{bag=savedBag,slots=savedSlots,weapon=weapon,hp=hp,medicine=medicine,equipped=equipped,hard=hard,chapter=chapter,xp=xp}));PlayerPrefs.Save();}
     void Restore(){if(road!=null){road.gameObject.SetActive(false);Destroy(road.gameObject);road=null;}bag=new List<int>(savedBag);slots=(int[])savedSlots.Clone();weapon=savedWeapon;torchOn=false;chapter=savedChapter;xp=savedXp;storyEncounter=false;hard=savedHard;hp=savedHp;medicine=savedMedicine;equipped=savedEquipped;Show(ScreenId.Hud);}
@@ -311,13 +319,13 @@ public class QuintoSolUI : MonoBehaviour
         if(screen==ScreenId.Story&&chapter==0){if(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame)NextPrologue();return;}
         if(screen==ScreenId.Hud)
         {
-            if(chapter==2&&road!=null){road.Move(k);if(road.Encounter()){storyEncounter=false;BeginCombat();return;}}
+            if(chapter==2&&road!=null){road.Move(k);if(road.Encounter()){storyEncounter=false;BeginCombat();return;}if(lootPrompt!=null)lootPrompt.text=road.NearCorpse?T("E — Saquear cadáver","E — Loot corpse"):"";}
             if(k.digit1Key.wasPressedThisFrame||k.digit2Key.wasPressedThisFrame||k.digit3Key.wasPressedThisFrame){quickSlot=k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:2;Show(ScreenId.Hud);}
             else if(k.escapeKey.wasPressedThisFrame){message="";Show(ScreenId.Pause);}
             else if(k.tabKey.wasPressedThisFrame)Show(ScreenId.Inventory);
             else if(k.qKey.wasPressedThisFrame){DropSelected();Show(ScreenId.Hud);}
             else if(k.fKey.wasPressedThisFrame){UseItem(slots[quickSlot]);Show(ScreenId.Hud);}
-            else if(k.eKey.wasPressedThisFrame){int item=chapter==2&&road!=null&&CountItems()<12?road.CollectItem():-1;if(item>=0){if(item==1)medicine++;else bag.Add(item);Show(ScreenId.Hud);}else if(chapter!=2||road==null||road.CanExit)Show(ScreenId.Story);}
+            else if(k.eKey.wasPressedThisFrame){if(chapter==2&&road!=null&&road.NearCorpse){road.SearchCorpse(hard);message="";Show(ScreenId.Loot);return;}int item=chapter==2&&road!=null&&CountItems()<12?road.CollectItem():-1;if(item>=0){if(item==1)medicine++;else bag.Add(item);Show(ScreenId.Hud);}else if(chapter!=2||road==null||road.CanExit)Show(ScreenId.Story);}
             else if(k.f6Key.wasPressedThisFrame){storyEncounter=false;BeginCombat();}
             else if(k.f7Key.wasPressedThisFrame)SetHealth(0);
             return;
@@ -326,7 +334,7 @@ public class QuintoSolUI : MonoBehaviour
         if(k.escapeKey.wasPressedThisFrame)
         {
             switch(screen){
-                case ScreenId.Pause:case ScreenId.Inventory:case ScreenId.Equipment:case ScreenId.Notebook:Show(ScreenId.Hud);break;
+                case ScreenId.Loot:case ScreenId.Pause:case ScreenId.Inventory:case ScreenId.Equipment:case ScreenId.Notebook:Show(ScreenId.Hud);break;
                 case ScreenId.Settings:Show(settingsReturn);break;
             }return;
         }
