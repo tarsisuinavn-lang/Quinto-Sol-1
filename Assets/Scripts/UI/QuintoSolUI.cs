@@ -153,7 +153,7 @@ public class QuintoSolUI : MonoBehaviour
                 choices[i].color=i==selected?new Color32(230,207,155,255):bone;
                 continue;
             }
-            if(screen==ScreenId.Equipment||screen==ScreenId.Camp||screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party||screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)
+            if(screen==ScreenId.Progress||screen==ScreenId.Equipment||screen==ScreenId.Camp||screen==ScreenId.Main||screen==ScreenId.Pause||screen==ScreenId.Party||screen==ScreenId.Dialogue||screen==ScreenId.AllyDialogue)
             {
                 choices[i].transform.parent.GetComponent<Image>().color=i==selected?new Color32(88,94,64,255):new Color32(35,42,32,255);
                 choices[i].color=i==selected?bone:new Color32(178,178,153,255);
@@ -661,13 +661,38 @@ DialogueOption(T("Hablaremos después.","We will talk later."),()=>Show(ScreenId
     void UnlockSkill(int id){if(!Skill(id)&&SkillPoints>0){skills|=1<<id;message=T("Habilidad desbloqueada.","Skill unlocked.");}else message=T("Sin puntos o ya desbloqueada.","No points or already unlocked.");Refresh();}
     void BuildProgress()
     {
-        Label(root,T("PROGRESIÓN","PROGRESSION")+" | NV "+Level,new Vector2(.14f,.80f),new Vector2(.86f,.91f),46,bone);
-        Label(root,"XP "+xp+(Level<6?" / "+levelThresholds[Level]:" MAX")+" | "+T("Puntos: ","Points: ")+SkillPoints,new Vector2(.15f,.73f),new Vector2(.85f,.79f),28,bone);
-        string[] names={T("Golpe preciso","Precise strike")+" (+8% hit)",T("Instinto de supervivencia","Survival instinct")+" (-2 HP guard)",T("Primeros auxilios","First aid")+" (+5 HP)",T("Escape rápido","Quick escape")+" (+10%)",T("Fortuna","Fortune")+" (+5% crit)"};
-        for(int i=0;i<5;i++){int id=i;float y=.62f-i*.085f;var panel=Panel("Skill",new Vector2(.37f,y),new Vector2(.84f,y+.07f),bone);choices.Add(Label(panel,(Skill(i)?"[OK] ":"[+] ")+names[i],Vector2.zero,Vector2.one,24,dark));actions.Add(()=>UnlockSkill(id));}
-        Label(root,T("Vida","Health")+" 100\n"+T("Fuerza","Strength")+" "+Strength+"\n"+T("Resistencia","Resistance")+" "+Resistance+"\n"+T("Agilidad","Agility")+" "+Agility+"\n"+T("Suerte base","Base luck")+" "+BaseLuck,new Vector2(.15f,.30f),new Vector2(.35f,.69f),26,bone);
-        Label(root,T("W/S: elegir | ENTER: desbloquear | ESC: volver","W/S: select | ENTER: unlock | ESC: back"),new Vector2(.14f,.08f),new Vector2(.86f,.15f),24,bone);
-        Label(root,message,new Vector2(.15f,.17f),new Vector2(.85f,.24f),24,bone);Highlight();
+        Color gold=new Color32(174,145,91,255),panel=new Color32(35,42,32,255);
+        Panel("Progress background",Vector2.zero,Vector2.one,new Color32(22,23,21,255));
+        Label(root,T("H A B I L I D A D E S","S K I L L S"),new Vector2(.06f,.86f),new Vector2(.94f,.96f),48,bone).alignment=TextAnchor.MiddleLeft;
+        Label(root,T("PROGRESIÓN DEL SUPERVIVIENTE","SURVIVOR PROGRESSION"),new Vector2(.06f,.80f),new Vector2(.94f,.86f),23,gold).alignment=TextAnchor.MiddleLeft;
+        Panel("Rule",new Vector2(.06f,.79f),new Vector2(.94f,.794f),gold);
+        Panel("Stats",new Vector2(.06f,.19f),new Vector2(.30f,.75f),panel);
+        var portrait=Panel("Portrait",new Vector2(.13f,.55f),new Vector2(.23f,.73f),new Color32(48,57,43,255));
+        CharacterPortrait(portrait,"Protagonista",64);
+        Label(root,T("Nivel ","Level ")+Level,new Vector2(.07f,.48f),new Vector2(.29f,.55f),34,bone);
+        float progress=Level<6?Mathf.Clamp01((xp-levelThresholds[Level-1])/(float)(levelThresholds[Level]-levelThresholds[Level-1])):1f;
+        CombatBar(new Vector2(.08f,.43f),new Vector2(.28f,.46f),progress,gold,"");
+        Label(root,"XP "+xp+(Level<6?" / "+levelThresholds[Level]:" MAX"),new Vector2(.07f,.37f),new Vector2(.29f,.43f),23,bone);
+        Label(root,T("Puntos disponibles: ","Available points: ")+SkillPoints,new Vector2(.07f,.31f),new Vector2(.29f,.37f),26,gold);
+        Label(root,T("Fuerza ","Strength ")+Strength+T(" | Resistencia "," | Resistance ")+Resistance+"\n"+T("Agilidad ","Agility ")+Agility+T(" | Suerte base "," | Base luck ")+BaseLuck,new Vector2(.07f,.20f),new Vector2(.29f,.30f),22,bone);
+        string[] names={T("Golpe preciso","Precise strike"),T("Instinto de supervivencia","Survival instinct"),T("Primeros auxilios","First aid"),T("Escape rápido","Quick escape"),T("Fortuna","Fortune")};
+        string[] effects={T("Precisión +8 puntos","Accuracy +8 points"),T("Daño al cubrirse -2 HP","Guard damage -2 HP"),T("Curación +5 HP","Healing +5 HP"),T("Probabilidad de huida +10 puntos","Escape chance +10 points"),T("Crítico +5 puntos","Critical chance +5 points")};
+        string[] icons={"+","O","+"," >", "*"};
+        Panel("Skill trunk",new Vector2(.35f,.25f),new Vector2(.353f,.71f),gold);
+        for(int k=0;k<5;k++){
+            int id=k;float y=.65f-k*.105f;
+            Panel("Branch",new Vector2(.35f,y+.045f),new Vector2(.39f,y+.049f),gold);
+            var node=Panel("Skill node",new Vector2(.39f,y),new Vector2(.94f,y+.09f),panel);
+            var emblem=Panel("Skill icon",new Vector2(.40f,y+.012f),new Vector2(.445f,y+.078f),Skill(k)?gold:new Color32(48,57,43,255));
+            Label(emblem,icons[k],Vector2.zero,Vector2.one,34,Skill(k)?dark:bone);
+            var title=Label(node,names[k],new Vector2(.12f,.48f),new Vector2(.70f,.98f),27,bone);
+            title.alignment=TextAnchor.MiddleLeft;choices.Add(title);actions.Add(()=>UnlockSkill(id));
+            Label(node,effects[k],new Vector2(.12f,.02f),new Vector2(.72f,.48f),22,gold).alignment=TextAnchor.MiddleLeft;
+            Label(node,Skill(k)?T("ACTIVA","ACTIVE"):SkillPoints>0?T("1 PUNTO","1 POINT"):T("BLOQUEADA","LOCKED"),new Vector2(.72f,.05f),new Vector2(.99f,.95f),21,Skill(k)?bone:gold);
+        }
+        Label(root,message,new Vector2(.06f,.12f),new Vector2(.94f,.19f),24,gold);
+        Label(root,T("W/S o flechas: elegir  |  ENTER: desbloquear  |  ESC: volver","W/S or arrows: select  |  ENTER: unlock  |  ESC: back"),new Vector2(.06f,.03f),new Vector2(.94f,.09f),22,bone);
+        Highlight();
     }
     int inventoryCursor;
     int InventoryItem(int index){for(int id=0;id<17;id++){int n=Quantity(id);if(index<n)return id;index-=n;}return -1;}
