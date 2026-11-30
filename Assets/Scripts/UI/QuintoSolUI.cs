@@ -153,7 +153,7 @@ public class QuintoSolUI : MonoBehaviour
                 choices[i].color=i==selected?new Color32(230,207,155,255):bone;
                 continue;
             }
-            if(screen==ScreenId.Main)
+            if(screen==ScreenId.Main||screen==ScreenId.Pause)
             {
                 choices[i].transform.parent.GetComponent<Image>().color=i==selected?new Color32(88,94,64,255):new Color32(35,42,32,255);
                 choices[i].color=i==selected?bone:new Color32(178,178,153,255);
@@ -162,6 +162,32 @@ public class QuintoSolUI : MonoBehaviour
             choices[i].transform.parent.GetComponent<Image>().color=i==selected?moss:bone;
             choices[i].color=dark;
         }
+    }
+
+    void BuildPauseMenu()
+    {
+        Color gold=new Color32(174,145,91,255),night=new Color32(22,23,21,255),panelColor=new Color32(35,42,32,255);
+        Panel("Pause background",Vector2.zero,Vector2.one,night);
+        Label(root,T("P A U S A","P A U S E"),new Vector2(.06f,.84f),new Vector2(.47f,.95f),52,bone).alignment=TextAnchor.MiddleLeft;
+        Label(root,T("QUINTO SOL  /  PARTIDA EN CURSO","QUINTO SOL  /  GAME IN PROGRESS"),new Vector2(.06f,.79f),new Vector2(.47f,.84f),23,gold).alignment=TextAnchor.MiddleLeft;
+        Panel("Pause rule",new Vector2(.06f,.78f),new Vector2(.94f,.784f),gold);
+        string[] names={T("Reanudar","Resume"),hard?T("Guardar (no disponible)","Save (unavailable)"):T("Guardar partida","Save game"),T("Equipo","Equipment"),T("Misiones","Quests"),T("Idioma: Español","Language: English"),T("Volumen: ","Volume: ")+Mathf.RoundToInt(AudioListener.volume*100)+"%",T("Ajustes","Settings"),T("Menú principal","Main menu")};
+        Action[] callbacks={ ()=>Show(ScreenId.Hud),()=>{if(!hard){Save();message=T("Partida guardada.","Game saved.");Refresh();}},()=>Show(ScreenId.Equipment),()=>Show(ScreenId.Quests),ToggleLanguage,ChangeVolume,()=>OpenSettings(ScreenId.Pause),()=>Show(ScreenId.Main)};
+        for(int i=0;i<names.Length;i++){float y=.705f-i*.075f;var p=Panel("Pause option",new Vector2(.06f,y),new Vector2(.46f,y+.062f),panelColor);choices.Add(Label(p,names[i],new Vector2(.045f,0),Vector2.one,29,bone));choices[i].alignment=TextAnchor.MiddleLeft;actions.Add(callbacks[i]);}
+        Panel("Player overview",new Vector2(.51f,.18f),new Vector2(.94f,.75f),panelColor);
+        Label(root,T("SUPERVIVIENTE","SURVIVOR"),new Vector2(.54f,.68f),new Vector2(.91f,.74f),34,gold);
+        Label(root,T("Nivel ","Level ")+Level+"   |   XP "+xp,new Vector2(.54f,.62f),new Vector2(.91f,.68f),30,bone);
+        float progress=Level>=levelThresholds.Length?1f:Mathf.Clamp01((xp-levelThresholds[Level-1])/(float)(levelThresholds[Level]-levelThresholds[Level-1]));
+        CombatBar(new Vector2(.55f,.59f),new Vector2(.90f,.61f),progress,gold,"");
+        Label(root,T("VIDA","HEALTH"),new Vector2(.55f,.53f),new Vector2(.90f,.58f),23,gold);
+        CombatBar(new Vector2(.55f,.49f),new Vector2(.90f,.53f),hp/100f,new Color32(145,52,42,255),hp+" / 100");
+        Label(root,T("Cordura: ","Sanity: ")+Mathf.CeilToInt(sanity)+"%   |   "+SanityState(),new Vector2(.54f,.43f),new Vector2(.91f,.48f),25,bone);
+        Label(root,T("Fuerza ","Strength ")+Strength+T("   |   Resistencia ","   |   Resistance ")+Resistance,new Vector2(.54f,.37f),new Vector2(.91f,.42f),25,bone);
+        Label(root,T("CAPÍTULO ","CHAPTER ")+chapter,new Vector2(.54f,.31f),new Vector2(.91f,.36f),23,gold);
+        Label(root,chapter>=5?ExpansionTitle():english?chaptersEN[chapter]:chaptersES[chapter],new Vector2(.54f,.22f),new Vector2(.91f,.31f),30,bone);
+        Label(root,message,new Vector2(.06f,.095f),new Vector2(.94f,.16f),24,gold);
+        Label(root,T("W/S o flechas: seleccionar   ·   ENTER: confirmar   ·   ESC: reanudar","W/S or arrows: select   ·   ENTER: confirm   ·   ESC: resume"),new Vector2(.06f,.035f),new Vector2(.94f,.09f),22,bone);
+        Highlight();
     }
 
     void BuildMainMenu()
@@ -216,6 +242,7 @@ public class QuintoSolUI : MonoBehaviour
         }
         if(next==ScreenId.Combat){BuildCombatView();return;}
         if(next==ScreenId.Main){BuildMainMenu();return;}
+        if(next==ScreenId.Pause){BuildPauseMenu();return;}
         Panel("Fondo",Vector2.zero,Vector2.one,brown);
         Panel("Marco",new Vector2(.12f,.06f),new Vector2(.88f,.94f),moss);
         Panel("Interior",new Vector2(.126f,.07f),new Vector2(.874f,.93f),dark);
